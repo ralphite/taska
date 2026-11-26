@@ -43,6 +43,22 @@ class WaitOwnTask(ServerCase):
         self.assertLess(took, 6, "new work did not wake the wait")
         self.assertNotIn("nothing to do now", text)
 
+    def test_a_wait_is_not_woken_by_an_input_on_a_task_another_session_is_on(self) -> None:
+        """T66: a session's /listen returned at once, again and again, with the user's words on tasks other sessions
+        were working on; the wait holds for them, and the session on the task gets them."""
+        self.do("new P1 now Ship the export\n", session="main")
+        self.page({"op": "set", "ref": "T1", "f": {"status": "open"}})
+        self.next(session="main")
+        self.do("T1 doing\n", session="main")
+        later = threading.Timer(0.8, lambda: self.page({"op": "input", "text": "Also the PDF", "q": "w2", "scope": 1}))
+        later.start()
+        text, took = self.next(wait=3, session="other")
+        later.join()
+        self.assertGreaterEqual(took, 2.8, "an input on another session's task woke this wait")
+        self.assertIn("inputs others are on (skip):", text)
+        self.assertNotIn("Also the PDF", text)
+        self.assertIn("Also the PDF", self.next(session="main")[0])
+
 
 if __name__ == "__main__":
     unittest.main()
