@@ -160,19 +160,14 @@ When you write, Taska tells the connected agent at once. An agent waiting for wo
       {
         key: 'tasks',
         title: 'Tasks',
-        about: 'Codes, types, statuses, priority, Now and Later, and subtasks.',
-        text: `A task is one piece of work: a feature, a bug, an idea or a task.
+        about: 'Codes, tags, statuses, priority, Now and Later, subtasks and groups.',
+        text: `A task is one piece of work.
 
-## Codes
+## Codes and tags
 
-Each task has a code: its type's letter and a number, such as **F12** or **B3**. Agents and you use codes to point at tasks.
+Each task has a code: **T** and a number, such as **T12**. Agents and you use codes to point at tasks.
 
-| Letter | Type |
-| --- | --- |
-| F | Feature |
-| B | Bug |
-| I | Idea |
-| T | Task |
+Tags such as **#bug** or **#phone** sort tasks by what they are about; filter the list by them.
 
 ## Statuses
 
@@ -192,7 +187,15 @@ P0 is the most urgent and P3 the least. **Now** tasks are the queue agents take 
 
 ## Subtasks
 
-A task can sit under another one. Drag a row onto the middle of another row, or choose **Put under…** in its menu.`,
+A task can sit under another one. Drag a row onto the middle of another row, or choose **Put under…** in its menu.
+
+## Groups
+
+A group holds related tasks and shows how many of them are done; agents never work on the group itself. Choose **Make a group** in a task's menu, and add tasks under it now or later.
+
+## Waiting for other tasks
+
+**Wait for…** in a task's menu names the tasks it waits for. Agents leave it until those are done.`,
       },
       {
         key: 'needs-you',
@@ -220,7 +223,7 @@ Swipe a row right for its next step, or left for the other actions.`,
         about: 'Find tasks, order the queue, and act on many at once.',
         text: `## Views and filters
 
-The views over the list are **Needs you**, **Active**, **All**, **Archive**, **Open**, **Later**, **Done** and **Won't do**. **Filters** narrow the list by type, priority and more; save a set of filters as your own view.
+The views over the list are **Needs you**, **Active**, **All**, **Archive**, **Open**, **Later**, **Done** and **Won't do**. **Filters** narrow the list by tag, priority and more; save a set of filters as your own view.
 
 ## Search
 
