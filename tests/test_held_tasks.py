@@ -56,6 +56,37 @@ class HeldTasks(ProjectCase):
         self.assertIn("ok T1 status=doing", self.do("beta", "T1 doing\n"))
 
 
+class InputsHeld(HeldTasks):
+    """T888 (Yadong approved 11-25): one input, two sessions: both woken by r1505 in the same minute took it and did the
+    same work on T865. An input /next gave one session, or on a task another session is on, is that session's."""
+
+    def test_an_input_given_to_one_session_is_left_by_another(self) -> None:
+        self.p.run([(0, {"op": "input", "text": "Compare it again", "q": "q1", "scope": 1})], "you")
+        self.assertIn("first handle the inbox (1)", self.get("/next?by=claude-code&session=alpha"))
+        other = self.get("/next?by=claude-code&session=beta")
+        self.assertNotIn("first handle the inbox", other)
+        self.assertIn("inputs others are on (skip): r1 (claude-code · alpha)", other)
+        self.assertIn("first handle the inbox (1)", self.get("/next?by=claude-code&session=alpha"))  # still its own
+
+    def test_a_new_input_too(self) -> None:
+        self.p.run([(0, {"op": "input", "text": "A new thought", "q": "q1"})], "you")
+        self.get("/next?by=claude-code&session=alpha")
+        self.assertIn("inputs others are on (skip): r1", self.get("/next?by=claude-code&session=beta"))
+
+    def test_an_input_on_a_task_another_session_is_on_is_its(self) -> None:
+        self.get("/next?by=claude-code&session=alpha")
+        self.do("alpha", "T1 doing\n")
+        self.p.run([(0, {"op": "input", "text": "Also the PDF", "q": "q1", "scope": 1})], "you")
+        self.assertIn("inputs others are on (skip): r1", self.get("/next?by=claude-code&session=beta"))
+        self.assertIn("first handle the inbox (1)", self.get("/next?by=claude-code&session=alpha"))
+
+    def test_free_again_once_the_hold_is_stale(self) -> None:
+        self.p.run([(0, {"op": "input", "text": "A new thought", "q": "q1"})], "you")
+        self.get("/next?by=claude-code&session=alpha")
+        self.p.given_inputs.by_input[1] = ("claude-code · alpha", time.time() - CLAIM_TTL - 1)
+        self.assertIn("first handle the inbox (1)", self.get("/next?by=claude-code&session=beta"))
+
+
 if __name__ == "__main__":
     unittest.main()
 

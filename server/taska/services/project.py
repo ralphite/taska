@@ -17,7 +17,7 @@ from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence, Set,
 
 from ..agent_text.render import Reading
 from ..commands.run import Command, run_all
-from ..domain import events as ev
+from ..domain import events as ev, holds
 from ..domain.model import Input
 from ..domain.rules import Held
 from ..domain.state import ProjectState
@@ -78,6 +78,7 @@ class Project:
         self.holds_shared = False  # one of the shared rules (T779): it keeps only its rules document
         self.organizing = Organizing()
         self.agents = AgentActivity(self.store.db, self.state, changed=self.news.wake, gone=lambda: self.gone)
+        self.given_inputs = holds.Given()  # T888: the inputs /next gave each session
         self.voice = VoiceJobs(self)
         self.codex_notifications = CodexNotifications(self)
         self.waker = Waker(self)  # T762: wakes the Antigravity session that runs it

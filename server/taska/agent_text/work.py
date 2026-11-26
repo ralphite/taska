@@ -1,6 +1,6 @@
-"""/next: what an agent should do now. New inputs first, then a document's unanswered comments, then the tasks the
-user replied on while an agent is working on them (in progress), then what another session wrote for it, then the
-queue (doing first, then by priority, oldest first; subtasks before their parent), skipping what another session
+"""/next: what an agent should do now. New inputs first (not those another session was given or is on the task of,
+T888), then a document's unanswered comments, then the tasks the user replied on while an agent is working on them
+(in progress), then what another session wrote for it, then the queue (doing first, then by priority, oldest first; subtasks before their parent), skipping what another session
 holds. Any other task the user replied on (open, proposed, a question answered) waits its turn by priority (T606,
 Yadong's choice): it comes before the queue's next task only when that one is not in progress and is no more
 urgent."""
@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Tuple
 
 from ..domain import history, rules
-from ..domain.model import Task, Message
+from ..domain.model import Input, Task, Message
 from ..domain.state import ident
 from ..domain.vocab import CLOSED
 from .render import on_it, Reading, card, doc_text, input_card, proposal_text, proposals_for, rules_head
@@ -31,6 +31,7 @@ class Work:
     given: Optional[int] = None  # the task whose card it holds
     claim: Optional[Tuple[int, str]] = None  # (task, session): the queue task it takes
     stop: Optional[Tuple[int, int]] = None  # (task, the change): told to stop it (T816)
+    inputs: List[int] = field(default_factory=list)  # the inputs it gives: held for this session (T888)
 
 
 @dataclass
@@ -42,6 +43,7 @@ class Asker:
     holder: Holder = field(default=lambda it: None)
     calls: Calls = field(default=lambda: [])
     told: Callable[[int], bool] = field(default=lambda seq: False)  # was it told of this change already
+    input_holder: Callable[[Input], Optional[str]] = field(default=lambda r: None)  # the session an input is for (T888)
 
 
 def _q(s: str) -> str:
@@ -83,9 +85,19 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
             out.append(f"{label}: " + " ".join(st.code(i.n) for i in rows))
     head = "\n".join(out)
     inbox = rules.for_agent(st, rd.organizer_on, rd.held)
+    me = ident(asker.who, asker.session) if asker.who else None
+    theirs: List[Tuple[Input, str]] = []
+    if me:  # T888: an input given to another session, or on a task another session is on, is that session's
+        theirs = [(r, h) for r in inbox for h in [asker.input_holder(r)] if h and h != me]
+        inbox = [r for r in inbox if all(r is not x for x, _ in theirs)]
+        if theirs:
+            out.append("inputs others are on (skip): "
+                       + " ".join(f"{r.id} ({h})" for r, h in sorted(theirs, key=lambda x: x[0].number)))
+            head = "\n".join(out)
     if inbox:
-        cards = "".join(input_card(rd, i) + "\n" for i in rules.by_number(inbox))
-        return Work(f"{head}\nfirst handle the inbox ({len(inbox)}):\n{cards}", True)
+        inbox = rules.by_number(inbox)
+        cards = "".join(input_card(rd, i) + "\n" for i in inbox)
+        return Work(f"{head}\nfirst handle the inbox ({len(inbox)}):\n{cards}", True, inputs=[i.number for i in inbox])
     stop = _stop(st, asker)
     if stop:  # you closed what it was doing: at once, before anything else (T816)
         it = st.tasks[stop[0]]
@@ -102,8 +114,8 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
     if mine:  # the user wrote on its proposed change to the rules, or it was sent back to write again (T693)
         return Work(f"{head}\n" + proposal_text(st, mine[0]), True)
     live = [i for i in live if i.n not in talking]  # their latest words are not in yet: they come next
+    live = [i for i in live if all(r.scope != i.n for r, _ in theirs)]  # T888: the task of another's input is its too
     replied = [i for i in live if rules.replied(i)]
-    me = ident(asker.who, asker.session) if asker.who else None
     others: List[Tuple[Task, str]] = []  # what another session is on, shown once as "others are on (skip)"
     if me:  # T885: the user's reply on a task another session is on is for that session, never "resume" for this one
         others = [(i, c[0]) for i in replied for c in [asker.holder(i)] if c and c[0] != me]

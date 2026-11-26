@@ -3,9 +3,9 @@ that wrote to it, while fresh (CLAIM_TTL); past that, while its app says it is s
 
 from __future__ import annotations
 
-from typing import Callable, Dict, Mapping, Optional, Tuple
+from typing import Callable, Dict, List, Mapping, Optional, Tuple
 
-from .model import Task
+from .model import Input, Task
 from .state import ProjectState, ident
 from .text import seconds
 from .vocab import CLAIM_TTL
@@ -57,3 +57,25 @@ def sid_of(who: str, named: Dict[str, str], found: Mapping[str, object], called:
     return next((v for k, v in named.items() if short(k) == ses), "") or next(
         (sid for sid, s in sorted(found.items(), key=lambda x: -called.get(x[0], 0))
          if getattr(s, "agent", "") == by and ses in (short(getattr(s, "name", "")), sid[:8])), "")
+
+
+class Given:
+    """T888: the inputs /next gave each session, held for it while fresh (CLAIM_TTL), so another session's /next leaves
+    them: two sessions woken by one input in the same minute both took it and did the same work."""
+
+    def __init__(self) -> None:
+        self.by_input: Dict[int, Hold] = {}
+
+    def give(self, numbers: List[int], who: str, now: float) -> None:
+        for n in numbers:
+            self.by_input[n] = (who, now)
+
+    def holder(self, state: ProjectState, inp: Input, task_holder: Callable[[Task], Optional[Hold]],
+               now: float) -> Optional[str]:
+        """The session an input is for: the one it was given to while fresh, else the one on its task."""
+        g = self.by_input.get(inp.number)
+        if g and now - g[1] < CLAIM_TTL:
+            return g[0]
+        it = state.tasks.get(inp.scope) if inp.scope else None
+        h = task_holder(it) if it else None
+        return h[0] if h else None
