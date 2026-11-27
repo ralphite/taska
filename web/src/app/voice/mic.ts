@@ -46,6 +46,20 @@ export async function openMic(): Promise<OpenMic> {
 /** How long a refused microphone waits before it is asked once more (T829). */
 export const AGAIN_MS = 300
 
+/** Taska opened from the Home Screen (not in a browser tab). */
+export const homeScreenApp = () =>
+  typeof matchMedia !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true)
+
+/** What this page's browser says of the microphone ('granted', 'prompt', 'denied'; '' when it does not say), for the
+ * developers' log: a refusal while it is allowed is the stale microphone of T891. */
+export async function micPermission(): Promise<string> {
+  try {
+    return (await navigator.permissions?.query({ name: 'microphone' as PermissionName }))?.state ?? ''
+  } catch {
+    return ''
+  }
+}
+
 /** The page's microphone, one for voice notes, dictation and search's listening: each recording opens it and lets it
  * go at its end, also from the Home Screen. Kept between recordings there (T800), iPhone kept its microphone light on
  * and, once Taska came back from the background, refused it until Taska was closed and opened again (r1370, as T333

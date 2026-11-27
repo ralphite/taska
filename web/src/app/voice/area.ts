@@ -6,6 +6,7 @@ import type { DocsArea } from '../docs/area'
 import type { InputsArea } from '../inputs/area'
 import { Dictation } from './dictation'
 import { DocVoice } from './docVoice'
+import { homeScreenApp } from './mic'
 import { Voice } from './voice'
 
 export function makeVoice(c: Core, i: InputsArea, d: DocsArea) {
@@ -28,6 +29,9 @@ export function makeVoice(c: Core, i: InputsArea, d: DocsArea) {
     goDraft: i.goDraft,
     about: (a) => docVoice.about(a.d, a.key, a.quote),
     delivery: c.delivery,
+    session: c.session,
+    homeScreen: homeScreenApp,
+    reload: () => location.reload(),
   })
   const docVoice = new DocVoice({
     voice,

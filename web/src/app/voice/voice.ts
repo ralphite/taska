@@ -7,7 +7,7 @@
 
 import { Delivery } from '../../api/delivery'
 import { Abandoned } from '../../api/http'
-import { canRecord, keepAwake, micTrouble, stopRecorder, type Mic } from './mic'
+import { canRecord, keepAwake, micPermission, micTrouble, stopRecorder, type Mic } from './mic'
 import { wordsOf, type Words } from './words'
 import { CANT_RECORD, MUTED_BY_PHONE, TOO_SHORT, cancelledKept, noSound } from '../../model/micWords'
 import { clock } from '../../model/time'
@@ -21,6 +21,7 @@ import type { RecordingStore } from '../../stores/recording'
 import type { Box } from '../inputs/box'
 import type { Fields } from '../page/fields'
 import type { Toasts } from '../page/toasts'
+import type { KeyValueStore } from '../../stores/storage'
 import { draftKey, draftName, draftTarget, keyOf, NEW_DRAFT, type DraftKey } from '../../model/draftTarget'
 import type { Outgoing } from '../../model/outgoing'
 import type { Doubt } from '../../model/types'
@@ -53,7 +54,29 @@ export interface VoiceDeps {
   about?(a: NonNullable<Recording['about']>): void
   /** what has to reach Taska is asked until it answers (its pauses end at once when Taska may be back) */
   delivery: Delivery
+  /** this tab's own store (what a reload of this tab keeps) */
+  session: KeyValueStore
+  /** Taska is open from the Home Screen */
+  homeScreen(): boolean
+  /** load the page again */
+  reload(): void
 }
+
+/** A voice note asked for again once the page has loaded again (T891). */
+interface Again {
+  slug: string
+  key: DraftKey
+  scope: string | null
+  from: 'main' | 'aux'
+  about: Recording['about']
+  t: number
+  /** started again after the reload */
+  done?: boolean
+}
+const AGAIN = 'taska.micAgain'
+/** a reload for the microphone at most once in this long; the note it starts again only this soon after it */
+const AGAIN_EVERY_MS = 120_000
+const AGAIN_WITHIN_MS = 30_000
 
 
 /** More to add to an input (its own Voice records into it). */
@@ -101,6 +124,29 @@ export class Voice {
     return micTrouble(e, this.d.desk())
   }
 
+  /** T891: once Taska came back from the background, the Home Screen app's microphone was refused press after press
+   * (also after T829's asking once more, also a minute later) until the app was opened again (WebKit bug 319706: a
+   * whole reload brings it back). Refused there, the page loads again and the note starts again where it was asked
+   * for; at most once in two minutes, so a microphone that is really not allowed says so. -> whether it reloads */
+  private async again(a: Omit<Again, 't'>, e: unknown): Promise<boolean> {
+    if ((e as Error)?.name !== 'NotAllowedError' || !this.d.homeScreen()) return false
+    const last = this.d.session.getJson<Again>(AGAIN)
+    if (last && Date.now() - last.t < AGAIN_EVERY_MS) return false
+    this.d.session.setJson(AGAIN, { ...a, t: Date.now() })
+    const said = this.d.api.pageLog(a.slug, [{ kind: 'mic', level: 'warn', where: 'reload', msg: 'refused in the Home Screen app: the page loads again and the note starts again', permission: await micPermission(), ua: navigator.userAgent }]).catch(() => {})
+    await Promise.race([said, new Promise((r) => setTimeout(r, 800))])
+    this.d.reload()
+    return true
+  }
+
+  /** The page loaded again for the microphone (T891): the note asked for just before starts now. */
+  recordAgain(): void {
+    const a = this.d.session.getJson<Again>(AGAIN)
+    if (!a || a.done) return
+    this.d.session.setJson(AGAIN, { ...a, done: true })
+    if (Date.now() - a.t < AGAIN_WITHIN_MS) void this.start(a.slug, a.key, a.scope, a.from, a.about)
+  }
+
   /** Record a voice note for draft `key` (it belongs where it was started, whatever is open when it stops). */
   async start(slug: string, key: DraftKey, scope: string | null, from: 'main' | 'aux', about: Recording['about'] = null): Promise<void> {
     if (this.rec) return
@@ -121,7 +167,9 @@ export class Voice {
     } catch (e) {
       this.asleep()
       this.asleep = null
-      return this.d.toasts.show(this.why(slug, e), null, { error: true })
+      const why = this.why(slug, e)
+      if (await this.again({ slug, key, scope, from, about }, e)) return
+      return this.d.toasts.show(why, null, { error: true })
     }
     if (this.typing) box?.blur()
     this.chunks = []

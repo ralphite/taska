@@ -194,6 +194,8 @@ export function createApp(env: AppEnv): App {
   for (const k of keptChanges(env.kv)) void runner.send(k)
   for (const o of keptOutgoing(env.kv)) s.outbox.getState().push(o)
   if (s.outbox.getState().list.length) void inputs.inputs.flush()
+  // the page loaded again for a refused microphone: the note asked for starts now (T891)
+  voice.voice.recordAgain()
 
   return {
     api,
