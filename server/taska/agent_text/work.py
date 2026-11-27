@@ -1,5 +1,6 @@
 """/next: what an agent should do now. New inputs first (not those another session was given or is on the task of,
-T888), then a document's unanswered comments, then the tasks the user replied on while an agent is working on them
+T888), then a document's unanswered comments (not a document's another session was given or is on the task of,
+T892), then the tasks the user replied on while an agent is working on them
 (in progress), then what another session wrote for it, then the queue (doing first, then by priority, oldest first; subtasks before their parent), skipping what another session
 holds. Any other task the user replied on (open, proposed, a question answered) waits its turn by priority (T606,
 Yadong's choice): it comes before the queue's next task only when that one is not in progress and is no more
@@ -12,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Tuple
 
 from ..domain import history, rules
-from ..domain.model import Input, Task, Message
+from ..domain.model import Doc, Input, Task, Message
 from ..domain.state import ident
 from ..domain.vocab import CLOSED
 from .render import on_it, Reading, card, doc_text, input_card, proposal_text, proposals_for, rules_head
@@ -32,6 +33,7 @@ class Work:
     claim: Optional[Tuple[int, str]] = None  # (task, session): the queue task it takes
     stop: Optional[Tuple[int, int]] = None  # (task, the change): told to stop it (T816)
     inputs: List[int] = field(default_factory=list)  # the inputs it gives: held for this session (T888)
+    doc: Optional[int] = None  # the document whose comments it gives: held for this session (T892)
 
 
 @dataclass
@@ -44,6 +46,7 @@ class Asker:
     calls: Calls = field(default=lambda: [])
     told: Callable[[int], bool] = field(default=lambda seq: False)  # was it told of this change already
     input_holder: Callable[[Input], Optional[str]] = field(default=lambda r: None)  # the session an input is for (T888)
+    doc_holder: Callable[[Doc], Optional[str]] = field(default=lambda d: None)  # whose a document's comments are (T892)
 
 
 def _q(s: str) -> str:
@@ -107,9 +110,15 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
                     + card(rd, it), True, stop=stop)
     docs = [d for d in st.docs.values() if rules.doc_unanswered(d) and not d.deleted and (d.is_rules or (
             st.tasks.get(d.n) and not st.tasks[d.n].merged_into and not st.tasks[d.n].deleted))]
+    if me:  # T892: a document's comments given to another session, or on a task another session is on, are its
+        held = [(d, h) for d in docs for h in [asker.doc_holder(d)] if h and h != me]
+        docs = [d for d in docs if all(d is not x for x, _ in held)]
+        if held:
+            out.append("comments others are answering (skip): " + " ".join(f"D{d.d} ({h})" for d, h in sorted(held, key=lambda x: x[0].d)))
+            head = "\n".join(out)
     if docs:
         d = min(docs, key=lambda d: d.t1)
-        return Work(f"{head}\nanswer the user's comments on D{d.d} (GET /D{d.d}):\n" + doc_text(rd, d), True)
+        return Work(f"{head}\nanswer the user's comments on D{d.d} (GET /D{d.d}):\n" + doc_text(rd, d), True, doc=d.d)
     mine = proposals_for(st, asker.who) if asker.who else []
     if mine:  # the user wrote on its proposed change to the rules, or it was sent back to write again (T693)
         return Work(f"{head}\n" + proposal_text(st, mine[0]), True)

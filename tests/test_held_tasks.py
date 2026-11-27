@@ -87,6 +87,37 @@ class InputsHeld(HeldTasks):
         self.assertIn("first handle the inbox (1)", self.get("/next?by=claude-code&session=beta"))
 
 
+
+class CommentsHeld(ProjectCase):
+    """T892 (Yadong approved 11-26): one comment on D34, three sessions, three answers. A document whose comments /next
+    gave one session, or whose task another session is on, is that session's to answer."""
+
+    get, do = HeldTasks.get, HeldTasks.do  # not HeldTasks' own tests: here the comments come before T1
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.p.run([(0, {"op": "new", "pri": "P1", "when": "now", "title": "Export loses the filter"})], "you")
+        self.p.run([(0, {"op": "doc", "ref": "T1", "title": "Plan", "md": "# Plan\n\nThe epoch switch."})], "agent")
+        self.p.run([(0, {"op": "dc", "d": 1, "key": "doc", "text": "What is the epoch switch?"})], "you")
+
+    def test_comments_given_to_one_session_are_left_by_another(self) -> None:
+        self.assertIn("answer the user's comments on D1", self.get("/next?by=claude-code&session=alpha"))
+        other = self.get("/next?by=claude-code&session=beta")
+        self.assertNotIn("answer the user's comments", other)
+        self.assertIn("comments others are answering (skip): D1 (claude-code · alpha)", other)
+        self.assertIn("answer the user's comments on D1", self.get("/next?by=claude-code&session=alpha"))  # still its own
+
+    def test_the_comments_on_a_task_another_session_is_on_are_its(self) -> None:
+        self.do("alpha", "T1 doing\n")
+        self.assertIn("comments others are answering (skip): D1", self.get("/next?by=claude-code&session=beta"))
+        self.assertIn("answer the user's comments on D1", self.get("/next?by=claude-code&session=alpha"))
+
+    def test_free_again_once_the_hold_is_stale(self) -> None:
+        self.get("/next?by=claude-code&session=alpha")
+        self.p.given_inputs.by_doc[1] = ("claude-code · alpha", time.time() - CLAIM_TTL - 1)
+        self.assertIn("answer the user's comments on D1", self.get("/next?by=claude-code&session=beta"))
+
+
 if __name__ == "__main__":
     unittest.main()
 

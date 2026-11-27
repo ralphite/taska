@@ -66,7 +66,9 @@ def asker(p: Project, who: Optional[str], session: str) -> Asker:
                  calls=lambda: p.agents.calls_for(p.state, who, session),
                  told=lambda seq: p.agents.told_stop(who, session, seq),
                  input_holder=lambda r: p.given_inputs.holder(
-                     p.state, r, lambda it: p.agents.holder(p.state, it), time.time()))
+                     p.state, r, lambda it: p.agents.holder(p.state, it), time.time()),
+                 doc_holder=lambda d: p.given_inputs.doc_holder(
+                     p.state, d, lambda it: p.agents.holder(p.state, it), time.time()))
 
 
 def work_for(p: Project, req: Request, who: Optional[str], session: str) -> Work:
@@ -76,6 +78,8 @@ def work_for(p: Project, req: Request, who: Optional[str], session: str) -> Work
         p.state.claim(w.claim[0], w.claim[1], time.time())
     if w.inputs and who:  # T888: held for it, so another session's /next leaves them
         p.given_inputs.give(w.inputs, ident(who, session), time.time())
+    if w.doc is not None and who:  # T892: its comments too
+        p.given_inputs.give_doc(w.doc, ident(who, session), time.time())
     if w.stop and who:  # told once (T816)
         p.agents.tell_stop(who, session, w.stop[1])
     return w

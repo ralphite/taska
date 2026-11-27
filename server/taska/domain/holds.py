@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Callable, Dict, List, Mapping, Optional, Tuple
 
-from .model import Input, Task
+from .model import Doc, Input, Task
 from .state import ProjectState, ident
 from .text import seconds
 from .vocab import CLAIM_TTL
@@ -61,10 +61,12 @@ def sid_of(who: str, named: Dict[str, str], found: Mapping[str, object], called:
 
 class Given:
     """T888: the inputs /next gave each session, held for it while fresh (CLAIM_TTL), so another session's /next leaves
-    them: two sessions woken by one input in the same minute both took it and did the same work."""
+    them: two sessions woken by one input in the same minute both took it and did the same work. T892: so are the
+    documents whose comments it gave a session to answer (three sessions answered one comment on D34)."""
 
     def __init__(self) -> None:
         self.by_input: Dict[int, Hold] = {}
+        self.by_doc: Dict[int, Hold] = {}  # T892: a document whose comments /next gave a session to answer
 
     def give(self, numbers: List[int], who: str, now: float) -> None:
         for n in numbers:
@@ -77,5 +79,18 @@ class Given:
         if g and now - g[1] < CLAIM_TTL:
             return g[0]
         it = state.tasks.get(inp.scope) if inp.scope else None
+        h = task_holder(it) if it else None
+        return h[0] if h else None
+
+    def give_doc(self, d: int, who: str, now: float) -> None:
+        self.by_doc[d] = (who, now)
+
+    def doc_holder(self, state: ProjectState, doc: Doc, task_holder: Callable[[Task], Optional[Hold]],
+                   now: float) -> Optional[str]:
+        """The session a document's comments are for: the one they were given to while fresh, else the one on its task."""
+        g = self.by_doc.get(doc.d)
+        if g and now - g[1] < CLAIM_TTL:
+            return g[0]
+        it = state.tasks.get(doc.n) if doc.n else None
         h = task_holder(it) if it else None
         return h[0] if h else None
