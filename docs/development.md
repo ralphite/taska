@@ -114,6 +114,12 @@ signature (its check, and the tag and classes of the elements involved) is kept 
 once filed, so it is never filed twice; at most ten are filed a night. `--baseline` records what it finds now as
 known without filing it.
 
+`node tools/check_diagrams.mjs` draws every Mermaid diagram in the projects' documents and task texts as the phone
+shows it (393 wide, in WebKit, with the page's own settings from `web/src/app/page/mermaidConfig.ts`) and lists each
+one that does not draw, is shrunk to words under 10px, or has words running out of their box; it exits 1 when it
+finds one. It only reads the data (`--data`, default `~/.taska`); `--project <slug>` checks one project,
+`--engine chromium` the other engine, `--shots <dir>` keeps a picture of each one found.
+
 ## Storybook
 
 Storybook runs independently from the Taska server at `http://127.0.0.1:6007`:

@@ -4,6 +4,7 @@
 // is told to the server, which tells the agent that wrote it (T714 r1181).
 
 import { isolateSvg, mermaidError } from '../../ui/markdown/mermaid'
+import { mermaidConfig } from './mermaidConfig'
 
 type Mermaid = (typeof import('mermaid'))['default']
 
@@ -96,9 +97,7 @@ export class Diagrams {
     )
     const mermaid = await this.loading
     if (this.configured !== theme) {
-      // as Nota: classic shapes with ELK routing, pinned so an upgrade can't rearrange a diagram; words that are
-      // not a diagram reject (the block says why) instead of leaving Mermaid's error picture on the page
-      mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true, securityLevel: 'strict', theme, look: 'classic', layout: 'elk', elk: { nodePlacementStrategy: 'LINEAR_SEGMENTS' }, fontSize: 16, themeVariables: { fontSize: '16px' } })
+      mermaid.initialize(mermaidConfig(theme))
       this.configured = theme
     }
     // Mermaid loads each kind of diagram's code as it is needed: that failing is not the words' fault either

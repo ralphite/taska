@@ -8,7 +8,7 @@ import { Kbd } from './bits'
 import { FullView } from './FullView'
 import { Icon } from './Icon'
 import { clean, inlineHtml, picturesIn, type InlineWorld } from './markdown/inline'
-import { mermaidError } from './markdown/mermaid'
+import { mermaidError, readableSvg } from './markdown/mermaid'
 
 export interface Choosing {
   /** the choices picked so far, by their number */
@@ -169,7 +169,7 @@ export function Diagram({ src, draw, wide = false }: { src: string; draw: NonNul
     if (dark === null) return
     let on = true
     draw(src, dark, id).then(
-      (svg) => on && setGot({ key, svg }),
+      (svg) => on && setGot({ key, svg: readableSvg(svg) }),
       (e: unknown) => on && setGot({ key, error: mermaidError(e) }),
     )
     return () => {
@@ -181,7 +181,8 @@ export function Diagram({ src, draw, wide = false }: { src: string; draw: NonNul
     <div ref={at} data-mermaid={now?.svg ? 'drawn' : now?.error ? 'failed' : 'drawing'}>
       {now?.svg ? (
         <div
-          className={`flex justify-center overflow-x-auto rounded-lg bg-zinc-50 p-4 lg:scrollbar-thin dark:bg-zinc-800/60 [&>svg]:h-auto ${wide ? 'h-[calc(100dvh-7.5rem)] [&>svg]:h-full [&>svg]:w-full [&>svg]:!max-w-none' : '[&>svg]:max-w-full'}`}
+          // shrunk to fit only down to readable words (T893), then it scrolls; centred while it fits
+          className={`flex justify-center-safe overflow-auto rounded-lg bg-zinc-50 p-4 lg:scrollbar-thin dark:bg-zinc-800/60 [&>svg]:h-auto [&>svg]:shrink-0 ${wide ? 'h-[calc(100dvh-7.5rem)] [&>svg]:h-full [&>svg]:w-full [&>svg]:!max-w-none' : '[&>svg]:max-w-full'}`}
           dangerouslySetInnerHTML={{ __html: now.svg }}
         />
       ) : (
