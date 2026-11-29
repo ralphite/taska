@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 
 // The service worker is built with the page, at /sw.js, with this build's files written into it (what it keeps):
-// the page's own code, not the parts it loads only when needed.
+// the page's own code at once, and the parts it loads only when needed later, in the background (T894).
 function serviceWorker(): Plugin {
   return {
     name: 'taska-sw',
@@ -26,7 +26,8 @@ function serviceWorker(): Plugin {
       }
       Object.values(bundle).forEach((c) => c.type === 'chunk' && c.isEntry && c !== sw && take(c.fileName))
       const files = [...Object.keys(bundle).filter((f) => f !== sw.fileName && (/\.js$/.test(f) ? page.has(f) : /\.(css|png|svg|woff2)$/.test(f))), ...pub.filter((f) => /\.(png|svg)$/.test(f))] // the page itself is kept apart (B793: there is no /index.html)
-      sw.code = `const TASKA_SHELL=${JSON.stringify(files)};\n` + sw.code
+      const lazy = Object.keys(bundle).filter((f) => f !== sw.fileName && /\.js$/.test(f) && !page.has(f))
+      sw.code = `const TASKA_SHELL=${JSON.stringify(files)};\nconst TASKA_LAZY=${JSON.stringify(lazy)};\n` + sw.code
     },
   }
 }

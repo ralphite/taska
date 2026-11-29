@@ -5,11 +5,16 @@
 
 declare const self: ServiceWorkerGlobalScope
 
-/** this build's files, written in when it is built */
+/** this build's files, written in when it is built: the page's own, and those it loads only when needed (Mermaid) */
 declare const TASKA_SHELL: string[]
+declare const TASKA_LAZY: string[]
 
 const CACHE = 'taska-shell-v2'
 const SHELL = TASKA_SHELL.map((u) => '/' + u.replace(/^\//, ''))
+const LAZY = TASKA_LAZY.map((u) => '/' + u.replace(/^\//, ''))
+// the parts loaded only when needed are kept too, a while after a page opens and one at a time, so a diagram draws
+// without the network (T894: D92 showed its code while the phone could not reach Taska)
+const LAZY_AFTER_MS = 10_000
 // the page itself is kept too and opens from here at once, fetched again behind it for next time (over a tunnel each
 // request takes a second or more); it is one page for the home page and every view of every project
 const PAGES = 'taska-pages-1'
@@ -46,6 +51,20 @@ async function keepFiles(page: Response): Promise<void> {
   await Promise.allSettled((await filesOf(page)).map(async (f) => (await c.match(f)) || c.add(f)))
 }
 
+/** Keep the parts not kept yet, one at a time; stops at the first that does not come (the next page opened goes on). */
+async function keepLazy(): Promise<void> {
+  await new Promise((r) => setTimeout(r, LAZY_AFTER_MS))
+  const c = await caches.open(CACHE)
+  for (const f of LAZY) {
+    if (await c.match(f)) continue
+    try {
+      await c.add(f)
+    } catch {
+      return
+    }
+  }
+}
+
 self.addEventListener('install', (e) => {
   e.waitUntil(
     (async () => {
@@ -62,7 +81,7 @@ self.addEventListener('activate', (e) => {
       // the kept page names this build's files; an older one still kept names the older files, which stay till it goes
       const kept = await (await caches.open(PAGES)).match(PAGE_KEY)
       if (!kept || (await keepPage())) {
-        const keep = new Set(SHELL.map((u) => new URL(u, self.location.origin).href))
+        const keep = new Set([...SHELL, ...LAZY].map((u) => new URL(u, self.location.origin).href))
         const c = await caches.open(CACHE)
         for (const req of await c.keys()) if (!keep.has(req.url)) await c.delete(req)
       }
@@ -77,11 +96,24 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
   if (url.pathname.startsWith('/assets/')) {
-    // built files carry their content's hash in their name: the kept copy is the right one
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req)))
+    // built files carry their content's hash in their name: the kept copy is the right one; one fetched is kept too
+    e.respondWith(
+      caches.match(req).then(
+        (hit) =>
+          hit ||
+          fetch(req).then((res) => {
+            if (res.ok) {
+              const copy = res.clone()
+              e.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined))
+            }
+            return res
+          }),
+      ),
+    )
     return
   }
   if (req.mode === 'navigate' && isPage(url.pathname)) {
+    e.waitUntil(keepLazy())
     e.respondWith(
       (async () => {
         const pages = await caches.open(PAGES)
