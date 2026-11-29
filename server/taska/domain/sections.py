@@ -190,6 +190,8 @@ def read_edits(body: str) -> List[SectionEdit]:
           - Commit messages are in English.
         add ## Tests after ## Commits
           - Run the unit tests before each commit.
+        (`[after ## Commits]` in brackets reads the same: T896, the organizer copied the brackets of its help into a
+        section's title)
         delete ## Old section
         whole
           <the whole new text, only when the whole text is meant>
@@ -202,7 +204,7 @@ def read_edits(body: str) -> List[SectionEdit]:
         if not line.strip():
             i += 1
             continue
-        m = re.fullmatch(r"(?i)(replace|add|delete)\s+(.+?)(?:\s+after\s+(#+\s*.+))?\s*", line) if line[:1] not in " \t" else None
+        m = re.fullmatch(r"(?i)(replace|add|delete)\s+(.+?)(?:\s+\[?after\s+(#+\s*.+?)\]?)?\s*", line) if line[:1] not in " \t" else None
         whole = line[:1] not in " \t" and line.strip().lower() == "whole"
         if not m and not whole:
             raise Refused(f"cannot read '{line.strip()[:60]}': each change starts with replace, add or delete "

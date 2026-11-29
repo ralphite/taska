@@ -67,6 +67,11 @@ class Sections(unittest.TestCase):
                          [("replace", "Commits", "- Short."), ("delete", "Communication", "")])
 
 
+    def test_after_in_brackets_places_the_section(self) -> None:  # T896: "[after ## X]" was kept in the title
+        [e] = sections.read_edits("add ## Tests [after ## Commits]\n  - Run them.\n")
+        self.assertEqual((e.section, e.after), ("Tests", "Commits"))
+
+
 class Commands(ProjectCase):
     def run_(self, text: str, by: str) -> str:
         return "\n".join(self.p.run(parse(text), by)[0])
