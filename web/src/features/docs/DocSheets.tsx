@@ -65,7 +65,7 @@ export function DocSheetMore({ code, circle, on }: { code: string; circle: boole
   )
 }
 
-/** The phone's menu of a document: Copy, Move, Mark an area (not on a web page), Edit, and Delete last, red, asking
+/** The phone's menu of a document: Copy, Move, Mark an area and Edit (neither on a web page, T895), and Delete last, red, asking
  * again before it deletes. */
 export function docMenuSheet(code: string, f: { web: boolean; deleting: boolean }, on: { copy(): void; move(): void; mark(): void; edit(): void; remove(): void }): SheetParts {
   const row = (icon: IconName, label: string, onClick: () => void) => (
@@ -82,7 +82,8 @@ export function docMenuSheet(code: string, f: { web: boolean; deleting: boolean 
         {row('copy', 'Copy', on.copy)}
         {row('arrow', 'Move', on.move)}
         {f.web ? null : row('lasso', 'Mark an area', on.mark)}
-        {row('pencil', 'Edit', on.edit)}
+        {/* T895 r1514: a web page is the agent's to change, not edited by hand on the phone */}
+        {f.web ? null : row('pencil', 'Edit', on.edit)}
         <div className={MENU_SEP} />
         <button onClick={on.remove} className={`${MENU_ROW} h-11 ${DANGER} ${f.deleting ? 'font-semibold' : ''}`}>
           <Icon n="trash" c="size-4" />

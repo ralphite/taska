@@ -474,6 +474,17 @@ const BOARD = `${LOOP.then}T4 html Board page
   </script></body></html>
 `
 
+test("T895 r1514: on the iPhone a tap on a part's words picks it, to comment on (Safari clicks only what has a click handler)", async ({
+  page,
+  request,
+}) => {
+  test.skip(page.context().browser()?.browserType().name() !== 'webkit' || isDesk(page), "the iPhone's Safari")
+  const p = await project(request, { ...LOOP, then: PAGE })
+  await open(page, p, 'D1')
+  await page1(page).locator('#a').tap() // a finger's tap, not a mouse click
+  await expect(partSay(page)).toHaveCount(1)
+})
+
 test("r672 r799: a comment stays with its part when the page's own script moves it, and hides with it; the page's buttons work on the phone too", async ({
   page,
   request,

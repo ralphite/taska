@@ -142,6 +142,9 @@ export const PAGE_HELPER = String.raw`<script>(() => {
     e.stopPropagation()
     send({ pick: info(el) })
   }, true)
+  // T895: Safari on the iPhone makes a tap a click only on what has a click handler of its own or above it (one on the
+  // window does not count): without this a tap on a part's words picked nothing, so no comment could be made
+  document.documentElement.addEventListener('click', () => {})
   addEventListener('keydown', (e) => { if (e.key === 'Escape') send({ esc: 1 }) })
   let usedAt = 0 // T449: Taska does not reload under you while you use the page
   let pointer = ''

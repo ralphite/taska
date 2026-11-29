@@ -76,7 +76,7 @@ export function CommentMenuSheet({ req }: Req<'comment-menu'>) {
   )
 }
 
-/** The phone's menu of a document (D115 #41): Copy, Move (its own sheet), Mark an area, Edit, Delete (asking again). */
+/** The phone's menu of a document (D115 #41): Copy, Move (its own sheet), Mark an area and Edit (not on a web page), Delete (asking again). */
 export function DocMenuSheet({ req }: Req<'doc-menu'>) {
   const app = useServices('docEditor', 'docs', 'sheets')
   const stores = useStores('docView', 'sheet')
