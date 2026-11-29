@@ -45,8 +45,8 @@ export function DocPaneHead({ d, editing }: { d: Pick<Doc, 'd' | 'title' | 'fmt'
 
 /** Delete asking again, the other buttons step aside (Delete stays where it was, at the end): a narrow bar keeps the
  * document's name in sight while you decide. */
-/** `whole`: the box comments on the whole document (a Markdown one's Comment, r1095); a web page's Comment picks its
- * parts instead. */
+/** A web page has no Edit (T895). `whole`: the box comments on the whole document (a Markdown one's Comment, r1095);
+ * a web page's Comment picks its parts instead. */
 export function DocPaneActs({ web, inspect, whole, deleting, on }: { web: boolean; inspect: boolean; whole: boolean; deleting: boolean; on: { inspect(): void; whole(): void; full(): void; copy(): void; edit(): void; move(from: HTMLElement): void; remove(): void } }) {
   if (deleting) return <PaneBtn icon="trash" label="Delete?" ask danger onClick={on.remove} />
   const on_ = web ? inspect : whole
@@ -62,7 +62,8 @@ export function DocPaneActs({ web, inspect, whole, deleting, on }: { web: boolea
       </PaneBtn>
       {web ? <PaneBtn icon="open" label="Full screen" wide={wide} onClick={on.full} /> : null}
       <PaneBtn icon="copy" label="Copy" wide={wide} onClick={on.copy} />
-      <PaneBtn icon="pencil" label="Edit" wide={wide} onClick={on.edit} />
+      {/* T895 r1522: a web page is the agent's to change, not edited by hand */}
+      {web ? null : <PaneBtn icon="pencil" label="Edit" wide={wide} onClick={on.edit} />}
       <PaneBtn icon="arrow" label="Move" wide={wide} onClick={(e) => on.move(e.currentTarget)} />
       <span className={SEP_V} />
       <PaneBtn icon="trash" label="Delete" danger wide={wide} onClick={on.remove} />

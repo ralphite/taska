@@ -15,8 +15,8 @@ const bar = (children: React.ReactNode) => (
   </div>
 );
 
-/** Reading a document, a web page in Comment mode with Delete asking, and editing: as wide as the pane in a 1440
- * window, and as narrow as in a 1100 one (T547: the buttons keep their icons, their words under the pointer). */
+/** Reading a document, a web page in Comment mode with Delete asking, a web page read (no Edit, T895), and
+ * editing: as wide as the pane in a 1440 window, and as narrow as in a 1100 one (T547: the buttons keep their icons, their words under the pointer). */
 const bars = (width: number) => (
   <Frame
     layout="desk"
@@ -50,6 +50,23 @@ const bars = (width: number) => (
         />
         <span className="flex-1" />
         <DocPaneActs web inspect whole={false} deleting on={on} />
+      </>,
+    )}
+    {bar(
+      <>
+        <DocPaneNav to="Documents" onBack={act("Document pane: back")} />
+        <DocPaneHead
+          d={{ d: 13, title: "How the old page looks", fmt: "html" }}
+          editing={false}
+        />
+        <span className="flex-1" />
+        <DocPaneActs
+          web
+          inspect={false}
+          whole={false}
+          deleting={false}
+          on={on}
+        />
       </>,
     )}
     {bar(

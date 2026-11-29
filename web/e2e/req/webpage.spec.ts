@@ -485,6 +485,15 @@ test("T895 r1514: on the iPhone a tap on a part's words picks it, to comment on 
   await expect(partSay(page)).toHaveCount(1)
 })
 
+test("T895 r1522: on the desktop a web page's bar has no Edit (a web page is the agent's to change)", async ({ page, request }) => {
+  test.skip(!isDesk(page), 'the desktop')
+  const p = await project(request, { ...LOOP, then: PAGE })
+  await open(page, p, 'D1')
+  const bar = page.locator('header:has([data-pane-head])')
+  await expect(bar.getByRole('button', { name: 'Copy', exact: true })).toBeVisible()
+  await expect(bar.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0)
+})
+
 test("r672 r799: a comment stays with its part when the page's own script moves it, and hides with it; the page's buttons work on the phone too", async ({
   page,
   request,
