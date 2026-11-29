@@ -22,6 +22,7 @@ import time
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from ..agent_text import log as change_log
+from ..domain.includes import SharedNow
 from ..domain.vocab import MAX_FILE, TASKA
 from ..infra import gemini
 from ..infra.audio import audio_type
@@ -46,7 +47,7 @@ def _view(ctx: "AppContext", req: Request, p: Project, since: Optional[Cursor]) 
     pres = presence(p)  # first: a session found waiting on the user bumps the agents' version the cursor carries
     with p.lock:
         at = (p.news.rev, p.agents.version)
-        out = ctx.pages(p).feed.view(at, p.news.boot, lambda: views.entities(p.state, p.agents), since)
+        out = ctx.pages(p).feed.view(at, p.news.boot, lambda: views.entities(p.state, p.agents, _shared(p)), since)
         out["project"] = views.project_view(p.state, p.agents, slug=p.slug, title=p.title, organizer_on=p.organizing.on,
                                             organizer_busy=sorted(p.organizing.busy), organizer_model=" + ".join(organizer.MODELS),
                                             presence=pres["agents"], work=pres["work"], db_path=p.store.path,
@@ -61,6 +62,13 @@ def _view(ctx: "AppContext", req: Request, p: Project, since: Optional[Cursor]) 
                           lan=f"{ws.lan}/p/{p.slug}" if ws.lan else "", filesCap=ctx.access.files_cap(p.slug))
     out["server"] = {"page": ctx.page.version(), "update": ctx.status.update_ready(), "dev": not ctx.page.bundled}
     return out
+
+
+def _shared(p: Project) -> Dict[str, SharedNow]:
+    """The shared rules the rules' proposals change (T896), only when there are any: taken while the
+    project's lock is held, as a proposal's approve does."""
+    d = p.state.rules
+    return p.shared_now() if d and any(x.shared for x in d.proposals) else {}
 
 
 def _changed(p: Project, since: Optional[Cursor]) -> bool:

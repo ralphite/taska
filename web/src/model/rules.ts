@@ -3,9 +3,9 @@
 // and the rules' own addresses (/rules, /rules/history, /rules/v5, /rules/v5/now, /rules/p12). Pure.
 
 import type { ProjectModel } from './project'
-import type { Doc, RuleProposal, RuleVersion } from './types'
+import type { Doc, RuleProposal, RuleVersion, SharedRule } from './types'
 import { dayLabel, timeOf } from './time'
-import { whoName } from './words'
+import { plural, whoName } from './words'
 
 export const rulesDoc = (m: ProjectModel | null | undefined): Doc | undefined => m?.docs.find((d) => d.kind === 'rules')
 
@@ -162,6 +162,28 @@ export const docName = (d: Doc) => (d.kind === 'rules' ? 'the rules' : `D${d.d}`
 
 /** What needs you in a project: the tasks waiting on you and the proposed changes to the rules (T693). */
 export const needsCount = (m: ProjectModel, needsYou: (it: ProjectModel['tasks'][number]) => boolean) => m.tasks.filter(needsYou).length + waitingProposals(rulesDoc(m)).length
+
+// ----------------------------------------------------------------------------- a proposal on shared rules (T896)
+
+/** What a proposal opened shows: what it changes, against the text it is about now (the shared rules' own, T896, or
+ * the project's rules); decided, that text as it is. */
+export function proposalChunks(p: RuleProposal, d: Doc | undefined): Chunk[] {
+  const was = p.shared ? (p.was ?? '') : (d?.md ?? '')
+  return diffChunks(was, p.state === 'wait' ? (p.md ?? was) : was)
+}
+
+/** The shared rules a proposal changes (T896), as its card says it: their name, and how many projects put them in
+ * (null: the shared rules are not loaded yet). None: it changes the project's own rules. */
+export function proposalTarget(p: RuleProposal, rules: readonly SharedRule[] | null): { name: string; uses: number | null } | undefined {
+  if (!p.shared) return undefined
+  const r = rules?.find((x) => x.slug === p.shared?.slug)
+  return { name: r?.name ?? p.shared.name, uses: rules ? new Set((r?.used ?? []).map((u) => u.project)).size : null }
+}
+
+/** Its card's line, worded as a line `{{编程}}` reads: "Changes shared rules “编程” · 3 projects". */
+export function targetLine(t: { name: string; uses: number | null }): string {
+  return `Changes shared rules “${t.name}”` + (t.uses == null ? '' : ` · ${plural(t.uses, 'project')}`)
+}
 
 /** The text a version changed from: the one before it ('' for the first). */
 export function beforeOf(d: Doc | undefined, v: number): string {

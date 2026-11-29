@@ -1,5 +1,5 @@
 // A row that needs you, by what it needs: a question, a checklist, proposed, waits for review, a change to the rules
-// proposed (T693).
+// proposed (T693), a change to shared rules proposed (T896).
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { T } from '../../stories/fixtures'
@@ -19,6 +19,15 @@ export const RulesProposed: StoryObj = {
   render: () => (
     <Frames height={120} deskWidth={460} phoneWidth={393}>
       {() => <ProposalRow p={{ id: 7, by: 'claude-code', t: T, why: 'Run the unit tests before each commit', state: 'wait', on: 8, comments: [] }} onOpen={fn()} />}
+    </Frames>
+  ),
+}
+/** A change to shared rules, proposed in this project: the row names them (T896) */
+export const SharedRulesProposed: StoryObj = {
+  name: 'A change to shared rules proposed',
+  render: () => (
+    <Frames height={120} deskWidth={460} phoneWidth={393}>
+      {() => <ProposalRow p={{ id: 912, by: 'claude-code', t: T, why: '提交前先跑单元测试', state: 'wait', on: 3, shared: { slug: '~q8rt2', name: '编程' }, comments: [] }} onOpen={fn()} />}
     </Frames>
   ),
 }

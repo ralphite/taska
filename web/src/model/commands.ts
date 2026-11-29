@@ -96,6 +96,8 @@ export type Command = From &
     | { op: 'rules'; md: string; why?: string }
     | { op: 'redit' | 'rpropose'; why?: string; edits?: SectionEdit[]; body?: string }
     | { op: 'rdecide'; p: number | string; ok?: boolean }
+    // a proposal on a shared rule approved (T896): sent by the server's own approve to the shared rule, never by the page
+    | { op: 'rshared'; edits: SectionEdit[]; base: number; why: string }
     | { op: 'rrestore'; v: number }
     | { op: 'rundo'; seq: number }
     | { op: 'rreply'; p: number | string; text: string }
@@ -147,6 +149,7 @@ export const OPS = {
   redit: true,
   rpropose: true,
   rdecide: true,
+  rshared: true,
   rrestore: true,
   rundo: true,
   rreply: true,

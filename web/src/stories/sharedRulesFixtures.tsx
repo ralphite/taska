@@ -1,11 +1,12 @@
 // Shared rules (T779) as the page has them: three shared rules (通用, 编程, 写作) with their sections as the server
 // lists them, the projects that put them in, and Taska's rules that start with {{通用}} and {{编程}}; what an agent
-// reads for them is the server's own text (sharedRules.json, held to the server's code by tests/test_shared_rules.py).
-// The stories of the Rules tab's shared rules and of Settings › Shared rules draw these.
+// reads for them is the server's own text (sharedRules.json, held to the server's code by tests/test_shared_rules.py);
+// an agent's proposal on 编程 (T896). The stories of the Rules tab's shared rules and of Settings › Shared rules draw
+// these.
 
 import { useState } from 'react'
 import { includeRuns } from '../features/docs/Include'
-import type { Doc, RuleVersion, SharedRule } from '../model/types'
+import type { Doc, RuleProposal, RuleVersion, SharedRule } from '../model/types'
 import { comment, doc } from './docFixtures'
 import { at } from './rulesFixtures'
 import { acts } from './acts'
@@ -49,6 +50,24 @@ export function rulesWith(md: string, v: number, by: string, ago: number, d = 5)
 
 /** Taska's rules document (v6, yours, 12 minutes ago). */
 export const taskaRules = (md = TASKA_RULES) => rulesWith(md, 6, 'you', 12)
+
+const CODING = sharedOf('编程')
+const AFTER_TEST = '- 测试一失败，先查是产品的 bug 还是测试过时。'
+
+/** Claude Code's proposal in Taska on the shared rules 编程 (T896), as the server sends it: on their v3, waiting, the
+ * text it would make of 编程 now (md) and 编程's text now (was). */
+export const SHARED_PROPOSAL: RuleProposal = {
+  id: 912,
+  by: 'claude-code',
+  t: at(8),
+  why: '提交前先跑单元测试',
+  state: 'wait',
+  on: 3,
+  shared: { slug: CODING.slug, name: CODING.name },
+  was: CODING.md,
+  md: CODING.md.replace(AFTER_TEST, '- 每次提交前先跑单元测试，全部通过才提交。\n' + AFTER_TEST),
+  comments: [],
+}
 
 /** A shared rule's own document (its page is the Rules tab's); 编程's line on heavy tests has a thread. */
 export function sharedDoc(s: SharedRule): Doc {

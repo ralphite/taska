@@ -392,11 +392,13 @@ class Proposal:
     state: str = "wait"  # wait, approved, declined, stale
     decided: Optional[str] = None  # when
     note: str = ""  # sent back: the sections that changed
+    shared: Optional[str] = None  # T896: a change to the shared rule at this address (base: a write in its own log)
+    sname: str = ""  # its name when proposed
 
     def to_row(self) -> Row:
         out: Row = {"id": self.id, "by": self.by, "t": self.t, "why": self.why, "base": self.base,
                     "edits": [e.to_row() for e in self.edits], "state": self.state}
-        for k in ("ses", "src", "decided", "note"):
+        for k in ("ses", "src", "decided", "note", "shared", "sname"):
             if getattr(self, k):
                 out[k] = getattr(self, k)
         return out

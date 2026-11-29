@@ -186,10 +186,12 @@ export function RulesVersion({ f, sub, v, chunks, marks, now, current, rows, wor
   )
 }
 
-/** A proposal opened: its card (Comment, Not now, Approve; decided, in place), what it changes against now marked. */
+/** A proposal opened: its card (Comment, Not now, Approve; decided, in place), what it changes against now marked (one
+ * on shared rules: against their text, on their version, T896). */
 export function RulesProposal({ f, p, chunks, world, onBack }: { f: RulesFrame; p: ProposalShown; chunks: readonly Chunk[]; world: InlineWorld; onBack(): void }) {
+  const on = p.f.p.shared ? `“${p.f.p.shared.name}” v${p.f.p.on}` : `v${p.f.p.on}`
   return (
-    <Screen f={f} head={<RulesHead sub={`Proposal on v${p.f.p.on}`} />} box onBack={onBack}>
+    <Screen f={f} head={<RulesHead sub={`Proposal on ${on}`} />} box onBack={onBack}>
       <div className={`mb-6 ${RULES_COLUMN}`}>
         <ProposalCard f={p.f} open on={p.on} />
       </div>

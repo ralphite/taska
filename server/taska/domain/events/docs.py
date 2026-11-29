@@ -138,18 +138,22 @@ class CommentRestored(Event):
 
 @dataclass
 class DocProposed(Event):
-    """An agent's change to the rules, by sections, waiting for the user (T693); base: the write it was made on."""
+    """An agent's change to the rules, by sections, waiting for the user (T693); base: the write it was made on. On a
+    shared rule (T896): `shared` is its address (~id), `sname` its name then, and base a write in its own log."""
 
     KIND: ClassVar[str] = "dprop"
     d: int = 0
     base: int = 0
     edits: List[SectionEdit] = field(default_factory=list)
     why: str = ""
+    shared: Optional[str] = None
+    sname: str = ""
 
     def body(self) -> Row:
         row: Row = {"d": self.d, "base": self.base, "edits": [e.to_row() for e in self.edits], "why": self.why,
                     "by": self.by}
-        opt(row, "src", self.src, bool(self.src))
+        for k in ("src", "shared", "sname"):
+            opt(row, k, getattr(self, k), bool(getattr(self, k)))
         return row
 
 
@@ -190,7 +194,7 @@ READERS: Dict[str, Reader] = {
                                 restored=r.get("restored"), undo=r.get("undo"), src=r.get("src"), **common(r)),
     "dprop": lambda r: DocProposed(d=need(r, "d"), base=int(r.get("base") or 0), why=r.get("why") or "",
                                    edits=[SectionEdit.from_row(x) for x in need(r, "edits")], src=r.get("src"),
-                                   **common(r)),
+                                   shared=r.get("shared"), sname=r.get("sname") or "", **common(r)),
     "ddecide": lambda r: DocDecided(d=need(r, "d"), p=need(r, "p"), to=need(r, "to"), note=r.get("note") or "",
                                     **common(r)),
     "rulesmoved": lambda r: RulesMoved(ns=list(need(r, "ns")), **common(r)),

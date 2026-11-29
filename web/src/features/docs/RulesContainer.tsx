@@ -12,7 +12,7 @@ import { useProjectModel } from '../../app/hooks'
 import { RecMeter } from '../../app/RecMeter'
 import { useSideProjects } from '../../app/projectLists'
 import { isSharedSlug, notFound, ruleOf } from '../../model/includes'
-import { beforeOf, diffChunks, historyRows, nowVersion, readRulesView, ruleWho, rulesDoc, waitingProposals, type RulesView } from '../../model/rules'
+import { beforeOf, diffChunks, historyRows, nowVersion, proposalChunks, proposalTarget, readRulesView, ruleWho, rulesDoc, targetLine, waitingProposals, type RulesView } from '../../model/rules'
 import { when } from '../../model/time'
 import type { Doc, RuleProposal, SharedRule } from '../../model/types'
 import { toneOf } from '../../ui/tones'
@@ -52,15 +52,18 @@ export function RulesContainer({ route, place, hidden, footRoom = 0 }: { route: 
   const now = m.at
   const go = (v: RulesView, push = true) => app.rules.go(v, push)
   const back = () => go(view.kind === 'version' && !desk ? { kind: 'history' } : { kind: 'read' }, false)
-  const shown = (p: RuleProposal): ProposalShown => ({
-    f: { p, who: ruleWho(p.by), now, talk: p.comments.length },
-    on: {
-      view: () => go({ kind: 'proposal', p: p.id }),
-      comment: () => app.docs.proposalComment(p.id, p.why),
-      decline: () => app.rules.decide(p.id, false),
-      approve: () => app.rules.decide(p.id, true),
-    },
-  })
+  const shown = (p: RuleProposal): ProposalShown => {
+    const target = proposalTarget(p, shared) // T896: one on shared rules names them
+    return {
+      f: { p, who: ruleWho(p.by), now, talk: p.comments.length, ...(target ? { target: targetLine(target) } : {}) },
+      on: {
+        view: () => go({ kind: 'proposal', p: p.id }),
+        comment: () => app.docs.proposalComment(p.id, p.why),
+        decline: () => app.rules.decide(p.id, false),
+        approve: () => app.rules.decide(p.id, true),
+      },
+    }
+  }
   const v = nowVersion(d)
   // who by its app's icon where it has one (T711)
   const sub = (x = v) => (x ? <>v{x.v} · <Who by={x.by} /> · {when(x.t, now)}</> : '')
@@ -97,7 +100,7 @@ export function RulesContainer({ route, place, hidden, footRoom = 0 }: { route: 
   if (view.kind === 'proposal') {
     const p = d?.proposals?.find((x) => x.id === view.p)
     if (!p) return null
-    return <RulesProposal f={f} p={shown(p)} chunks={diffChunks(d?.md ?? '', p.state === 'wait' ? (p.md ?? d?.md ?? '') : (d?.md ?? ''))} world={world} onBack={back} />
+    return <RulesProposal f={f} p={shown(p)} chunks={proposalChunks(p, d)} world={world} onBack={back} />
   }
 
   // the history (the desktop: the version now beside the list), one version, a version against now

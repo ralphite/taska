@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import List, Optional
 
 from . import events as ev
-from .model import Doc, Proposal
+from .model import Doc, Proposal, SectionEdit
 from .sections import changed_since
 from .state import ProjectState
 from .text import seconds
@@ -79,24 +79,29 @@ def version_of_write(state: ProjectState, d: Doc, seq: int) -> int:
     return next((x.v for x in versions(state, d) if seq in x.seqs), 0)
 
 
-def base_text(state: ProjectState, p: Proposal) -> str:
-    """The text a proposal was written on."""
-    if not p.base:
+def base_text(state: ProjectState, base: int) -> str:
+    """The text a proposal was written on (base: that write's number)."""
+    if not base:
         return ""
-    e = state.event(p.base)
+    e = state.event(base)
     return e.md if isinstance(e, ev.DocWritten) else ""
 
 
-def last_write(state: ProjectState, d: Doc) -> int:
-    ws = writes(state, d)
+def last_write(state: ProjectState, d: Optional[Doc]) -> int:
+    ws = writes(state, d) if d else []
     return ws[-1].seq if ws else 0
 
 
-def stale(state: ProjectState, d: Doc, p: Proposal) -> List[str]:
+def stale(state: ProjectState, d: Optional[Doc], p: Proposal) -> List[str]:
     """The sections the proposal changes that changed since it was written (empty: it still applies)."""
-    if p.base == last_write(state, d):
+    return stale_edits(state, d, p.base, p.edits)
+
+
+def stale_edits(state: ProjectState, d: Optional[Doc], base: int, edits: List[SectionEdit]) -> List[str]:
+    """The same for changes written on `base` (T896: a shared rule's own log holds the write a proposal on it names)."""
+    if base == last_write(state, d):
         return []
-    return changed_since(base_text(state, p), d.md, p.edits)
+    return changed_since(base_text(state, base), d.md if d else "", edits)
 
 
 def waiting(d: Optional[Doc]) -> List[Proposal]:

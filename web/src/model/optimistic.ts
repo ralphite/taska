@@ -454,6 +454,7 @@ const PREVIEW: { [K in Op]: (w: Work, c: CommandOf<K>) => void } = {
   redit: later,
   rpropose: later,
   rdecide: later,
+  rshared: later,
   rrestore: (w, c) => {
     const x = rulesDoc(w)?.history?.find((v) => v.v === c.v)
     if (x) writeRules(w, x.md)

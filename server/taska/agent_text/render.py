@@ -360,13 +360,16 @@ def rules_text(st: ProjectState, shared: Mapping[str, str] = {}) -> str:
         out = [f"Project rules, version {x.v}, {who_wrote(x.by)}, {hm(x.t)}. Follow the parts that apply to what you are "
                "doing.", *([win] if win else []), how, "", includes.expand(md, shared)]
     for p in versions.waiting(d):
-        out.append(f"\nwaiting for the user: P{p.id} by {p.by}: {p.why}")
+        on = f" on the shared rules “{p.sname}”" if p.shared else ""
+        out.append(f"\nwaiting for the user: P{p.id} by {p.by}{on}: {p.why}")
     return "\n".join(out) + "\n"
 
 
 def _overlap(a: Proposal, b: Proposal) -> bool:
     """Two proposals about the same sections (a whole text is about all of them)."""
     x, y = sections.touched(a.edits), sections.touched(b.edits)
+    if a.shared != b.shared:  # one on shared rules is about their text, not this project's (T896)
+        return False
     return x is None or y is None or bool({sections.name_of(t) for t in x} & {sections.name_of(t) for t in y})
 
 

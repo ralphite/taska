@@ -38,7 +38,7 @@ def _proposed(state: ProjectState, e: ev.Event) -> None:
     assert isinstance(e, ev.DocProposed)
     d = _made(state, e.d, 0, e.t, "rules")  # the first proposal makes the (empty) rules document
     d.proposals.append(Proposal(id=e.seq, by=e.by, t=e.t, why=e.why, base=e.base, edits=list(e.edits), ses=e.ses,
-                                src=e.src))
+                                src=e.src, shared=e.shared, sname=e.sname))
 
 
 @reduces(ev.DocDecided)

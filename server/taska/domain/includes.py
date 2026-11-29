@@ -2,13 +2,14 @@
 template: a line of its own `{{编程}}` puts the shared rules called 编程 there, `{{编程 › 测试}}` only its section 测试.
 What is kept is the line; whoever reads the rules (an agent, the organizer) gets the text in its place, each part
 saying which shared rules it came from, and first that the project's own words win. Shared rules are one level: a
-shared rule puts no other in itself. Pure.
+shared rule puts no other in itself. An agent changes a shared rule by proposing it in a project (T896): the user
+approves it there, and it becomes the shared rule's next version, in every project that puts it in. Pure.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Mapping, Optional, Tuple
 
 from .sections import sections, text_of
@@ -20,7 +21,30 @@ NAME_MAX = 60
 WIN = ("Parts of these rules come from shared rules, which several projects use: each line `{{name}}` of this "
        "project's rules is read as the shared rules it names. Where this project's own words and a shared part "
        "disagree, this project's own words win. A proposal changes this project's own text (a line `{{name}}` is one "
-       "line of it); the user changes the shared rules themselves.")
+       "line of it); to change a shared part, propose on its shared rules: `rules propose shared=<name> <why>`, its "
+       "sections as the shared rules name them (the user approves it, and every project that uses them gets it).")
+
+
+@dataclass(frozen=True)
+class SharedNow:
+    """A shared rule as a proposal on it reads it (T896): its address (which a rename keeps) and name, its text now,
+    its last write's number in its own log (what a proposal is written on) and the version each write is part of."""
+
+    slug: str
+    name: str
+    md: str
+    last: int = 0
+    versions: Mapping[int, int] = field(default_factory=dict)  # write's number -> its version
+
+    @property
+    def v(self) -> int:
+        return self.versions.get(self.last, 0)
+
+
+def find_shared(key: str, rules: Mapping[str, SharedNow]) -> Optional[SharedNow]:
+    """The shared rule a proposal names: by its name (any case and spacing) or its address (~id)."""
+    k = " ".join(str(key or "").split())
+    return rules.get(k) or next((r for r in rules.values() if norm(r.name) == norm(k)), None) if k else None
 
 
 @dataclass(frozen=True)

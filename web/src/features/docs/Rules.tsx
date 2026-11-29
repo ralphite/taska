@@ -55,6 +55,8 @@ export interface ProposalFacts {
   now: number
   /** the user's words on it and its agent's, newest last */
   talk: number
+  /** T896: it changes shared rules: which, and how many projects use them (model/rules targetLine) */
+  target?: string
 }
 
 export interface ProposalEvents {
@@ -67,7 +69,7 @@ export interface ProposalEvents {
 /** An agent's proposed change, in the card a task's proposal is drawn in (ui/NeedFrame), with its buttons (T763: the
  * same component and buttons, r1282): who, why, when; waiting (View changes), opened (Comment, Not now, Approve), or
  * decided (in place, faded, its buttons disabled, the one chosen in the past tense; r1003). Sent back: what changed
- * since. */
+ * since. One on shared rules says which, and how many projects use them (T896). */
 export function ProposalCard({ f, open = false, on }: { f: ProposalFacts; open?: boolean; on: ProposalEvents }) {
   const { p } = f
   const decided = p.state === 'approved' ? 'Approve' : p.state === 'declined' ? 'Not now' : null
@@ -121,6 +123,12 @@ export function ProposalCard({ f, open = false, on }: { f: ProposalFacts; open?:
         body={
           <>
             <div>{p.why}</div>
+            {f.target ? (
+              <div data-target className={`flex items-center gap-1.5 text-xs ${MUTED}`}>
+                <Icon n="book" c="size-3.5 shrink-0" />
+                {f.target}
+              </div>
+            ) : null}
             {p.state === 'stale' ? <div className={`text-xs ${MUTED}`}>Sent back: {p.note?.replace(/^changed since: /, '') || 'the rules'} changed since</div> : null}
           </>
         }

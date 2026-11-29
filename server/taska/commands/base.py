@@ -11,7 +11,8 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Protocol, Tuple
 
 from ..domain.events import Event
-from ..domain.model import Input, Task
+from ..domain.includes import SharedNow
+from ..domain.model import Input, SectionEdit, Task
 from ..domain.rules import RefContext
 from ..domain.state import ProjectState
 from ..domain.vocab import PEOPLE
@@ -87,6 +88,25 @@ class Changes(Protocol):
     def holds_shared(self) -> bool:
         """One of the shared rules (T779): its rules put no other shared rules in."""
         ...
+
+    def shared_rule(self, key: str) -> Optional[SharedNow]:
+        """The shared rule a proposal names (T896), by its name or address, as it is now; None: there is none."""
+        ...
+
+    def shared_names(self) -> List[str]: ...
+
+    def take_shared(self, slug: str, edits: List[SectionEdit], base: int, why: str, by: str, ses: str) -> Taken:
+        """A proposal on a shared rule approved (T896): written there as `by`'s, unless a section it changes changed
+        since `base` (its stale sections, nothing written). Refused when the shared rule is gone."""
+        ...
+
+
+class Taken(NamedTuple):
+    """What became of a proposal on a shared rule when it was approved (T896)."""
+
+    name: str
+    v: int  # its version now
+    stale: List[str]  # the sections it changes that changed since it was written: nothing was written
 
 
 @dataclass

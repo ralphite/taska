@@ -273,7 +273,9 @@ Every save is a version: who, when, why. **History** lists them by day. Open one
 
 ## Proposed changes
 
-An agent proposes a change; it waits in **Needs you**. **View changes** shows it marked in the text: **Approve** or **Not now**. **Comment** answers the agent.`,
+An agent proposes a change; it waits in **Needs you**. **View changes** shows it marked in the text: **Approve** or **Not now**. **Comment** answers the agent.
+
+A change to shared rules says which; approved, every project that uses them gets it.`,
       },
       {
         key: 'undo',

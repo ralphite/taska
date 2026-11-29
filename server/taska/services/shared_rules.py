@@ -1,7 +1,8 @@
 """Shared rules (T779, D134): documents kept once for the whole Taska, each with a name, that a project's rules put in
 by a line `{{name}}`. Each is kept as a small project of its own that only holds its rules document, so it has
 versions, comments, History and the editor as a project's rules have, and the page opens it as it opens the Rules
-tab. They are not projects: no list, count, search, agent or organizer sees them.
+tab. They are not projects: no list, count, search, agent or organizer sees them. An agent proposes a change to one
+in its project; approved there, it is written here as that agent's (T896: `now`, `take`).
 
     <root>/.shared-rules/<id>/taska.db     one shared rule; its address is ~<id> (never a project's)
     <root>/.shared-rules/seeded.json       the skills Taska came with that were added here (`seed`)
@@ -16,8 +17,11 @@ import secrets
 import threading
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+from ..commands.base import Taken
+from ..commands.rules import STALE
 from ..domain import includes, skills, versions
-from ..domain.vocab import SLUG_CHARS, TASKA
+from ..domain.model import SectionEdit
+from ..domain.vocab import SLUG_CHARS, TASKA, Refused
 from ..infra.project_db import ProjectDb
 from .project import Project, Shared
 
@@ -110,6 +114,35 @@ class SharedRules:
         with open(path, "w", encoding="utf-8") as out:
             json.dump(sorted(had), out, ensure_ascii=False, indent=1)
         return added
+
+    def now(self) -> Dict[str, includes.SharedNow]:
+        """Each as a proposal on it reads it (T896), by its address. A project's lock may be held while one of these
+        is taken (a proposal decided there), never the other way round."""
+        out: Dict[str, includes.SharedNow] = {}
+        for p in self._ordered():
+            with p.lock:
+                d = p.state.rules
+                vs = versions.versions(p.state, d) if d else []
+                out[p.slug] = includes.SharedNow(slug=p.slug, name=p.title, md=d.md if d else "",
+                                                 last=versions.last_write(p.state, d),
+                                                 versions={seq: x.v for x in vs for seq in x.seqs})
+        return out
+
+    def take(self, slug: str, edits: List[SectionEdit], base: int, why: str, by: str, ses: str) -> Taken:
+        """A proposal on one approved in a project (T896): its next version, `by`'s, unless a section it changes
+        changed since `base` (then nothing is written, and which is said)."""
+        p = self.rules.get(slug)
+        if p is None:
+            raise Refused("those shared rules were deleted")
+        with p.lock:
+            lines, _ = p.run([(0, {"op": "rshared", "edits": [e.to_row() for e in edits], "base": base, "why": why})],
+                             by, session=ses)
+            said = lines[0].removeprefix("err: ") if lines else "not written"
+            if said.startswith(STALE):
+                return Taken(p.title, versions.current(p.state, p.state.rules), said[len(STALE):].split(", "))
+            if not said.startswith("ok"):
+                raise Refused(said)
+            return Taken(p.title, versions.current(p.state, p.state.rules), [])
 
     def texts(self) -> Dict[str, str]:
         """Each shared rule's text now, by its name: what a project's lines put in."""

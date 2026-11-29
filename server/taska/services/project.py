@@ -16,9 +16,12 @@ from datetime import datetime
 from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence, Set, Tuple
 
 from ..agent_text.render import Reading
+from ..commands.base import Taken
 from ..commands.run import Command, run_all
 from ..domain import events as ev, holds
-from ..domain.model import Input
+from ..domain import includes
+from ..domain.includes import SharedNow
+from ..domain.model import Input, SectionEdit
 from ..domain.rules import Held
 from ..domain.state import ProjectState
 from ..domain.vocab import Refused
@@ -49,6 +52,14 @@ class Shared(Protocol):
 
     def skills(self) -> Dict[str, str]:
         """The skills (T821), by name: their text as it was last changed, read without any lock."""
+        ...
+
+    def shared_now(self) -> Dict[str, SharedNow]:
+        """Each shared rule as a proposal on it reads it (T896), by its address."""
+        ...
+
+    def take_shared(self, slug: str, edits: List[SectionEdit], base: int, why: str, by: str, ses: str) -> Taken:
+        """A proposal on a shared rule approved (T896): see commands.base.Changes.take_shared."""
         ...
 
 
@@ -110,6 +121,10 @@ class Project:
         """The skills the user may apply to what they say (T821), by name."""
         return self.shared.skills() if self.shared and not self.holds_shared else {}
 
+    def shared_now(self) -> Dict[str, SharedNow]:
+        """The shared rules a proposal here can change, by address (T896); what its waiting ones would make of them."""
+        return self.shared.shared_now() if self.shared and not self.holds_shared else {}
+
     def held(self, inp: Input) -> bool:
         return self.voice.held(inp)
 
@@ -163,6 +178,17 @@ class Project:
 
     def is_moving(self, rid: str) -> bool:
         return bool(self.shared and self.shared.input_moving(self.slug, rid))
+
+    def shared_rule(self, key: str) -> Optional[SharedNow]:
+        return includes.find_shared(key, self.shared_now())
+
+    def shared_names(self) -> List[str]:
+        return [x.name for x in self.shared_now().values()]
+
+    def take_shared(self, slug: str, edits: List[SectionEdit], base: int, why: str, by: str, ses: str) -> Taken:
+        if not self.shared or self.holds_shared:
+            raise Refused("no shared rules here")
+        return self.shared.take_shared(slug, edits, base, why, by, ses)
 
     def mentions(self, text: str) -> Tuple[List[str], List[str]]:
         return self.agents.mentions(self.state, text)

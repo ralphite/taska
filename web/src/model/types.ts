@@ -228,9 +228,13 @@ export interface RuleProposal {
   t: string
   why: string
   state: 'wait' | 'approved' | 'declined' | 'stale'
-  /** the version it was written on */
+  /** the version it was written on (one on shared rules: theirs) */
   on: number
   md?: string
+  /** T896: a change to shared rules (their address, their name now), kept in the project whose agent proposed it;
+   * `was` is their text now, which `md` is told against */
+  shared?: { slug: string; name: string }
+  was?: string
   note?: string
   decided?: string
   src?: string

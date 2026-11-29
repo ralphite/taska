@@ -8,9 +8,10 @@ Keys are the page's (camelCase); the shapes are this version's own page interfac
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 from ..domain import rules, sections, versions
+from ..domain.includes import SharedNow
 from ..domain.history import DeletionPlan, Filing, deletions, filings, undoable
 from ..domain.model import Comment, Doc, FileRef, Input, Task, Message, Voice
 from ..domain.state import ProjectState
@@ -119,22 +120,28 @@ def comment_view(c: Comment) -> View:
     return out
 
 
-def rules_view(st: ProjectState, d: Doc) -> View:
+def rules_view(st: ProjectState, d: Doc, shared: Mapping[str, SharedNow] = {}) -> View:
     """The rules document's own facts (T693): its versions (who, when, every why, the text each left) and its
-    proposals (what each would make of the text now, its thread)."""
+    proposals (what each would make of the text now, its thread). One on a shared rule (T896) says which, and is
+    about that rule's text now (`was`), its version the shared rule's."""
     vs = versions.versions(st, d)
     props: List[View] = []
     for p in d.proposals:
-        row: View = {"id": p.id, "by": p.by, "t": p.t, "why": p.why, "state": p.state, "on": versions.version_of_write(st, d, p.base),
+        sr = shared.get(p.shared) if p.shared else None
+        row: View = {"id": p.id, "by": p.by, "t": p.t, "why": p.why, "state": p.state,
+                     "on": (sr.versions.get(p.base, 0) if sr else 0) if p.shared else versions.version_of_write(st, d, p.base),
                      "comments": [comment_view(c) for c in rules.proposal_comments(d, p.id)]}
         for k in ("ses", "src", "decided", "note"):
             if getattr(p, k):
                 row[k] = getattr(p, k)
+        was = (sr.md if sr else "") if p.shared else d.md
+        if p.shared:
+            row["shared"], row["was"] = {"slug": p.shared, "name": sr.name if sr else p.sname}, was
         if p.state == "wait":
             try:
-                row["md"] = sections.apply(d.md, p.edits)
-            except Refused as ex:  # it no longer applies: it goes back to its agent at the next write
-                row["md"], row["note"] = d.md, str(ex)
+                row["md"] = sections.apply(was, p.edits)
+            except Refused as ex:  # it no longer applies: it goes back to its agent at the next write (or its approve)
+                row["md"], row["note"] = was, str(ex)
         props.append(row)
     return {"kind": "rules", "proposals": props,
             "history": [{"v": x.v, "by": x.by, "t0": x.t0, "t": x.t, "md": x.md, "whys": x.whys, "srcs": x.srcs,
@@ -148,9 +155,9 @@ def rules_view(st: ProjectState, d: Doc) -> View:
 BIG_PAGE = 50_000
 
 
-def doc_view(d: Doc, st: Optional[ProjectState] = None) -> View:
+def doc_view(d: Doc, st: Optional[ProjectState] = None, shared: Mapping[str, SharedNow] = {}) -> View:
     blocks, detached = rules.doc_view(d)
-    more = rules_view(st, d) if st is not None and d.is_rules else {}
+    more = rules_view(st, d, shared) if st is not None and d.is_rules else {}
     big = d.fmt == "html" and len(d.md) > BIG_PAGE
     if big:
         more["size"] = len(d.md)
@@ -196,14 +203,15 @@ def home_short(path: str) -> str:
     return "~" + path[len(home):] if path == home or path.startswith(home + os.sep) else path
 
 
-def entities(st: ProjectState, agents: AgentActivity) -> Dict[str, List[View]]:
-    """Every task, input and document the page shows, and the words of every voice note."""
+def entities(st: ProjectState, agents: AgentActivity, shared: Mapping[str, SharedNow] = {}) -> Dict[str, List[View]]:
+    """Every task, input and document the page shows, and the words of every voice note; `shared`: the shared rules
+    as the rules' proposals on them read them (T896)."""
     plans = deletions(st)
     filed = filings(st)
     return {
         "tasks": [task_view(st, agents, it) for it in st.tasks.values() if not it.deleted],
         "inputs": [input_view(i, filed.get(i.id), plans.get(i.id)) for i in st.inputs.values() if not i.deleted],
-        "docs": [doc_view(d, st) for d in st.docs.values()
+        "docs": [doc_view(d, st, shared) for d in st.docs.values()
                  if not d.deleted and not (st.tasks[d.n].deleted if d.n in st.tasks else None)],
         "voices": [voice_view(v) for v in st.voices.values()],
     }

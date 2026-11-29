@@ -403,7 +403,7 @@ export function NeedsRow({ it, depth, facts, look, excerpt, said, struck = false
 }
 
 /** An agent's proposed change to the rules, waiting on you (T693): first in Needs you, as a task's proposal is; it
- * opens the proposal, where its changes are seen before Approve. */
+ * opens the proposal, where its changes are seen before Approve. One on shared rules names them (T896). */
 export function ProposalRow({ p, onOpen }: { p: RuleProposal; onOpen(): void }) {
   return (
     <article data-proposal={p.id} className={ARTICLE}>
@@ -413,7 +413,7 @@ export function ProposalRow({ p, onOpen }: { p: RuleProposal; onOpen(): void }) 
         </span>
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-[15px] leading-snug font-medium lg:line-clamp-1">
-            <span className="mr-1.5 text-[13px] font-bold text-zinc-700 dark:text-zinc-300">Rules</span>
+            <span className="mr-1.5 text-[13px] font-bold text-zinc-700 dark:text-zinc-300">{p.shared ? `Shared rules “${p.shared.name}”` : 'Rules'}</span>
             {p.why}
           </p>
           <div className="mt-1 truncate text-xs text-zinc-500 dark:text-zinc-400">

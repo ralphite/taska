@@ -17,7 +17,9 @@ import shutil
 import threading
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from ..domain import finding, rules, versions
+from ..commands.base import Taken
+from ..domain import finding, includes, rules, versions
+from ..domain.model import SectionEdit
 from ..domain.text import project_title, slug_of
 from ..domain.state import ProjectState
 from ..domain.vocab import CLOSED, PROJECT_NAME, SLUG_CHARS, Refused
@@ -117,6 +119,12 @@ class Workspace:
 
     def shared_texts(self) -> Dict[str, str]:
         return self.shared_rules.texts()
+
+    def shared_now(self) -> Dict[str, includes.SharedNow]:
+        return self.shared_rules.now()
+
+    def take_shared(self, slug: str, edits: List[SectionEdit], base: int, why: str, by: str, ses: str) -> Taken:
+        return self.shared_rules.take(slug, edits, base, why, by, ses)
 
     def shared_listing(self) -> List[Dict[str, Any]]:
         """Settings › Shared rules: each with the projects that put it in (T779)."""

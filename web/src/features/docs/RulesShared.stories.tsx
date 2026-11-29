@@ -2,30 +2,34 @@
 // (`{{编程 › 测试}}` only its section 测试); Taska keeps the line and gives agents the text in its place. Drawn by the
 // page's own Rules tab screens, DocView, DocEdit and Sheet with the stories' shared rules: the lines read as blocks
 // that open in place, the editor where they are words like the rest and Insert writes one at the caret (the phone: a
-// sheet from the bottom), a name not found, and the text an agent reads. A shared rule's own page: Pages › A shared
-// rule's page.
+// sheet from the bottom), a name not found, an agent's proposal on shared rules (T896), and the text an agent reads. A
+// shared rule's own page: Pages › A shared rule's page.
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { popAt } from '../../app/page/sheets'
 import { hasLine, lineOf, notFound, usedCount } from '../../model/includes'
+import { proposalChunks, proposalTarget, ruleWho, targetLine } from '../../model/rules'
 import { when } from '../../model/time'
+import type { RuleProposal } from '../../model/types'
 import { Rich } from '../../ui/Markdown'
 import { Sheet, SheetLayout } from '../../ui/Sheet'
 import { acts } from '../../stories/acts'
 import { docAt, envOf } from '../../stories/docPage'
 import { modelOf } from '../../stories/fixtures'
 import { Frame, Frames } from '../../stories/Frames'
-import { AGENT_TEXT, SHARED_RULES, TASKA_BROKEN, TASKA_RULES, taskaRules, useLines } from '../../stories/sharedRulesFixtures'
+import { AGENT_TEXT, SHARED_PROPOSAL, SHARED_RULES, TASKA_BROKEN, TASKA_RULES, taskaRules, useLines } from '../../stories/sharedRulesFixtures'
 import { DocEdit } from './DocEdit'
 import { InsertList, NotFoundHint, SharedButton } from './Include'
-import { RulesEditing, RulesReading, type RulesFrame } from './RulesScreens'
+import { RulesEditing, RulesProposal, RulesReading, type ProposalShown, type RulesFrame } from './RulesScreens'
 
 export default { title: 'UI/Rules tab/Shared rules', parameters: { layout: 'fullscreen' } } satisfies Meta
 type Story = StoryObj
 
-const on = acts('Rules', ['history', 'copy', 'edit', 'leave', 'discard', 'save', 'mic', 'open', 'pick', 'settings'] as const, {
+const on = acts('Rules', ['history', 'copy', 'edit', 'leave', 'discard', 'save', 'mic', 'open', 'pick', 'settings', 'view', 'comment', 'decline', 'approve', 'back'] as const, {
   edit: 'UI › Rules tab › Shared rules › Editing: the lines as text',
   open: 'UI › Rules tab › Shared rules › Editing: insert shared rules',
+  view: 'UI › Rules tab › Shared rules › A proposal on shared rules: 2 opened',
+  approve: 'UI › Rules tab › Shared rules › A proposal on shared rules: 3 approved',
 })
 const env = (desk: boolean) => envOf(modelOf([]), desk)
 const NOW = env(true).now
@@ -34,9 +38,15 @@ const screens = (draw: (desk: boolean) => ReactNode): Story => ({
   render: () => <Frames height={852} deskWidth={1000} phoneWidth={393}>{(layout) => <div className="flex h-full flex-col">{draw(layout === 'desk')}</div>}</Frames>,
 })
 
-function Reading({ desk, md, open = [] }: { desk: boolean; md: string; open?: string[] }) {
+function Reading({ desk, md, open = [], proposals = [] }: { desk: boolean; md: string; open?: string[]; proposals?: RuleProposal[] }) {
   const lines = useLines(env(desk).world, open)
-  return <RulesReading f={frame(desk)} sub={`v6 · You · ${when(taskaRules(md).t1, NOW)}`} proposals={[]} doc={docAt(taskaRules(md), desk, { viewOnly: true, lines })} on={on} />
+  return <RulesReading f={frame(desk)} sub={`v6 · You · ${when(taskaRules(md).t1, NOW)}`} proposals={proposals.map(shown)} doc={docAt(taskaRules(md), desk, { viewOnly: true, lines })} on={on} />
+}
+
+/** A proposal's card as the Rules tab gives it: one on shared rules says which, and how many projects use them. */
+function shown(p: RuleProposal): ProposalShown {
+  const t = proposalTarget(p, SHARED_RULES)
+  return { f: { p, who: ruleWho(p.by), now: NOW, talk: p.comments.length, ...(t ? { target: targetLine(t) } : {}) }, on }
 }
 
 // ---------------------------------------------------------------- reading
@@ -100,6 +110,35 @@ export const EditingInsert: Story = { ...screens((desk) => <Editor desk={desk} m
 
 /** While writing: the name not found, in red beside the buttons; it goes once the line is right. */
 export const NotFoundEditing: Story = { ...screens((desk) => <Editor desk={desk} md={TASKA_BROKEN} />), name: 'Not found: editing' }
+
+// ---------------------------------------------------------------- an agent's proposal on shared rules (T896)
+
+/** An agent working in Taska proposes a change to the shared rules 编程 (`rules propose shared=编程 <why>`): it waits
+ * in Taska's Rules tab above its rules, its card saying which shared rules it changes and how many projects use them. */
+export const SharedProposalWaiting: Story = {
+  ...screens((desk) => <Reading desk={desk} md={TASKA_RULES} proposals={[SHARED_PROPOSAL]} />),
+  name: 'A proposal on shared rules: 1 waiting',
+}
+
+function SharedProposal({ desk, p = SHARED_PROPOSAL }: { desk: boolean; p?: RuleProposal }) {
+  return <RulesProposal f={frame(desk)} p={shown(p)} chunks={proposalChunks(p, taskaRules())} world={env(desk).world} onBack={on.back} />
+}
+
+/** Opened: what it changes marked against 编程's text now (not Taska's rules), on 编程's version. Approve makes it
+ * 编程's next version, the agent's, in every project that puts it in. */
+export const SharedProposalOpened: Story = { ...screens((desk) => <SharedProposal desk={desk} />), name: 'A proposal on shared rules: 2 opened' }
+
+/** Approved: the card in place, decided; 编程 is the text it made (its v4). */
+export const SharedProposalApproved: Story = {
+  ...screens((desk) => <SharedProposal desk={desk} p={{ ...SHARED_PROPOSAL, state: 'approved', decided: SHARED_PROPOSAL.t, was: SHARED_PROPOSAL.md }} />),
+  name: 'A proposal on shared rules: 3 approved',
+}
+
+/** 编程's 测试 changed since it was written: sent back to its agent, as a proposal on a project's rules is. */
+export const SharedProposalSentBack: Story = {
+  ...screens((desk) => <SharedProposal desk={desk} p={{ ...SHARED_PROPOSAL, state: 'stale', note: 'changed since: 测试（决定测多少时）', decided: SHARED_PROPOSAL.t }} />),
+  name: 'A proposal on shared rules: sent back',
+}
 
 // ---------------------------------------------------------------- what an agent reads
 

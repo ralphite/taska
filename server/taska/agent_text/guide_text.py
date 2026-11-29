@@ -58,6 +58,9 @@ GRAMMAR = (
     '  rules propose <why>       propose a change to the project rules (the user approves or declines it); indented\n'
     '                            under it, each change: replace ## <section> / add ## <section> [after ## <section>]\n'
     '                            / delete ## <section>, its new text indented under that line (whole: all of it)\n'
+    '  rules propose shared=<name> <why>   the same for the shared rules of that name (a part of the rules marked\n'
+    '                            "from shared rules “<name>”"; a name with spaces in quotes), their sections as they\n'
+    '                            are there; approved, every project that uses them gets it\n'
     '  rules reply P12 <text>    answer the user on your proposal P12\n'
     '  ack r12 r13               mark inputs handled without changing tasks\n'
     "  project icon f12-logo.png    the project's picture in place of its letter (e.g. its app's favicon): a png, svg,\n"

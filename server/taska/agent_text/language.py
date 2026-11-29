@@ -26,6 +26,7 @@ _OPTION = re.compile(
     r"|(?P<tag>-?#[\w-]{1,30}))"
     r"(?(open)\])(?=\s|$)")  # [P1] reads as P1
 _END_OPTION = re.compile(r"(?i)\s+\[?(src|parent)=([^\s\]]+)\]?\s*$")  # an option at the end of a title
+_SHARED = re.compile(r'(?i)\s*shared=(?:"(?P<q>[^"\n]*)"|(?P<w>\S+))(?=\s|$)')  # shared=编程, shared="a name"
 _TASK_WORD = re.compile(r"\$|[A-Za-z]?\d+")
 _DOC_WORD = re.compile(r"[Dd]\d+")
 
@@ -203,9 +204,9 @@ def _new(rest: str, cont: str) -> Command:
 
 
 def _rules(rest: str, cont: str) -> Command:
-    """The project's rules (T693): `rules propose <why>` (an agent's change; the user approves it) or `rules edit
-    <why>` (the organizer, from the user's words), the changes by section indented under it; `rules reply P12 <text>`
-    on a proposal's thread."""
+    """The project's rules (T693): `rules propose <why>` (an agent's change; the user approves it; `rules propose
+    shared=<name> <why>` changes the shared rules of that name, T896) or `rules edit <why>` (the organizer, from the
+    user's words), the changes by section indented under it; `rules reply P12 <text>` on a proposal's thread."""
     verb, _, why = rest.partition(" ")
     v = verb.lower()
     if v in ("propose", "edit"):
@@ -213,7 +214,12 @@ def _rules(rest: str, cont: str) -> Command:
         src = None
         if m and m[1].lower() == "src":
             src, why = m[2], why[:m.start()]
+        shared = _SHARED.match(why) if v == "propose" else None  # T896: a change to shared rules, by their name
+        if shared:
+            why = why[shared.end():]
         out: Command = {"op": "rpropose" if v == "propose" else "redit", "why": why.strip(), "body": cont}
+        if shared:
+            out["shared"] = shared["q"] if shared["q"] is not None else shared["w"]
         if src:
             out["src"] = src
         return out
