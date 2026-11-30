@@ -244,3 +244,43 @@ class RepliedHeld(HeldTasks):
         self.assertIn("others are on (skip): T1", other)
         self.assertEqual(other.count("others are on"), 1)
         self.assertIn("resume T1: the user replied", self.get("/next?by=claude-code&session=alpha"))
+
+
+class OneReplyOneSession(HeldTasks):
+    """T909 (Yadong approved 11-30): one reply was given to two sessions as "resume", and each did the work (both wrote
+    five subtasks under T865; one changed T895's title while another was on it). A reply /next gives a session is held
+    for it, as a queue task is; and a session that does not hold a task changes nothing on it but a plain word to it."""
+
+    def reply_in_review(self) -> None:
+        self.do("alpha", "T1 doing\nT1 progress fixed\nT1 status=review\n")
+        self.p.state.claims.clear()
+        self.p.run([(0, {"op": "say", "ref": "T1", "text": "why only one?"})], "you")
+
+    def test_a_reply_given_to_one_session_is_left_by_another(self) -> None:
+        self.reply_in_review()
+        self.assertIn("resume T1: the user replied", self.get("/next?by=claude-code&session=gamma"))
+        other = self.get("/next?by=claude-code&session=beta")
+        self.assertNotIn("resume T1", other)
+        self.assertIn("others are on (skip): T1", other)
+        self.assertIn("resume T1: the user replied", self.get("/next?by=claude-code&session=gamma"))  # still its own
+
+    def test_a_reply_on_its_own_task_in_progress_still_wakes_its_wait(self) -> None:
+        self.do("alpha", "T1 doing\nT1 progress started\n")
+        self.p.run([(0, {"op": "say", "ref": "T1", "text": "also the PDF"})], "you")
+        self.assertIn("resume T1: the user replied", self.get("/next?by=claude-code&session=alpha&wait=2"))
+
+    def test_another_session_changes_nothing_on_a_held_task_but_a_word_to_it(self) -> None:
+        self.do("alpha", "T1 doing\n")
+        for cmd in ("T1 title Another title", "T1 body Other words", "new Check the PDF parent=T1",
+                    "T1 progress half done", "T1 done", "T1 ask Which one?", "T1 doc Notes\n  # Notes\n  words", "T1 #bug"):
+            self.assertIn("T1 is held by claude-code · alpha", self.do("beta", cmd + "\n"), cmd)
+        it = self.p.state.tasks[1]
+        self.assertEqual((it.title, it.status, len(self.p.state.tasks)), ("Export loses the filter", "doing", 1))
+        self.assertIn("ok", self.do("beta", "T1 say @alpha the PDF too\n"))
+        self.assertIn("ok T1", self.do("alpha", "T1 title Export keeps the filter\n"))  # the holder: as before
+
+    def test_after_take_its_changes_go(self) -> None:
+        self.do("alpha", "T1 doing\n")
+        out = self.do("beta", "T1 take\nT1 title Export keeps the filter\n")
+        self.assertNotIn("is held by", out)
+        self.assertEqual(self.p.state.tasks[1].title, "Export keeps the filter")

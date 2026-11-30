@@ -1,6 +1,7 @@
 """/next: what an agent should do now. New inputs first (not those another session was given or is on the task of,
 T888), then a document's unanswered comments (not a document's another session was given or is on the task of,
-T892), then the tasks the user replied on while an agent is working on them
+T892), then the tasks the user replied on while an agent is working on them (held for the session it is given to, as
+a queue task is: T909, two sessions were both given one reply and each did the work)
 (in progress), then what another session wrote for it, then the queue (doing first, then by priority, oldest first; subtasks before their parent), skipping what another session
 holds and what was left in progress for days with nobody on it (T898: the user looks at it first). Any other task the user replied on (open, proposed, a question answered) waits its turn by priority (T606,
 Yadong's choice): it comes before the queue's next task only when that one is not in progress and is no more
@@ -30,7 +31,8 @@ class Work:
     text: str
     has_work: bool
     given: Optional[int] = None  # the task whose card it holds
-    claim: Optional[Tuple[int, str]] = None  # (task, session): the queue task it takes
+    claim: Optional[Tuple[int, str]] = None  # (task, session): the task it takes (from the queue, or replied on, T909)
+    replied: bool = False  # given as "resume: the user replied": new work even on a task it already holds (T909)
     stop: Optional[Tuple[int, int]] = None  # (task, the change): told to stop it (T816)
     inputs: List[int] = field(default_factory=list)  # the inputs it gives: held for this session (T888)
     doc: Optional[int] = None  # the document whose comments it gives: held for this session (T892)
@@ -132,7 +134,8 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
     back = sorted((i for i in replied if rules.in_progress(i)), key=lambda i: i.t1)
     if back:
         it = back[0]
-        return Work(f"{head}\nresume {st.code(it.n)}: the user replied\n" + card(rd, it), True, given=it.n)
+        return Work(f"{head}\nresume {st.code(it.n)}: the user replied\n" + card(rd, it), True, given=it.n,
+                    claim=(it.n, me) if me else None, replied=True)
     fresh = min((i for i in replied if not rules.in_progress(i)), key=lambda i: (i.pri, i.t1), default=None)
     calls = asker.calls() if asker.who else []
     if calls:  # another agent or session wrote to this one, or on the task it is on
@@ -160,7 +163,8 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
         out.append("others are on (skip): " + " ".join(f"{st.code(i.n)} ({(on_it(rd, i) or (a, a))[1]})" for i, a in others))
         head = "\n".join(out)
     if fresh and (not queue or (queue[0].status != "doing" and fresh.pri <= queue[0].pri)):
-        return Work(f"{head}\nresume {st.code(fresh.n)}: the user replied\n" + card(rd, fresh), True, given=fresh.n)
+        return Work(f"{head}\nresume {st.code(fresh.n)}: the user replied\n" + card(rd, fresh), True, given=fresh.n,
+                    claim=(fresh.n, me) if me else None, replied=True)
     if queue:
         it = queue[0]
         waited = f": {' '.join(st.code(n) for n in it.after)} it waited for {'is' if len(it.after) == 1 else 'are'} done" if it.after else ""

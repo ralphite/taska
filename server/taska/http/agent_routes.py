@@ -7,7 +7,7 @@ from __future__ import annotations
 import os
 import re
 import time
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, List, Optional, Set, Tuple
 from urllib.parse import quote, urlsplit
 
 from ..agent_text import log as change_log
@@ -17,6 +17,7 @@ from ..agent_text.guide_text import CONNECT
 from ..agent_text.language import Parsed, parse
 from ..agent_text.work import Asker, Work, next_work
 from ..domain import events as ev, includes, rules, skills
+from ..domain.model import Task
 from ..domain.offers import TIMES
 from ..domain.rules import task_at
 from ..domain.state import ident
@@ -250,7 +251,7 @@ def _next(req: Request, p: Project, by: str) -> Response:
                 if wait and w.given is not None and p.agents.offers.passed(key, w.given, mark(w.given)):
                     let_go(p, w)  # T832: it does not take this one: not held for it, so others may
                     return True
-                if not wait or not w.claim:
+                if not wait or not w.claim or w.replied:
                     return False
                 n, me = w.claim
                 it = p.state.tasks.get(n)
@@ -440,15 +441,30 @@ def do(req: Request, p: Project) -> Response:
 
 def held_by_others(p: Project, commands: Parsed, by: str, session: str) -> Tuple[Parsed, List[Tuple[str, str]], List[int]]:
     """T772: `T03 doing` from a session while another one holds T03 is not done: it is told who holds it and since
-    when, and how to go on (leave it, write to the holder, or take it when the user asked: `T03 take`). -> the
-    commands to run, the tasks taken over with who had them, and the tasks already doing whose hold moves to it."""
+    when, and how to go on (leave it, write to the holder, or take it when the user asked: `T03 take`). T909: nor is
+    any other change on a task another session holds (its title or body, a subtask under it, a report, done, a
+    document on it): two sessions given one reply each wrote their own five subtasks; a plain word to it (`T03 say`)
+    still goes. -> the commands to run, the tasks taken over with who had them, and the tasks already doing whose hold
+    moves to it."""
     me = ident(by, session)
     rec = p.agents.agents.get(agent_name(by))
     parent = rec.parents.get(session_name(session), "") if rec and session else ""
     boss = ident(by, parent) if parent else ""  # its manager hands it on
+
+    def its_worker(holder: str) -> bool:  # a session it started works on it for it
+        a, _, s = holder.partition(" · ")
+        r = p.agents.agents.get(agent_name(a))
+        return bool(r and s and r.parents.get(session_name(s)) and ident(a, r.parents[session_name(s)]) == me)
+
+    def refused(code: str, h: Tuple[str, float]) -> Refused:
+        mins = max(1, int((time.time() - h[1]) // 60))
+        return Refused(f"{code} is held by {h[0]} (heard from {mins} min ago): leave it and take the next one, or write to it with "
+                       f"`{code} say @{h[0].split(' · ')[-1]} ...`; only when the user asked you to take it: `{code} take`")
+
     out: Parsed = []
     taken: List[Tuple[str, str]] = []
     moves: List[int] = []
+    took: Set[int] = set()  # taken by this call: what follows on them is its own
     for no, c in commands:
         if isinstance(c, dict) and c.get("op") == "set" and (c.get("f") or {}).get("status") == "doing":
             take = bool(c.pop("take", False))
@@ -464,12 +480,23 @@ def held_by_others(p: Project, commands: Parsed, by: str, session: str) -> Tuple
                 code = p.state.code(it.n)
                 if take:
                     taken.append((code, h[0]))
+                    took.add(it.n)
                 else:
-                    mins = max(1, int((time.time() - h[1]) // 60))
-                    out.append((no, Refused(
-                        f"{code} is held by {h[0]} (heard from {mins} min ago): leave it and take the next one, or write to it with "
-                        f"`{code} say @{h[0].split(' · ')[-1]} ...`; only when the user asked you to take it: `{code} take`")))
+                    out.append((no, refused(code, h)))
                     continue
+            out.append((no, c))
+            continue
+        ref = (c.get("parent") if c.get("op") == "new" else None if c.get("op") == "say" and c.get("kind") == "say"
+               else c.get("ref")) if isinstance(c, dict) else None
+        if ref:
+            try:
+                on: Optional[Task] = task_at(p.state, str(ref))
+            except Refused:
+                on = None
+            h = p.agents.holder(p.state, on) if on and on.n not in took else None
+            if on and h and h[0] not in (me, boss) and not its_worker(h[0]):
+                out.append((no, refused(p.state.code(on.n), h)))
+                continue
         out.append((no, c))
     return out, taken, moves
 
