@@ -3,7 +3,7 @@
 // guards: src/features/task/ src/ui/bits.tsx src/ui/Files.tsx src/model/agents.ts src/model/talk.ts
 import { expect, test } from '@playwright/test'
 import type { APIRequestContext, Locator } from '@playwright/test'
-import { LOOP, isDesk, open, project, type Project } from './seed'
+import { LOOP, answerAsk, formOf, isDesk, open, project, type Project } from './seed'
 import { pane } from './ui'
 
 /** Agent commands as `by`, in its session `ses` when given. */
@@ -69,16 +69,12 @@ test("T529: a decision kept on an answered question's card shows that choice's o
     approve: ['T1'],
     then: `T1 done Finished: it works.
 T1 ask Ship it today?
-  - ( ) Yes
-  - ( ) Next week
-T2 ask Worth doing?
-  - ( ) Yes
-  - ( ) No
-`,
+${formOf('when', 'When?', ['Yes', 'Next week'])}T2 ask Worth doing?
+${formOf('worth', 'Worth it?', ['Yes', 'No'])}`,
   })
   // answered, then decided: Not yet on the finished work, Won't do on the proposal
-  await op(request, p, { op: 'input', text: '✓ Next week', scope: 1 })
-  await op(request, p, { op: 'input', text: '✓ No', scope: 2 })
+  await answerAsk(p, 1, { when: 1 })
+  await answerAsk(p, 2, { worth: 1 })
   await op(request, p, { op: 'set', ref: 'T1', f: { status: 'open' } })
   await op(request, p, { op: 'set', ref: 'T2', f: { status: 'dropped' } })
   const icon = async (code: string, label: string) => {
@@ -246,11 +242,9 @@ test('D115 #5: while a new answer is on its way the card shows no Edit; it is ba
     agent: 'new P2 now Some work\n',
     approve: ['T1'],
     then: `T1 ask Which format?
-  - ( ) CSV
-  - ( ) Excel
-`,
+${formOf('format', 'Format?', ['CSV', 'Excel'])}`,
   })
-  await op(request, p, { op: 'input', text: '✓ CSV', scope: 1 })
+  await answerAsk(p, 1, { format: 0 })
   let release = () => {}
   const held = new Promise<void>((ok) => (release = ok))
   await page.route(/\/api\/commands\b/, async (route) => {

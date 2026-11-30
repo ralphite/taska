@@ -29,7 +29,7 @@ test('a question is answered by picking a choice and sending it', async ({ page,
   const where = pane(page)
   await where.getByRole('button', { name: /^JSON(?:\s+2)?$/ }).click()
   await where.getByRole('button', { name: /^Send answer/ }).filter({ visible: true }).first().click()
-  await expect.poll(async () => p.read('T1')).toContain('✓ JSON')
+  await expect.poll(async () => p.read('T1')).toContain('Format? → JSON')
 })
 
 test('r113: a new input goes to the inbox, and a reply goes to its task', async ({ page, request }) => {

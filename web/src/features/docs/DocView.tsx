@@ -117,7 +117,7 @@ export interface DocEvents extends ThreadEvents {
 function DocForm({ f, now, last, answered, world, on }: { f: FormBlock; now: FormNow; last: boolean; answered: boolean; world: InlineWorld; on: DocEvents }) {
   return (
     // a tap in it answers it: it does not pick the paragraph
-    <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+    <div data-doc-form="" className="space-y-2" onClick={(e) => e.stopPropagation()}>
       <Form questions={f.questions} filling={now.filling} done={now.done} world={world} onFill={now.filling ? on.fill : undefined} />
       {last && now.done && !now.going ? (
         <div className="flex items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">

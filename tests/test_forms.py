@@ -7,6 +7,7 @@ import unittest
 from support import ProjectCase
 from taska.domain.forms import FormBlock, Question, answer_lines, check_values, read_forms
 from taska.domain.vocab import Refused
+from taska.agent_text import render
 from taska.page_api import views
 
 
@@ -138,6 +139,8 @@ class RoundTrip(ProjectCase):
         d = self.p.state.docs[1]
         self.assertEqual(d.answer.values, {"scope": 0, "tests": [1]})
         self.assertEqual(self.p.state.tasks[1].thread[-1].text, "Answered in D1:\n- Which tests? → Browser")
+        read = render.doc_text(self.p.reading(), d)  # what an agent reads of the document: the answers too
+        self.assertIn('answers to its forms: {"scope": 0, "tests": [1]}\n   Redo it? → Yes\n   Which tests? → Browser', read)
         self.do({"op": "doc", "d": "D1", "md": md.replace('"Browser"', '"E2E"')}, "claude")
         self.assertEqual(d.answer.values, {"scope": 0})  # the question changed: its answer goes, the other stays
         view = views.doc_view(d)

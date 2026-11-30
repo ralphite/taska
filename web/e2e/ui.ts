@@ -26,8 +26,8 @@ export const blockSay = (page: Page) => shown(page.getByRole('button', { name: '
 export const blockPick = (page: Page) => shown(page.locator('button[aria-label="Comment"]:not([aria-pressed])'))
 /** A choice in a document's form, to tick. */
 export const choice = (page: Page, words: string) => shown(docBlocks(page).locator('[role="group"] button[aria-pressed]').filter({ hasText: words })).first()
-/** A document's form (its choices), by one of them. */
-export const form = (page: Page, words: string) => shown(docBlocks(page).locator('[role="group"]').filter({ hasText: words })).first()
+/** A document's form (T910), by words in it: its questions, and its Sent and Edit under the last of them. */
+export const form = (page: Page, words: string) => shown(docBlocks(page).locator('[data-doc-form]').filter({ hasText: words })).first()
 /** Send answers (a document's forms, T910): the box line's on the desktop, the document's own line on the phone (no box
  * over it, T643). */
 export const sendChoices = (page: Page) => shown(page.getByRole('button', { name: 'Send answers', exact: true })).first()

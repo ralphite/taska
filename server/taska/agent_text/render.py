@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from ..domain import includes, rules, sections, skills, versions
+from ..domain import forms, includes, rules, sections, skills, versions
 from . import guide_text
 from ..domain.model import Comment, Doc, FileRef, Input, Task, Message, Proposal
 from ..domain.rules import Held
@@ -448,6 +448,11 @@ def doc_text(rd: Reading, d: Doc) -> str:
         for c in b.comments:
             part = "" if " ".join(c.quote.split()) == " ".join(text.split()) else f"on \"{first_line(c.quote, 120)}\": "
             out.append(f"   > {names.get(c.th, '')}{c.by} {hm(c.t)}: {part}{_comment(rd, c)}")
+    if d.form:  # T910: its forms' answers, as the user gave them (the latest per question)
+        values = d.answer.values if d.answer else {}
+        said = forms.answer_lines(forms.questions(d.form), values)
+        out.append("the user's answers to its forms: " + (json.dumps(values, ensure_ascii=False) if said else "none yet"))
+        out += [f"   {x}" for x in said]
     if detached:
         out.append("comments whose paragraph was rewritten or removed (reply with ¶xK, T837):")
         k = 0

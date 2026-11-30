@@ -2,7 +2,7 @@
 // (T145), the phone keeps the answered card in view, a web page's comment leaves its part when the words change (T432).
 // guards: src/features/task/ src/features/composer/ src/app/inputs/ src/app/tasks/ src/features/docs/
 import { expect, test } from '@playwright/test'
-import { LOOP, isDesk, open, project } from '../seed'
+import { LOOP, formOf, isDesk, open, project } from '../seed'
 import { box, boxMain, pane, pageCount } from '../ui'
 
 const SHOTS = process.env.QA_SHOTS || '/private/tmp/claude-501/-Users-yadong--claude-spares-spare-eIHkOr/c91cd215-e414-46bd-8e2a-2b6592fb6b97/scratchpad/shots/'
@@ -17,12 +17,13 @@ for (const via of ['card', 'box'] as const) {
     await page.screenshot({ path: `${SHOTS}3-${via}-${info.project.name}-before.png` })
     if (via === 'card') await where.getByRole('button', { name: /^Send answer/ }).filter({ visible: true }).first().click()
     else await boxMain(page).click()
-    await expect.poll(async () => p.read('T1')).toContain('✓ JSON')
+    await expect.poll(async () => p.read('T1')).toContain('Format? → JSON')
     const t = await p.read('T1')
     console.log(`[${via}/${info.project.name}] T1:\n` + t)
-    expect(t.match(/✓ JSON/g)).toHaveLength(1)
-    // one input: the tick line and the words in the same message
-    expect(t).toMatch(/✓ JSON[\s\S]{0,40}with a header row/)
+    expect(t.match(/Format\? → JSON/g)).toHaveLength(1)
+    // one input: what it answers and the words in the same message (T910: its values named too)
+    expect(t).toMatch(/Format\? → JSON[\s\S]{0,40}with a header row/)
+    expect(t).toMatch(/\[answers #\d+ \{"format": 1\}\]/)
     await expect(box(page)).toHaveValue('')
     await page.waitForTimeout(800)
     await page.screenshot({ path: `${SHOTS}3-${via}-${info.project.name}-after.png` })
@@ -39,9 +40,7 @@ test('T802: on the phone, Send answer keeps the answered card in view (no jump t
     approve: ['T1'],
     then: `${notes}
 T1 ask Which format should the export use?
-  - ( ) CSV
-  - ( ) JSON
-T1 progress After: one short note.
+${formOf('format', 'Format?', ['CSV', 'JSON'])}T1 progress After: one short note.
 `,
   })
   await open(page, p, 'T1')

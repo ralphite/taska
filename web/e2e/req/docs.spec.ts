@@ -2,14 +2,14 @@
 // a change that breaks one is stopped before it ships with his own words.
 // guards: src/features/docs/ src/features/composer/ src/features/task/ src/app/docs/ src/model/docs.ts src/model/boxFoot.ts src/pages/DetailContainer.tsx src/pages/ProjectPageContainer.tsx src/ui/PaneFrame.tsx src/ui/PlaceVoice.tsx src/app/voice/docVoice.ts src/app/RecMeter.tsx
 import { expect, test, type Page } from '@playwright/test'
-import { LOOP, isDesk, open, project } from '../seed'
+import { LOOP, formOf, isDesk, open, project } from '../seed'
 import { blockPick, blockSay, box, boxAux, boxLine, boxMain, choice, commentRail, docBlock, docBlocks, docCard, draftFiles, duo, form, partSay, placeRec, sayCancel, sayCheck, saySend, sendChoices, talk, threadCounts } from '../ui'
 
 // a microphone that hears a tone, so a spoken comment records as it does for him (the phone's, T643)
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } })
 
-/** How many choices wait, where it is said: the box's line on the desktop, the document's own line on the phone
- * (no box over a document, T643), which has Send choices too. */
+/** How many answers wait (T910: a question each), where it is said: the box's line on the desktop, the document's own
+ * line on the phone (no box over a document, T643), which has Send answers too. */
 const waitSays = async (page: Page, words: string) =>
   isDesk(page) ? expect(boxLine(page)).toContainText(words) : expect(page.getByText(words, { exact: true }).filter({ visible: true }).first()).toBeVisible()
 
@@ -76,43 +76,36 @@ test('r473 r500: each task of a list has its own two buttons, the voice one firs
   await expect(boxLine(page)).toContainText('Banana bread')
 })
 
-test("r524: choices in a document are ticked on the page and wait; the box's line says how many, and its Send choices sends them together", async ({
+test("r524: a document's forms are answered on the page and wait; the box's line says how many, and its Send answers sends them together", async ({
   page,
   request,
 }) => {
   const p = await project(request, {
     ...LOOP,
     then: `${LOOP.then}T4 doc Pick the fruit
-  - [ ] Apples
-  - [ ] Pears
-  - [ ] Plums
-`,
+${formOf('fruit', 'Fruit?', ['Apples', 'Pears', 'Plums'], 'many')}`,
   })
   await open(page, p, 'D1')
   for (const f of ['Apples', 'Plums']) await choice(page, f).click()
-  await waitSays(page, '2 choices not sent')
-  expect(await p.read('D1')).not.toMatch(/\[x\] Apples/i) // waiting on the page, not sent one by one
+  await waitSays(page, '1 answer not sent')
+  expect(await p.read('D1')).toContain('answers to its forms: none yet') // waiting on the page, not sent one by one
   await sendChoices(page).click() // T524 (r736): the line's own button, not the box's
-  await expect.poll(() => p.read('D1')).toMatch(/\[x\] Apples/i)
-  expect(await p.read('D1')).toMatch(/\[x\] Plums/i)
-  expect(await p.read('D1')).not.toMatch(/\[x\] Pears/i)
+  await expect.poll(() => p.read('D1')).toContain('Fruit? → Apples · Plums')
 })
 
-test('r420: a sent form is greyed and says Sent (R3-1 #3: one word for an answer), plainly showing what was picked; Modify makes it a form again', async ({
+test('r420: a sent form is greyed and says Sent (R3-1 #3: one word for an answer), plainly showing what was picked; Edit makes it a form again', async ({
   page,
   request,
 }) => {
   const p = await project(request, {
     ...LOOP,
     then: `${LOOP.then}T4 doc Pick the fruit
-  - ( ) Apples
-  - ( ) Pears
-`,
+${formOf('fruit', 'Fruit?', ['Apples', 'Pears'])}`,
   })
   await open(page, p, 'D1')
   await choice(page, 'Apples').click()
   await sendChoices(page).click()
-  await expect.poll(() => p.read('D1')).toMatch(/\(x\) Apples/i)
+  await expect.poll(() => p.read('D1')).toContain('Fruit? → Apples')
   const sent = form(page, 'Pears')
   await expect(sent).toContainText('Sent')
   await expect(sent.getByRole('button', { name: /Apples|Pears/ })).toHaveCount(0) // not clickable: sent
@@ -123,24 +116,22 @@ test('r420: a sent form is greyed and says Sent (R3-1 #3: one word for an answer
   const fg = (f: string) => row(f).evaluate((el) => getComputedStyle(el).color)
   const dark = (c: string) => (c.match(/\d+/g) || []).slice(0, 3).reduce((a, x) => a + Number(x), 0)
   expect(dark(await fg('Apples'))).toBeLessThan(dark(await fg('Pears')))
-  // Modify: a form again; another pick goes the same way
+  // Edit: a form again; another pick goes the same way
   await sent.hover()
-  await sent.getByRole('button', { name: 'Modify' }).click()
+  await sent.getByRole('button', { name: 'Edit' }).click()
   await choice(page, 'Pears').click()
   await sendChoices(page).click()
-  await expect.poll(() => p.read('D1')).toMatch(/\(x\) Pears/i)
+  await expect.poll(() => p.read('D1')).toContain('Fruit? → Pears')
 })
 
-test("r736 r722: ticks wait, the box's mic stays the mic; Send choices is in the line above the box, and the document's top and its card on the task say what is not sent", async ({
+test("r736 r722: answers wait, the box's mic stays the mic; Send answers is in the line above the box, and the document's top and its card on the task say what is not sent", async ({
   page,
   request,
 }) => {
   const p = await project(request, {
     ...LOOP,
     then: `${LOOP.then}T4 doc Pick the fruit
-  - [ ] Apples
-  - [ ] Pears
-`,
+${formOf('fruit', 'Fruit?', ['Apples', 'Pears'], 'many')}`,
   })
   await open(page, p, 'D1')
   if (isDesk(page)) {
@@ -150,46 +141,46 @@ test("r736 r722: ticks wait, the box's mic stays the mic; Send choices is in the
     const before = await at()
     await choice(page, 'Apples').click()
     // the box's round button is still the mic, where it was (T524: reaching for it sent the choices)
-    await expect(line).toContainText('1 choice not sent')
+    await expect(line).toContainText('1 answer not sent')
     await expect(main).toBeVisible()
     await expect(main).toHaveAccessibleName('Record a voice note')
     await expect(boxAux(page)).toBeHidden() // the mic did not move aside
     if (before) expect(await main.boundingBox()).toEqual(before)
   } else {
-    // the phone: no box comes over the document (T643); its own line has Send choices
+    // the phone: no box comes over the document (T643); its own line has Send answers
     await choice(page, 'Apples').click()
     await expect(page.locator('#composer')).toBeHidden()
   }
-  // Send choices is a button of its own, in the line that says how many wait (the box's; the phone's document's)
+  // Send answers is a button of its own, in the line that says how many wait (the box's; the phone's document's)
   await expect(sendChoices(page)).toBeVisible()
-  await expect(sendChoices(page)).toHaveText('Send choices')
-  await expect(page.getByRole('button', { name: 'Send choices', exact: true }).filter({ visible: true })).toHaveCount(1) // one, never two
+  await expect(sendChoices(page)).toHaveText('Send answers')
+  await expect(page.getByRole('button', { name: 'Send answers', exact: true }).filter({ visible: true })).toHaveCount(1) // one, never two
   // the document says it at its top, over its text
   const doc = docBlocks(page).locator('xpath=..')
-  const top = doc.getByText('1 choice not sent', { exact: true })
+  const top = doc.getByText('1 answer not sent', { exact: true })
   await expect(top).toBeVisible()
   const t = await top.boundingBox(),
     first = await docBlocks(page).locator('section[data-key]').first().boundingBox()
   expect(t && first && t.y < first.y).toBe(true)
-  expect(await p.read('D1')).not.toMatch(/\[x\] Apples/i) // nothing sent yet
+  expect(await p.read('D1')).toContain('answers to its forms: none yet') // nothing sent yet
   // on the task, the document's card says it too, after a reload
   await open(page, p, 'T4')
   const card = docCard(page, 'Pick the fruit')
-  await expect(card).toContainText('1 choice not sent')
+  await expect(card).toContainText('1 answer not sent')
   // open it from the card; the line's button sends the choices, and every notice goes
   await card.click()
   await expect(sendChoices(page)).toBeVisible()
   await sendChoices(page).click()
-  await expect.poll(() => p.read('D1')).toMatch(/\[x\] Apples/i)
-  expect(await p.read('D1')).not.toMatch(/\[x\] Pears/i)
+  await expect.poll(() => p.read('D1')).toContain('Fruit? → Apples')
+  expect(await p.read('D1')).not.toMatch(/Fruit\? → .*Pears/)
   await expect.poll(() => p.read('T4')).toContain('Answered in D1')
   await expect(sendChoices(page)).toHaveCount(0)
-  await expect(page.getByText('1 choice not sent', { exact: true }).filter({ visible: true })).toHaveCount(0)
+  await expect(page.getByText('1 answer not sent', { exact: true }).filter({ visible: true })).toHaveCount(0)
   await open(page, p, 'T4')
   await expect(docCard(page, 'Pick the fruit')).not.toContainText('not sent')
 })
 
-test('r736 #6754: what is written in the box goes with Send choices as their note, and the box is empty after (T524)', async ({
+test('r736 #6754: what is written in the box goes with Send answers as their note, and the box is empty after (T524)', async ({
   page,
   request,
 }) => {
@@ -198,19 +189,17 @@ test('r736 #6754: what is written in the box goes with Send choices as their not
   const p = await project(request, {
     ...LOOP,
     then: `${LOOP.then}T4 doc Pick the fruit
-  - [ ] Apples
-  - [ ] Pears
-`,
+${formOf('fruit', 'Fruit?', ['Apples', 'Pears'], 'many')}`,
   })
   await open(page, p, 'D1')
   await choice(page, 'Pears').click()
-  await expect(boxLine(page)).toContainText('1 choice not sent')
+  await expect(boxLine(page)).toContainText('1 answer not sent')
   await box(page).fill('Ripe ones only, please')
   await sendChoices(page).click()
   // one reply on the task: the choices, then the note
   await expect.poll(() => p.read('T4')).toMatch(/Answered in D1:[\s\S]*Pears[\s\S]*Ripe ones only, please/)
   await expect(box(page)).toHaveValue('')
-  await expect.poll(() => p.read('D1')).toMatch(/\[x\] Pears/i)
+  await expect.poll(() => p.read('D1')).toContain('Fruit? → Pears')
 })
 
 test('T643 T715 r1169: on the phone a document opens with no box, and nothing at its end to comment on the whole of it', async ({
@@ -469,7 +458,7 @@ test('r824 r837 r849 (T584): selecting words in a document changes nothing in th
   await expect(boxLine(page)).toContainText('First part')
 })
 
-test('D83 #4 (r767 r774): choices ticked and then a paragraph picked: the box says both, and Send choices still sends the choices', async ({
+test('D83 #4 (r767 r774): a form answered and then a paragraph picked: the box says both, and Send answers still sends the answers', async ({
   page,
   request,
 }) => {
@@ -478,9 +467,7 @@ test('D83 #4 (r767 r774): choices ticked and then a paragraph picked: the box sa
     then: `${LOOP.then}T4 doc Pick the fruit
   Which fruit for the pie?
 
-  - [ ] Apples
-  - [ ] Pears
-`,
+${formOf('fruit', 'Fruit?', ['Apples', 'Pears'], 'many')}`,
   })
   await open(page, p, 'D1')
   await choice(page, 'Apples').click()
@@ -493,17 +480,17 @@ test('D83 #4 (r767 r774): choices ticked and then a paragraph picked: the box sa
   if (isDesk(page)) {
     const composer = page.locator('#composer')
     await expect(composer).toContainText('Comment on D1')
-    await expect(composer).toContainText('1 choice not sent')
-    await composer.getByRole('button', { name: 'Send choices' }).click()
-    await expect.poll(() => p.read('D1')).toMatch(/\[x\] Apples/i)
+    await expect(composer).toContainText('1 answer not sent')
+    await composer.getByRole('button', { name: 'Send answers' }).click()
+    await expect.poll(() => p.read('D1')).toContain('Fruit? → Apples')
     await expect(composer).toContainText('Comment on D1') // the paragraph is still what a comment goes to
     return
   }
-  // the phone (no box, T643): the paragraph's voice button floats, the document's line has Send choices
+  // the phone (no box, T643): the paragraph's voice button floats, the document's line has Send answers
   await expect(partSay(page)).toHaveCount(1)
-  await waitSays(page, '1 choice not sent')
+  await waitSays(page, '1 answer not sent')
   await sendChoices(page).click()
-  await expect.poll(() => p.read('D1')).toMatch(/\[x\] Apples/i)
+  await expect.poll(() => p.read('D1')).toContain('Fruit? → Apples')
   await expect(partSay(page)).toHaveCount(1) // the paragraph is still what a comment goes to
 })
 

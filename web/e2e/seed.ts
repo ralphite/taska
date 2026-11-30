@@ -71,6 +71,17 @@ new P3 later Clean up old branches
 T2 done Fixed: the export now uses the active filter
 `,
 }
+/** A form (T910) indented under the command above it, as an agent writes it: one question of `type`. */
+export const formOf = (id: string, ask: string, options: string[], type: 'one' | 'many' = 'one') =>
+  `  \`\`\`form\n  ${JSON.stringify({ form: [{ id, type, ask, options }] })}\n  \`\`\`\n`
+
+/** Your answer to task n's latest open ask, as the page sends it: its values by question (T910). */
+export async function answerAsk(p: Project, n: number, values: Record<string, unknown>, text = '') {
+  const id = Number([...(await p.read(`T${n}`)).matchAll(/^#(\d+) .* ask \(open\)/gm)].at(-1)?.[1])
+  const r = await p.op({ op: 'input', text, scope: n, kind: 'answer', answers: [{ msg: id, values }] })
+  if (!r.ok) throw new Error(r.res.join('\n'))
+}
+
 export const isDesk = (page: Page) => (page.viewportSize()?.width || 0) >= 1024
 /** The page at a path of the project, once its list, box, settings or side page is drawn. */
 export async function open(page: Page, p: Project, path = '') {
