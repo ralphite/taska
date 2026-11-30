@@ -148,14 +148,18 @@ export const inLine = (a: Task, b: Task) =>
 
 /** Where task `n` dragged over row `t` (at `y`, 0 at its top to 1 at its bottom) would go: before or after it in the
  * work order (both in one group of it, and the list shows that order: `ordered`), else under it; over no row, out
- * from under its parent. Null: not there. */
-export function dropOn(byN: ReadonlyMap<number, Task>, n: number, t: number | null, y: number, ordered = true): { n?: number; how: DropHow } | null {
+ * from under its parent. `below`: the task drawn just under row `t`, if any. Null: not there. */
+export function dropOn(byN: ReadonlyMap<number, Task>, n: number, t: number | null, y: number, ordered = true, below: number | null = null): { n?: number; how: DropHow } | null {
   const it = byN.get(n)
   if (!it) return null
   if (t == null) return it.parent ? { how: 'out' } : null
   const to = byN.get(t)
   if (!to || t === n || closed(to.status)) return null
   for (let p = to.parent; p; p = byN.get(p)?.parent ?? null) if (p === n) return null // not under one of its own subtasks
+  // the bottom edge of a row whose subtask is drawn just under it is that subtask's top edge: it goes there (T911)
+  const kid = below != null && y > 0.7 ? byN.get(below) : undefined
+  if (kid?.n === n) return null // just over itself: it is there already
+  if (kid && kid.parent === t) return ordered && inLine(it, kid) ? { n: kid.n, how: 'before' } : { n: t, how: 'into' }
   const line = ordered && inLine(it, to)
   return { n: t, how: line && y < 0.3 ? 'before' : line && y > 0.7 ? 'after' : 'into' }
 }
@@ -169,6 +173,17 @@ export function ranksFor(tasks: readonly Task[], byN: ReadonlyMap<number, Task>,
   const group = queueOrder(tasks.filter((x) => x.n !== n && inLine(x, to)))
   group.splice(group.indexOf(to) + (after ? 1 : 0), 0, it)
   return group.map((x, i) => ({ n: x.n, rank: i, was: x.rank ?? null })).filter((p) => p.was !== p.rank)
+}
+
+/** What putting task `n` before or after `t` changes (T911): the ranks that put it there in its group of the work
+ * order, and, when `t` is under another parent, its parent: the list is a tree, so it goes beside `t`, under the same
+ * parent (or on its own). Each change with the value it had, for Undo. */
+export function placeBeside(tasks: readonly Task[], byN: ReadonlyMap<number, Task>, n: number, t: number, after: boolean): { ranks: ReturnType<typeof ranksFor>; parent: { to: number | null; was: number | null } | null } {
+  const it = byN.get(n)
+  const to = byN.get(t)
+  if (!it || !to) return { ranks: [], parent: null }
+  const parent = (to.parent ?? null) !== (it.parent ?? null) ? { to: to.parent ?? null, was: it.parent ?? null } : null
+  return { ranks: ranksFor(tasks, byN, n, t, after), parent }
 }
 
 /** The project's tags (T855): every tag on its tasks, the most used first, then by name. */

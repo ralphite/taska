@@ -33,12 +33,13 @@ export class TaskDrag {
     return codeOf(m, n)
   }
 
-  /** Over a row (`t`, at `y` from its top 0 to its bottom 1) or over no row (`t` null). -> it can go there */
-  over(t: number | null, y: number): boolean {
+  /** Over a row (`t`, at `y` from its top 0 to its bottom 1; `below`: the task drawn just under it) or over no row
+   * (`t` null). -> it can go there */
+  over(t: number | null, y: number, below: number | null = null): boolean {
     const { n } = this.d.store.getState()
     const m = this.d.model()
     if (n == null || !m) return false
-    const at = dropOn(m.byN, n, t, y, this.d.ordered())
+    const at = dropOn(m.byN, n, t, y, this.d.ordered(), below)
     const was = this.d.store.getState().at
     if (was?.n !== at?.n || was?.how !== at?.how) this.d.store.getState().set({ at, project: null })
     return !!at

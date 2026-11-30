@@ -3,7 +3,7 @@
 // same), and the row you acted on holds still so the next row never slides under a second click.
 
 import { field, type Command } from '../../model/commands'
-import { closed, ranksFor } from '../../model/tasks'
+import { closed, placeBeside } from '../../model/tasks'
 import { decision } from '../../model/optimistic'
 import { codeOf, type ProjectModel } from '../../model/project'
 import { decidedWord } from '../../model/needStates'
@@ -182,17 +182,14 @@ export class TaskActions {
     )
   }
 
-  /** Dragged before or after another in the agents' queue: your order comes first, the priority stays. The list is a
-   * tree, so it goes beside that row: under the same parent as it, or on its own when that row is (T911, Yadong
-   * r1530: dragged before a row under another parent, only its rank changed and it stayed where it was). */
+  /** Dragged before or after another (`placeBeside`): your order comes first, the priority stays; Undo puts back both
+   * its place and its parent. Nothing to change: nothing is sent or said. */
   reorder(n: number, t: number, after: boolean): Promise<boolean> {
     const m = this.d.model()
-    const it = m?.byN.get(n)
-    const to = m?.byN.get(t)
-    if (!m || !it || !to) return Promise.resolve(false)
+    if (!m || !m.byN.has(n) || !m.byN.has(t)) return Promise.resolve(false)
     const ref = codeOf(m, n)
-    const ranks = ranksFor(m.tasks, m.byN, n, t, after)
-    const parent = (to.parent ?? null) !== (it.parent ?? null) ? { to: to.parent ?? null, was: it.parent ?? null } : null
+    const { ranks, parent } = placeBeside(m.tasks, m.byN, n, t, after)
+    if (!ranks.length && !parent) return Promise.resolve(true)
     const send = (list: { n: number; rank: number | null }[], under?: number | null) =>
       this.d.runner.change(
         this.d.slug(),

@@ -24,8 +24,8 @@ export interface ListEvents extends RowEvents {
   ownView(i: number): void
   /** a task dragged in the list (the desktop, with a mouse): -> its code, if it can be */
   dragStart(n: number): string | null
-  /** over row `n` (at `y`, 0 its top to 1 its bottom) or over no row: -> it can go there */
-  dragOver(n: number | null, y: number): boolean
+  /** over row `n` (at `y`, 0 its top to 1 its bottom; `below`: the task drawn just under it) or over no row: -> it can go there */
+  dragOver(n: number | null, y: number, below: number | null): boolean
   drop(): void
   dragEnd(): void
   ownMenu(i: number, x: number, y: number): void
@@ -107,6 +107,11 @@ export const TaskList = forwardRef<HTMLDivElement, TaskListProps>(function TaskL
   }, [openN, desk, listKey, loading, taskShown, rows])
   useRowSwipe(own, !desk && !!swipe, swipe ?? NO_SWIPE, drawingKey(rows))
   const rowOf = (t: EventTarget) => (t as Element).closest?.<HTMLElement>('article[data-n]') ?? null
+  // the task drawn just under a row (the next task row; a line between them, such as hidden subtasks, ends it)
+  const rowBelow = (a: HTMLElement) => {
+    const next = a.nextElementSibling
+    return next instanceof HTMLElement && next.matches('article[data-n]') ? Number(next.dataset.n) : null
+  }
   return (
     // The views' row is above the list, not in it: the list scrolls and bounces (the phone's pull at its top) under it,
     // and the row never moves (T758)
@@ -144,7 +149,7 @@ export const TaskList = forwardRef<HTMLDivElement, TaskListProps>(function TaskL
         if (!dragging) return
         const a = rowOf(e.target)
         const r = a?.getBoundingClientRect()
-        if (!on.dragOver(a ? Number(a.dataset.n) : null, r ? (e.clientY - r.top) / r.height : 0)) return
+        if (!on.dragOver(a ? Number(a.dataset.n) : null, r ? (e.clientY - r.top) / r.height : 0, a ? rowBelow(a) : null)) return
         e.preventDefault()
         e.dataTransfer.dropEffect = 'move'
       }}

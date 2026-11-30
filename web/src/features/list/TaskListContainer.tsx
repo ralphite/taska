@@ -120,7 +120,7 @@ export function TaskListContainer({ route }: { route: ProjectRoute }) {
     archiveAll: () => m && app.tasks.archiveAll(visible(m.tasks, route.tab, route.list).filter((it) => !it.archived && closed(it.status)).map((it) => it.n)),
     ownView: (i) => app.views.show(i),
     dragStart: (n) => app.taskDrag.start(n),
-    dragOver: (n, y) => app.taskDrag.over(n, y),
+    dragOver: (n, y, below) => app.taskDrag.over(n, y, below),
     drop: () => app.taskDrag.drop(),
     dragEnd: () => app.taskDrag.end(),
     ownMenu: (i, x, y) => app.sheets.open({ kind: 'view-menu', i }, { pop: true, focus: false, at: { x, y } }),
