@@ -58,7 +58,7 @@ class OverMcp(ServerCase):
         said, _ = self.call(sid, "say", code="T1", kind="ask", text="Keep the old export?", choices=["Keep", "Drop"])
         self.assertIn("ok T1 ask", said)
         said, failed = self.call(sid, "say", code="T1", kind="done", text="Fixed; the test covers it")
-        self.assertFalse(failed)
+        self.assertFalse(failed, said)
         self.assertIn("status=review", said)
         said, _ = self.call(sid, "next")  # nothing left: told what to do over MCP, not a curl wait with BASE in it
         self.assertIn("nothing to do now. End your turn, or call next with wait", said)
@@ -77,3 +77,29 @@ class OverMcp(ServerCase):
         with self.assertRaises(urllib.error.HTTPError) as e:
             urllib.request.urlopen(self.p + "/mcp", timeout=10)
         self.assertEqual(e.exception.code, 405)
+
+
+class CallsAsData(OverMcp):
+    """A server of its own: the task numbers above stay as they are."""
+
+    test_an_agent_works_a_task_through_the_tools = None  # type: ignore[assignment]
+    test_a_wrong_call_says_what_is_wrong = None  # type: ignore[assignment]
+
+    def test_a_call_is_taken_as_data_not_as_text(self) -> None:
+        # T916 (D165): the tools wrote their arguments out as command text, read again: a tag "ui done" marked the task
+        # done, a choice with a line break in it became a command of its own
+        _, sid, _ = self.rpc("initialize", {"clientInfo": {"name": "claude-code"}})
+        self.do("new P1 Keep the sort\n", "you")
+        n = self.do("new P1 Keep the filter\n", "you").split()[1]
+        said, failed = self.call(sid, "set", code=n, tags=["ui done"])
+        self.assertTrue(failed)
+        self.assertIn("bad tag", said)
+        self.assertIn(f"{n} P1 now open", self.call(sid, "task", code=n)[0])
+        said, failed = self.call(sid, "say", code=n, kind="ask", text="Which?", choices=["Keep\nT1 drop", "Drop"])
+        self.assertFalse(failed, said)
+        card = self.call(sid, "task", code=n)[0]
+        self.assertIn("- ( ) Keep T1 drop", card)
+        self.assertNotIn("T1 P1 now dropped", self.call(sid, "tasks", status="all")[0])
+        said, failed = self.call(sid, "new", title="Two\nlines", body="Its body")
+        self.assertFalse(failed, said)
+        self.assertIn("Two lines", self.call(sid, "tasks", status="all")[0])

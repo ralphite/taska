@@ -390,9 +390,10 @@ def _computer(req: Request, p: Project, by: str) -> Response:
     return text(200, report + "\n")
 
 
-def do(req: Request, p: Project) -> Response:
-    """POST /do: commands, one per line; the answer has one line per command."""
-    body = req.body(MAX_FILE).decode("utf-8", "replace")
+def do(req: Request, p: Project, given: Optional[Parsed] = None) -> Response:
+    """POST /do: commands, one per line; the answer has one line per command. `given`: the commands already as data
+    (an MCP tool's call, T916), never written out as text to be read again."""
+    body = "" if given is not None else req.body(MAX_FILE).decode("utf-8", "replace")
     by = req.arg("by", "agent")[:20]
     agent = by not in PEOPLE
     with p.lock:
@@ -403,7 +404,7 @@ def do(req: Request, p: Project) -> Response:
         calls: List[str] = p.agents.call_news(p.state, by, session) if agent else []  # what others wrote before
     if agent:
         back(p, req.arg("sid"))
-    commands = parse(body)
+    commands = given if given is not None else parse(body)
     taken: List[Tuple[str, str]] = []
     moves: List[int] = []
     if agent:

@@ -31,15 +31,34 @@ _TASK_WORD = re.compile(r"\$|[A-Za-z]?\d+")
 _DOC_WORD = re.compile(r"[Dd]\d+")
 
 
-def options(s: str, before_title: bool = False) -> Tuple[Dict[str, Any], str]:
+_GIVEN = re.compile(r"(?i)(src|files)=(\S+)(?:\s+|$)")
+_REPORT = ("done", "review", "drop", "dropped")
+
+
+def _given(s: str) -> Tuple[Dict[str, Any], str]:
+    """A message's src= and files= at its start -> (them, its words): only those, so "say src=r12 now it works"
+    keeps "now it works" (T916)."""
+    out: Dict[str, Any] = {}
+    pos = 0
+    while True:
+        m = _GIVEN.match(s, pos)
+        if not m:
+            return out, s[pos:]
+        out[m[1].lower()] = m[2]
+        pos = m.end()
+
+
+def options(s: str, before_title: bool = False, report: bool = False) -> Tuple[Dict[str, Any], str]:
     """The option words at the start of `s` -> (options, the rest). Before a title, a lone status word, a
     capitalized word or a second word of a kind already given starts the title: "new P1 now Review the pages"
-    is titled "Review the pages" (status= still counts)."""
+    is titled "Review the pages" (status= still counts). `report`: after done, review or drop come the words of the
+    report (src= and the like still count), so "T03 done later I will add tests" is done, saying "later I will add
+    tests" (T916)."""
     out: Dict[str, Any] = {}
     pos = 0
     while True:
         m = _OPTION.match(s, pos)
-        if not m:
+        if not m or (report and out.get("status") in _REPORT and not m["kv"]):  # after done: src= still counts
             break
         if before_title and not m["kv"] and not m["pri"] and not m["tag"]:
             word = m.group(0).strip("[]")
@@ -136,8 +155,7 @@ def command(head: str, cont: str) -> Union[Command, List[Command]]:
     if verb_l == "html":
         return {"op": "doc", "ref": word, "title": rest2.strip(), "md": cont, "fmt": "html"}
     if verb_l in TEXT_VERBS:
-        said = rest2.strip()
-        opts, words = options(said) if re.match(r"(?i)(src|files)=", said) else ({}, said)
+        opts, words = _given(rest2.strip())
         words = (words + ("\n" + cont if cont else "")).strip()
         if verb_l in ("title", "body", "next", "update"):  # update: where a group stands, kept as its next (T867)
             return {"op": "set", "ref": word, "f": {"next" if verb_l == "update" else verb_l: words}, "src": opts.get("src")}
@@ -162,7 +180,7 @@ def command(head: str, cont: str) -> Union[Command, List[Command]]:
         change: Command = {"op": "set", "ref": word, "f": {"when": "later", "later_until": until[1]}}
         words = ((until[2] or "") + ("\n" + cont if cont else "")).strip()
         return [change, {"op": "say", "ref": word, "kind": "progress", "text": words}] if words else change
-    opts, left = options(rest)
+    opts, left = options(rest, report=True)
     if not opts:
         raise Refused(f"cannot read '{rest or '(nothing)'}' after {word}")
     if "_type" in opts:

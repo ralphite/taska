@@ -16,6 +16,7 @@ from urllib.parse import quote, urlencode
 
 from ..domain.vocab import MAX_FILE, Refused
 from ..services.project import Project
+from ..agent_text.language import Parsed, parse
 from . import agent_routes
 from .messages import Request, Response, as_json, text
 
@@ -105,48 +106,62 @@ class _Headers:
         return self.d.get(name.lower())
 
 
-def _indented(s: str) -> str:
-    return "".join(f"\n    {line}" for line in s.strip("\n").split("\n")) if s.strip() else ""
+def _one_line(x: Any) -> str:
+    """A choice or a title as one line: a line break in it would start another command."""
+    return " ".join(str(x).split())
 
 
-def commands(name: str, a: Dict[str, Any]) -> str:
-    """A writing tool's call as the commands an agent writes."""
+def _words(v: Any) -> List[str]:
+    """A list as sent, or one string."""
+    return [str(x) for x in v] if isinstance(v, (list, tuple)) else [str(v)] if v not in (None, "") else []
+
+
+def commands(name: str, a: Dict[str, Any]) -> Parsed:
+    """A writing tool's call as Taska's commands, as data (T916): never written out as text to be read again, so a tag
+    "ui done" is refused as a tag, not read as done, and words in a report stay words."""
     if name == "do":
-        return str(a.get("commands") or "")
+        return parse(str(a.get("commands") or ""))
     if name == "ack":
-        return "ack " + " ".join(str(x) for x in a.get("inputs") or [])
+        return [(0, {"op": "ack", "ids": [x.strip().lower() for x in _words(a.get("inputs"))]})]
     if name == "say":
-        kind = a.get("kind") or "say"
-        body = str(a.get("text") or "")
+        kind = str(a.get("kind") or "say")
+        body = str(a.get("text") or "").strip()
         if kind == "ask" and a.get("choices"):
             box = "[ ]" if a.get("pick") == "any" else "( )"
-            body += "".join(f"\n- {box} {c}" for c in a["choices"])
-        src = f" src={a['src']}" if a.get("src") else ""
-        return f"{a['code']} {kind}{src}" + _indented(body)
+            body += "".join(f"\n- {box} {_one_line(c)}" for c in _words(a["choices"]))
+        src = a.get("src") or None
+        if kind == "done":  # finished: done, its report said with it (as `T03 done <report>`)
+            report = [(0, {"op": "say", "ref": str(a["code"]), "kind": "progress", "text": body, "src": src, "files": []})]
+            return [(0, {"op": "set", "ref": str(a["code"]), "f": {"status": "done"}, "src": src}), *(report if body else [])]
+        return [(0, {"op": "say", "ref": str(a["code"]), "kind": kind, "text": body, "src": src, "files": []})]
     if name == "set":
-        c, out = a["code"], []
-        fields = " ".join(str(a[k]) for k in ("pri", "when", "status") if a.get(k))
-        if fields:
-            out.append(f"{c} {fields}")
-        tags = [f"#{t.lstrip('#')}" for t in a.get("tags") or []] + [f"-#{t.lstrip('#')}" for t in a.get("untag") or []]
-        if tags:
-            out.append(f"{c} " + " ".join(tags))
-        if a.get("after"):
-            out.append(f"{c} after {a['after']}")
+        c = str(a["code"])
+        f = {k: a[k] for k in ("pri", "when", "status", "group") if k in a and a[k] not in (None, "")}
         if a.get("parent"):
-            out.append(f"{c} parent={a['parent']}")
-        if "group" in a:
-            out.append(f"{c} {'group' if a['group'] else 'task'}")
-        return "\n".join(out)
+            f["parent"] = str(a["parent"])
+        out: Parsed = [(0, {"op": "set", "ref": c, "f": f, "src": None})] if f else []
+        if a.get("tags") or a.get("untag"):
+            out.append((0, {"op": "tag", "ref": c, "add": _words(a.get("tags")), "del": _words(a.get("untag"))}))
+        after = _words(a.get("after"))
+        if after:
+            out.append((0, {"op": "after", "ref": c, "add": [w for w in after if not w.startswith("-")],
+                            "del": [w[1:] for w in after if w.startswith("-")]}))
+        return out
     if name == "new":
-        opts = [a["pri"]] if a.get("pri") else []
-        opts += [f"#{t.lstrip('#')}" for t in a.get("tags") or []]
-        opts += [f"{k}={a[k]}" for k in ("parent", "after", "src") if a.get(k)]
-        head = "new group" if a.get("group") else "new"
-        return " ".join([head, *opts, str(a["title"])]) + _indented(str(a.get("body") or ""))
+        cmd: Dict[str, Any] = {"op": "new", "title": _one_line(a["title"]), "body": str(a.get("body") or "")}
+        for k in ("pri", "parent", "src"):
+            if a.get(k):
+                cmd[k] = str(a[k])
+        if a.get("tags"):
+            cmd["tags"] = _words(a["tags"])
+        if a.get("after"):
+            cmd["after"] = _words(a["after"])
+        if a.get("group"):
+            cmd["group"] = True
+        return [(0, cmd)]
     if name == "doc":
-        target = f"D{a['d']}" if a.get("d") else str(a.get("code") or "")
-        return f"{target} doc {a.get('title') or ''}".rstrip() + _indented(str(a.get("markdown") or ""))
+        target: Dict[str, Any] = {"d": int(a["d"])} if a.get("d") else {"ref": str(a.get("code") or "")}
+        return [(0, {"op": "doc", **target, "title": _one_line(a.get("title") or ""), "md": str(a.get("markdown") or "")})]
     raise ValueError(f"no tool {name}")
 
 
@@ -179,14 +194,14 @@ def _call(ctx: "AppContext", req: Request, p: Project, base: str, who: Tuple[str
     path = reads(name, a)
     if path is None and name not in ("say", "set", "new", "doc", "ack", "do"):
         raise ValueError(f"no tool {name}")
-    body = b"" if path is not None else commands(name, a).encode("utf-8")
+    given = commands(name, a) if path is None else None
     sub = path or "/do"
     who_q = urlencode({"by": by, "session": ses})
     raw = f"{req.prefix}/p/{p.slug}{sub}{'&' if '?' in sub else '?'}{who_q}"
     inner = Request("GET" if path is not None else "POST", raw, _Headers({"Host": req.header("Host")}), req.client_ip,
-                    lambda limit: body[:limit], req.prefix)
+                    lambda limit: b"", req.prefix)
     try:
-        answer = agent_routes.get(inner, p, sub.split("?")[0], base) if path is not None else agent_routes.do(inner, p)
+        answer = agent_routes.get(inner, p, sub.split("?")[0], base) if path is not None else agent_routes.do(inner, p, given)
     except Refused as ex:
         return f"{ex}", True
     if answer is None:
