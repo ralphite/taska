@@ -182,7 +182,9 @@ export class TaskActions {
     )
   }
 
-  /** Dragged before or after another in the agents' queue: your order comes first, the priority stays. */
+  /** Dragged before or after another in the agents' queue: your order comes first, the priority stays. The list is a
+   * tree, so it goes beside that row: under the same parent as it, or on its own when that row is (T911, Yadong
+   * r1530: dragged before a row under another parent, only its rank changed and it stayed where it was). */
   reorder(n: number, t: number, after: boolean): Promise<boolean> {
     const m = this.d.model()
     const it = m?.byN.get(n)
@@ -190,13 +192,24 @@ export class TaskActions {
     if (!m || !it || !to) return Promise.resolve(false)
     const ref = codeOf(m, n)
     const ranks = ranksFor(m.tasks, m.byN, n, t, after)
-    const send = (list: { n: number; rank: number | null }[]) =>
-      this.d.runner.change(this.d.slug(), list.map((p): Command => ({ op: 'set', ref: codeOf(m, p.n), f: { rank: p.rank } })), `moving ${ref}`)
+    const parent = (to.parent ?? null) !== (it.parent ?? null) ? { to: to.parent ?? null, was: it.parent ?? null } : null
+    const send = (list: { n: number; rank: number | null }[], under?: number | null) =>
+      this.d.runner.change(
+        this.d.slug(),
+        [
+          ...(under === undefined ? [] : [{ op: 'set', ref, f: field('parent', under) } as Command]),
+          ...list.map((p): Command => ({ op: 'set', ref: codeOf(m, p.n), f: { rank: p.rank } })),
+        ],
+        `moving ${ref}`,
+      )
     this.d.toasts.show(`${ref} ${after ? 'after' : 'before'} ${codeOf(m, t)}`, async () => {
       this.d.toasts.show(`${ref} put back`)
-      return send(ranks.map((p) => ({ n: p.n, rank: p.was })))
+      return send(
+        ranks.map((p) => ({ n: p.n, rank: p.was })),
+        parent ? parent.was : undefined,
+      )
     })
-    return send(ranks)
+    return send(ranks, parent ? parent.to : undefined)
   }
 
   /** First of its priority in the agents' queue, or back where it was. */
