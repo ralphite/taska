@@ -8,6 +8,7 @@ import type { UiStore } from '../../stores/ui'
 import type { ChangeRunner } from '../changeRunner'
 import type { ListOrder } from './listOrder'
 import type { Toasts } from '../page/toasts'
+import { quickChange } from '../quickChange'
 
 export interface SelectionDeps {
   ui: UiStore
@@ -49,23 +50,21 @@ export class Selection {
     this.d.ui.getState().setSelected(new Set())
   }
 
-  /** Every picked row given `f` = `v` ("3 tasks are done"), with Undo. */
+  /** Every picked row given `f` = `v` ("3 tasks are done"), with Undo; nothing to change, nothing said (T917). */
   set(f: string, v: unknown, said: string): void {
     const m = this.d.model()
     const ns = [...this.d.ui.getState().selected].filter((n) => m?.byN.has(n) && (m.byN.get(n) as unknown as Record<string, unknown>)[f] !== v)
     this.clear()
-    if (!m || !ns.length) return this.d.toasts.show('Nothing to change')
+    if (!m) return
     const before = new Map(ns.map((n) => [n, (m.byN.get(n) as unknown as Record<string, unknown>)[f]]))
-    const send = (to: (n: number) => unknown) =>
-      this.d.runner.change(
-        this.d.slug(),
-        ns.map((n): Command => ({ op: 'set', ref: codeOf(m, n), f: field(f, to(n)) })),
-        `changing ${plural(ns.length, 'task')}`,
-      )
-    this.d.toasts.show(`${plural(ns.length, 'task')} ${said}`, async () => {
-      this.d.toasts.show(`Put back ${plural(ns.length, 'task')}`)
-      return send((n) => before.get(n))
+    const all = (to: (n: number) => unknown) => ns.map((n): Command => ({ op: 'set', ref: codeOf(m, n), f: field(f, to(n)) }))
+    const many = plural(ns.length, 'task')
+    void quickChange(this.d, {
+      slug: this.d.slug(),
+      commands: all(() => v),
+      sending: `changing ${many}`,
+      said: `${many} ${said}`,
+      back: { commands: () => all((n) => before.get(n)), said: `Put back ${many}`, sending: `changing ${many}` },
     })
-    void send(() => v)
   }
 }

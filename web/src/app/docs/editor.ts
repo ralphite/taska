@@ -2,7 +2,7 @@
 // saved, or left without saving, which keeps the text as a draft that Edit (or New doc) brings back; a new one made
 // on a task; deleted and moved to another task, with Undo.
 
-import type { CommandOf } from '../../model/commands'
+import type { Command, CommandOf } from '../../model/commands'
 import type { Doc } from '../../model/types'
 import { noteText } from '../../model/docs'
 import { codeOf, type ProjectModel } from '../../model/project'
@@ -11,6 +11,7 @@ import type { KeyValueStore } from '../../stores/storage'
 import type { ChangeRunner } from '../changeRunner'
 import type { Sheets } from '../page/sheets'
 import type { Toasts } from '../page/toasts'
+import { quickChange } from '../quickChange'
 import { docHere, docSend, type DocPlace } from './shared'
 
 export interface DocEditorDeps extends DocPlace {
@@ -139,34 +140,31 @@ export class DocEditor {
   remove(dn: number): void {
     const h = docHere(this.d)
     if (!h || !this.d.sheets.confirm('doc-delete ' + dn)) return
-    void docSend(this.d, h.slug, { op: 'ddel', d: dn }, `deleting D${dn}`)
     this.d.close()
-    this.d.toasts.show(
-      `Deleted D${dn}`,
-      this.d.toasts.undoable(`D${dn} deleted`, async () => {
-        const ok = await docSend(this.d, h.slug, { op: 'ddel', d: dn, on: false }, `restoring D${dn}`)
-        if (ok) this.d.toasts.show(`D${dn} is back`)
-        return ok
-      }),
-    )
+    void quickChange(this.d, {
+      slug: h.slug,
+      commands: [{ op: 'ddel', d: dn }],
+      sending: `deleting D${dn}`,
+      said: `Deleted D${dn}`,
+      label: `D${dn} deleted`,
+      back: { commands: () => [{ op: 'ddel', d: dn, on: false }], said: `D${dn} is back`, sending: `restoring D${dn}` },
+    })
   }
 
-  /** On another task. */
+  /** On another task, at once; already there, nothing changes. */
   moveTo(dn: number, to: string): void {
     const h = docHere(this.d)
     const doc = h?.m.docs.find((x) => x.d === dn)
     if (!h || !doc) return
-    const was = { code: codeOf(h.m, doc.n), n: doc.n }
-    // on its new task at once
-    const put = (ref: string) => docSend(this.d, h.slug, { op: 'dmove', d: dn, to: ref }, `moving D${dn} to ${ref}`)
-    void put(to)
-    this.d.toasts.show(
-      `D${dn} is now on ${to}`,
-      this.d.toasts.undoable(`D${dn} moved`, async () => {
-        const ok = await put(was.code)
-        if (ok) this.d.toasts.show(`D${dn} is back on ${was.code}`)
-        return ok
-      }),
-    )
+    const was = codeOf(h.m, doc.n)
+    const put = (ref: string): Command[] => [{ op: 'dmove', d: dn, to: ref }]
+    void quickChange(this.d, {
+      slug: h.slug,
+      commands: to === was ? [] : put(to),
+      sending: `moving D${dn} to ${to}`,
+      said: `D${dn} is now on ${to}`,
+      label: `D${dn} moved`,
+      back: { commands: () => put(was), said: `D${dn} is back on ${was}`, sending: `moving D${dn} to ${was}` },
+    })
   }
 }

@@ -13,6 +13,8 @@ import { newId, type ChangeRunner } from '../changeRunner'
 import type { Fields } from '../page/fields'
 import type { Sheets } from '../page/sheets'
 import type { Toasts } from '../page/toasts'
+import { quickChange } from '../quickChange'
+import type { Command } from '../../model/commands'
 import { docHere, docSend, type DocPlace } from './shared'
 import { stillComing } from '../../model/voiceStates'
 import { isUp } from '../../model/fileStates'
@@ -38,11 +40,17 @@ export class DocComments {
     const h = docHere(this.d)
     if (!h) return
     const { key, th } = splitThread(tk)
-    const put = (v: boolean) => docSend(this.d, h.slug, { op: 'dcres', d: dn, key, on: v, ...(th ? { th } : {}) }, v ? 'resolving a thread' : 'reopening a thread')
-    void put(on)
+    const put = (v: boolean): Command[] => [{ op: 'dcres', d: dn, key, on: v, ...(th ? { th } : {}) }]
     if (on) this.fold(h.slug, dn, tk)
     else this.d.view.getState().openThread(tk)
-    this.d.toasts.show(on ? 'Resolved' : 'Open again', this.d.toasts.undoable(on ? 'Resolve a thread' : 'Reopen a thread', () => put(!on)))
+    void quickChange(this.d, {
+      slug: h.slug,
+      commands: put(on),
+      sending: on ? 'resolving a thread' : 'reopening a thread',
+      said: on ? 'Resolved' : 'Open again',
+      label: on ? 'Resolve a thread' : 'Reopen a thread',
+      back: { commands: () => put(!on), said: on ? 'Open again' : 'Resolved', sending: on ? 'reopening a thread' : 'resolving a thread' },
+    })
   }
 
   /** A thread resolved folds into its paragraph's count, ✓ 2 (D115 #40). Opened by its paragraph (the phone's count),
@@ -149,24 +157,31 @@ export class DocComments {
    * thread open there. */
   async moveComment(dn: number, id: number, key: string, from: string): Promise<void> {
     const h = docHere(this.d)
-    if (!h || !(await docSend(this.d, h.slug, { op: 'dcmove', d: dn, id, key }, `moving a comment on D${dn}`))) return
-    this.d.view.getState().openThread(key)
-    this.d.toasts.show('Comment moved', this.d.toasts.undoable('Move a comment', () => docSend(this.d, h.slug, { op: 'dcmove', d: dn, id, key: from }, `moving a comment on D${dn}`)))
+    if (!h) return
+    const move = (to: string): Command[] => [{ op: 'dcmove', d: dn, id, key: to }]
+    const ok = await quickChange(this.d, {
+      slug: h.slug,
+      commands: key === from ? [] : move(key),
+      sending: `moving a comment on D${dn}`,
+      said: 'Comment moved',
+      label: 'Move a comment',
+      back: { commands: () => move(from), said: 'Comment put back', sending: `moving a comment on D${dn}` },
+    })
+    if (ok && key !== from) this.d.view.getState().openThread(key)
   }
 
   /** Gone at once, saved behind you; Undo puts it back where it was. */
   deleteComment(dn: number, id: number): void {
     const h = docHere(this.d)
     if (!h) return
-    void docSend(this.d, h.slug, { op: 'dcdel', d: dn, id }, `deleting a comment on D${dn}`)
-    this.d.toasts.show(
-      'Comment deleted',
-      this.d.toasts.undoable(`Delete a comment on D${dn}`, async () => {
-        const ok = await docSend(this.d, h.slug, { op: 'dcundel', d: dn, id }, `restoring a comment on D${dn}`)
-        if (ok) this.d.toasts.show('Comment back')
-        return ok
-      }),
-    )
+    void quickChange(this.d, {
+      slug: h.slug,
+      commands: [{ op: 'dcdel', d: dn, id }],
+      sending: `deleting a comment on D${dn}`,
+      said: 'Comment deleted',
+      label: `Delete a comment on D${dn}`,
+      back: { commands: () => [{ op: 'dcundel', d: dn, id }], said: 'Comment back', sending: `restoring a comment on D${dn}` },
+    })
   }
 
   /** A file of yours off a comment (a second press within 3 seconds). */

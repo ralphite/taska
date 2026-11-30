@@ -20,7 +20,11 @@ function setup() {
     slug: () => 'p',
     model: () => m,
     runner: { change: (_s: string, c: Command | readonly Command[]) => (sent.push([c].flat()), Promise.resolve(true)) },
-    toasts: { show: (_t: string, undo?: () => Promise<boolean>) => void (undo && undos.push(undo)) },
+    toasts: {
+      undoable: (_l: string, run: () => Promise<boolean>) => ({ run }),
+      show: (_t: string, undo?: { run: () => Promise<boolean> } | null) => void (undo && undos.push(undo.run)),
+      forget: () => {},
+    },
   } as unknown as TaskActionsDeps
   return { actions: new TaskActions(deps), sent, undos }
 }

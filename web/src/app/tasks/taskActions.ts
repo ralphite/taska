@@ -1,6 +1,7 @@
 // One-tap changes to a task (a row's pill or quick action, a swipe, a key, the task's buttons): they show at once
 // and are saved behind you, a toast says what happened and offers Undo (which puts the old value back; Z does the
-// same), and the row you acted on holds still so the next row never slides under a second click.
+// same), and the row you acted on holds still so the next row never slides under a second click. All go through
+// quickChange (T917): nothing to change, nothing said; Taska says no, the toast's Undo and the held row are taken back.
 
 import { field, type Command } from '../../model/commands'
 import { closed } from '../../model/tasks'
@@ -14,6 +15,7 @@ import { DID, STATUS_WORD, plural } from '../../model/words'
 import type { UiStore } from '../../stores/ui'
 import type { ChangeRunner } from '../changeRunner'
 import type { Toasts } from '../page/toasts'
+import { quickChange } from '../quickChange'
 
 export interface TaskActionsDeps {
   slug(): string
@@ -62,51 +64,39 @@ export class TaskActions {
   change(n: number, f: string, v: unknown, opts: { said?: string } = {}): Promise<boolean> {
     const m = this.d.model()
     const it = m?.byN.get(n) as (Task & Record<string, unknown>) | undefined
-    if (!m || !it || it[f] === v) return Promise.resolve(!!it)
-    const slug = this.d.slug()
+    if (!m || !it || same(it[f], v)) return Promise.resolve(!!it)
     const before = it[f]
     const ref = codeOf(m, n)
-    const job = { saved: false, undone: false }
     // deciding on a proposal or finished work keeps what you chose on the task
     const dec = f === 'status' ? decision(it, String(v)) : null
-    const words =
-      opts.said ||
-      saidOf(m, f, v, before)
-    const undo = this.d.toasts.undoable(`${ref} ${words}`, async () => {
-      const now = this.d.model()?.byN.get(n) as (Task & Record<string, unknown>) | undefined
-      if (job.saved && now && JSON.stringify(now[f]) !== JSON.stringify(v)) {
-        this.d.toasts.show(`${ref} changed since: nothing put back`)
-        return false
-      }
-      job.undone = true
-      this.d.ui.getState().dropHeld(n)
-      this.d.toasts.show(`${ref} put back`)
-      const seq = this.d.undoSeq(n, f)
-      const back: Command = seq ? { op: 'revert', seq } : { op: 'set', ref, f: field(f, before) }
-      // a change that never reached the server has nothing to put back there
-      return this.d.runner.change(slug, back, `putting ${ref} back`, { needed: () => job.saved })
-    })
-    if (n !== this.d.openTask() || this.d.desk()) {
-      // a decision is said as on its card: Approved, Accepted, Declined, Sent back (D115 #8)
-      const said = dec?.decided ? decidedWord(dec.decided) : heldWord(f, v, words)
-      this.d.ui.getState().hold(n, { said, f, v }, this.d.listKey())
-      this.d.held()
-    }
+    const words = opts.said || saidOf(m, f, v, before)
+    // a decision is said as on its card: Approved, Accepted, Declined, Sent back (D115 #8)
+    const drop = this.hold(n, { said: dec?.decided ? decidedWord(dec.decided) : heldWord(f, v, words), f, v })
     const left = f === 'status' && v === 'done' ? (m.kids.get(n) || []).filter((k) => !closed(k.status)).length : 0
     const noted = f === 'status' && this.d.noteWith(n)
-    this.d.toasts.show(
-      `${ref} ${words}${noted ? ', with your note' : ''}${left ? ` · ${plural(left, 'subtask')} still open` : ''}`,
-      undo,
-    )
-    const saved = this.d.runner.change(slug, { op: 'set', ref, f: field(f, v) }, `${ref} ${words}`)
-    void saved.then((ok) => {
-      job.saved = ok
-      if (!ok) {
-        this.d.toasts.forget(undo)
-        this.d.ui.getState().dropHeld(n)
-      }
+    return quickChange(this.d, {
+      slug: this.d.slug(),
+      commands: [{ op: 'set', ref, f: field(f, v) }],
+      sending: `${ref} ${words}`,
+      said: `${ref} ${words}${noted ? ', with your note' : ''}${left ? ` · ${plural(left, 'subtask')} still open` : ''}`,
+      label: `${ref} ${words}`,
+      drop,
+      back: {
+        // changed again since it was saved: what is there now is not put back
+        can: (saved) => {
+          const now = this.d.model()?.byN.get(n) as (Task & Record<string, unknown>) | undefined
+          if (!saved || !now || same(now[f], v)) return true
+          this.d.toasts.show(`${ref} changed since: nothing put back`)
+          return false
+        },
+        commands: () => {
+          const seq = this.d.undoSeq(n, f)
+          return [seq ? { op: 'revert', seq } : { op: 'set', ref, f: field(f, before) }]
+        },
+        said: `${ref} put back`,
+        sending: `putting ${ref} back`,
+      },
     })
-    return saved
   }
 
   /** Later until a day, or Later with no day (`day` null) (D115 #21): one change, held and told as the others; Undo
@@ -116,47 +106,41 @@ export class TaskActions {
     const it = m?.byN.get(n)
     if (!m || !it) return Promise.resolve(false)
     if (it.when === 'later' && (it.later_until ?? null) === day) return Promise.resolve(true)
-    const slug = this.d.slug()
     const ref = codeOf(m, n)
     const was = { when: it.when, later_until: it.later_until ?? null }
-    const f = { when: 'later' as const, later_until: day }
     const words = day ? `moved to Later until ${laterDay(day, m.at)}` : 'moved to Later'
-    const job = { saved: false }
-    const undo = this.d.toasts.undoable(`${ref} ${words}`, async () => {
-      this.d.ui.getState().dropHeld(n)
-      this.d.toasts.show(`${ref} put back`)
-      return this.d.runner.change(slug, { op: 'set', ref, f: was }, `putting ${ref} back`, { needed: () => job.saved })
+    const drop = this.hold(n, { said: day ? `Later · ${laterDay(day, m.at)}` : 'Moved to Later', f: 'when', v: 'later' })
+    return quickChange(this.d, {
+      slug: this.d.slug(),
+      commands: [{ op: 'set', ref, f: { when: 'later', later_until: day } }],
+      sending: `${ref} ${words}`,
+      said: `${ref} ${words}`,
+      drop,
+      back: { commands: () => [{ op: 'set', ref, f: was }], said: `${ref} put back`, sending: `putting ${ref} back` },
     })
-    if (n !== this.d.openTask() || this.d.desk()) {
-      this.d.ui.getState().hold(n, { said: day ? `Later · ${laterDay(day, m.at)}` : 'Moved to Later', f: 'when', v: 'later' }, this.d.listKey())
-      this.d.held()
-    }
-    this.d.toasts.show(`${ref} ${words}`, undo)
-    const saved = this.d.runner.change(slug, { op: 'set', ref, f }, `${ref} ${words}`)
-    void saved.then((ok) => {
-      job.saved = ok
-      if (!ok) {
-        this.d.toasts.forget(undo)
-        this.d.ui.getState().dropHeld(n)
-      }
-    })
-    return saved
   }
 
   /** With its subtasks, to Deleted; Undo (or Restore in Deleted) brings them back. Gone at once. */
   remove(n: number): Promise<boolean> {
     const m = this.d.model()
     if (!m || !m.byN.has(n)) return Promise.resolve(false)
-    const slug = this.d.slug()
     const ref = codeOf(m, n)
-    const saved = this.d.runner.change(slug, { op: 'idel', ref }, `deleting ${ref}`)
-    const undo = this.d.toasts.undoable(`${ref} deleted`, async () => {
-      const ok = await this.d.runner.change(slug, { op: 'iundel', ref }, `restoring ${ref}`)
-      if (ok) this.d.toasts.show(`${ref} is back`)
-      return ok
+    return quickChange(this.d, {
+      slug: this.d.slug(),
+      commands: [{ op: 'idel', ref }],
+      sending: `deleting ${ref}`,
+      said: `Deleted ${ref}`,
+      label: `${ref} deleted`,
+      back: { commands: () => [{ op: 'iundel', ref }], said: `${ref} is back`, sending: `restoring ${ref}` },
     })
-    this.d.toasts.show(`Deleted ${ref}`, undo)
-    return saved
+  }
+
+  /** The row you acted on holds still while it is said (not the open task on the phone) -> what lets it go. */
+  private hold(n: number, how: { said: string; f: string; v: unknown }): () => void {
+    if (n === this.d.openTask() && !this.d.desk()) return () => {}
+    this.d.ui.getState().hold(n, how, this.d.listKey())
+    this.d.held()
+    return () => this.d.ui.getState().dropHeld(n)
   }
 
   /** A message of its talk folds to one line. */
@@ -170,17 +154,17 @@ export class TaskActions {
   /** Every finished task the list shows, to Archive at once; Undo for 10 seconds (then Z). */
   archiveAll(ns: number[]): void {
     const m = this.d.model()
-    if (!m || !ns.length) return
-    const put = (on: boolean) => this.d.runner.change(this.d.slug(), { op: 'archive', refs: ns.map((n) => codeOf(m, n)), on }, on ? `archiving ${plural(ns.length, 'task')}` : `unarchiving ${plural(ns.length, 'task')}`)
-    void put(true)
-    this.d.toasts.show(
-      `Archived ${plural(ns.length, 'task')}`,
-      async () => {
-        this.d.toasts.show(`Put back ${plural(ns.length, 'task')}`)
-        return put(false)
-      },
-      { ms: 10000 },
-    )
+    if (!m) return
+    const refs = ns.filter((n) => m.byN.has(n) && !m.byN.get(n)?.archived).map((n) => codeOf(m, n))
+    const many = plural(refs.length, 'task')
+    void quickChange(this.d, {
+      slug: this.d.slug(),
+      commands: refs.length ? [{ op: 'archive', refs, on: true }] : [],
+      sending: `archiving ${many}`,
+      said: `Archived ${many}`,
+      ms: 10000,
+      back: { commands: () => [{ op: 'archive', refs, on: false }], said: `Put back ${many}`, sending: `unarchiving ${many}` },
+    })
   }
 
   /** Dragged before or after another: your order comes first, the priority stays; it goes under `under`, the parent the
@@ -208,11 +192,13 @@ export class TaskActions {
       back: Object.fromEntries([...ranks.keys()].map((k) => [codeOf(m, k), m.byN.get(k)?.rank ?? null])),
       ...(parented ? { parent: it?.parent == null ? null : codeOf(m, it.parent) } : {}),
     }
-    this.d.toasts.show(`${ref} ${said}`, async () => {
-      this.d.toasts.show(`${ref} put back`)
-      return this.d.runner.change(this.d.slug(), back, `putting ${ref} back`)
+    return quickChange(this.d, {
+      slug: this.d.slug(),
+      commands: [cmd],
+      sending: `moving ${ref}`,
+      said: `${ref} ${said}`,
+      back: { commands: () => [back], said: `${ref} put back`, sending: `putting ${ref} back` },
     })
-    return this.d.runner.change(this.d.slug(), cmd, `moving ${ref}`)
   }
 
   /** First of its priority in the agents' queue (and so in the list, T913), or back where it was. */
@@ -226,3 +212,6 @@ export class TaskActions {
     return this.moved(m, n, { op: 'move', ref: codeOf(m, n), first: true }, ranks, false, `first ${it.pri} in queue`)
   }
 }
+
+/** The same value (a task's tags are a new list each time it is read). */
+const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
