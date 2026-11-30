@@ -97,9 +97,18 @@ def needs_you(state: ProjectState, it: Task) -> bool:
     answer, a proposal to approve or decline, finished work to accept or send back, the last two until the user
     replies there; on a task not finished, archived, merged or deleted. The page's same rule, with the states of
     what a task needs from you and what each place shows of them, is web/src/model/needStates.ts (T728 #3)."""
+    return need_kind(state, it) is not None
+
+
+def need_kind(state: ProjectState, it: Task) -> Optional[str]:
+    """What `it` waits on you for (needs_you, T914: Home's list and the counts read it here): the kind of the question
+    waiting, or "proposed" / "review" not replied on; None: nothing."""
     if not it.live or it.archived or it.status in CLOSED:
-        return False
-    return bool(waiting(state, it)) or (it.status in ("proposed", "review") and not talked(state, it))
+        return None
+    w = waiting(state, it)
+    if w:
+        return w.kind
+    return it.status if it.status in ("proposed", "review") and not talked(state, it) else None
 
 
 def came_of(state: ProjectState, inp: Input) -> bool:

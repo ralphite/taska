@@ -5,7 +5,7 @@ import { closed, latestFirst, needsOrder, workOrder } from '../../model/tasks'
 import { needRow, needsYou, type NeedAct } from '../../model/needStates'
 import type { ProjectModel } from '../../model/project'
 import type { ListQuery } from '../../model/route'
-import { rulesDoc, waitingProposals } from '../../model/rules'
+import { needsCount, rulesDoc, waitingProposals } from '../../model/rules'
 import type { Task, RuleProposal } from '../../model/types'
 import { filtered, inWorkOrder, visible } from '../../model/visible'
 import { STATUS_FILTER_WORD, TAB_WORD, type Tab } from '../../model/words'
@@ -173,8 +173,8 @@ export function viewChips(m: ProjectModel, tab: Tab, list: ListQuery): ViewChip[
       return { value, label, count: n, on: tab === 'archive', needs: false }
     }
     const asTasks = tab !== 'tasks' ? { tag: 'all', when: 'all', status: value, pri: 'all', sort: 'all' } : { ...list, status: value }
-    // a proposed change to the rules is in Needs you too (T693)
-    const n = visible(m.tasks, 'tasks', asTasks).length + (value === 'wait' && asTasks.tag === 'all' && asTasks.pri === 'all' && asTasks.when === 'all' ? waitingProposals(rulesDoc(m)).length : 0)
+    // Needs you counts what needs you, as every other place does (T914; a proposed change to the rules too, T693)
+    const n = value === 'wait' ? needsCount(m, asTasks) : visible(m.tasks, 'tasks', asTasks).length
     return { value, label, count: n, on: tab === 'tasks' && list.status === value, needs: value === 'wait' && n > 0 }
   })
 }

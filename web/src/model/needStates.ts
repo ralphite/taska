@@ -150,6 +150,10 @@ export function needOf(it: Task, going?: string | null): Need {
 /** On your list of what needs you (and in its counts): the server's needs_you. */
 export const needsYou = (it: Task) => live(it) && NEED_STATES[needOf(it).state].listed
 
+/** On Needs you (T914: the list, and every count of it, read this): a task waiting on you (`needsYou`), or one a
+ * session working on it waits on you for (`waitedOn`; workspace.py needs_in, the same rule). */
+export const onYourList = (it: Task) => needsYou(it) || (!!it.waitedOn && !it.mergedInto && !it.archived)
+
 /** A task's status as the page shows it: "Needs you" while an agent's question waits on you; Stuck while it is in
  * progress and no agent session is on it (T898); else its status. */
 export const shownStatus = (it: Task): { s: string; label: string } =>

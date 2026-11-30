@@ -7,7 +7,7 @@ import type { TaskaApi } from '../../api/taska'
 import { needsYou } from '../../model/needStates'
 import { listedWithSent } from '../../model/outgoing'
 import { codeOf, type ProjectModel } from '../../model/project'
-import type { ProjectRow } from '../../model/types'
+import type { Need } from '../../model/types'
 import { plural } from '../../model/words'
 import type { DataStore } from '../../stores/data'
 import type { OutboxStore } from '../../stores/outbox'
@@ -82,8 +82,10 @@ export class Notices {
     // the projects listed again: what newly needs you in the others; the app's icon counts what needs you everywhere
     if (d) {
       this.stop = d.data.subscribe((s, was) => {
-        if (s.projects && s.projects !== was.projects) this.projects(s.projects, d.slug())
-        if (s.needs !== was.needs) this.badge()
+        if (s.needs !== was.needs) {
+          if (s.projects && s.projects !== was.projects) this.projects(s.needs, d.slug())
+          this.badge()
+        }
       })
       const off = d.outbox?.subscribe((s, was) => s.list !== was.list && this.badge())
       if (off) {
@@ -244,16 +246,21 @@ export class Notices {
     this.seenTasks = true
   }
 
-  /** The projects listed again: how many need you in the others. */
-  projects(rows: readonly ProjectRow[], here: string): void {
+  /** What needs you listed again (with the projects): what is new on it in the others, each thing by itself (T914: by
+   * their number only, one answered and one new told nothing). */
+  projects(needs: readonly Need[], here: string): void {
     if (!this.d?.desk()) return
-    const before = this.read<Record<string, number>>('counts', {})
-    const next: Record<string, number> = {}
-    for (const p of rows) {
-      next[p.name] = p.needs
-      if (this.seenProjects && p.name !== here && p.needs > (before[p.name] ?? 0)) this.queue(`${p.name}:*:needs`, { project: p.name, title: p.title || p.name, count: p.needs - (before[p.name] ?? 0) })
-    }
-    this.kv.setJson('taska.notifications.counts', next)
+    const before = new Set(this.read<string[]>('needed', []))
+    const key = (x: Need) => `${x.project} ${x.code} ${x.p ?? x.kind}`
+    const fresh = new Map<string, Ev>()
+    if (this.seenProjects)
+      for (const x of needs) {
+        if (x.project === here || before.has(key(x))) continue
+        const e = fresh.get(x.project)
+        fresh.set(x.project, { project: x.project, title: x.ptitle || x.project, count: (e?.count ?? 0) + 1 })
+      }
+    for (const e of fresh.values()) this.queue(`${e.project}:*:needs`, e)
+    this.kv.setJson('taska.notifications.needed', needs.map(key))
     this.seenProjects = true
   }
 

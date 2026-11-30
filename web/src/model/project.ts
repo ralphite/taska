@@ -4,11 +4,11 @@
 
 import { closed } from './tasks'
 import type { Comment, Doc, FileRef, Input, Task, Message, NoNews, ProjectFacts, ServerFacts, ViewAnswer, Voice } from './types'
-import { CODE_LETTER, OLD_LETTERS } from './vocab.gen'
+import { BLOCKED_NEEDS_MS, CODE_LETTER, OLD_LETTERS } from './vocab.gen'
 import { draftKey, draftTarget } from './draftTarget'
 import { isVoice, saidText, withVoice } from './voices'
 import { askRowOf, rowAnswer } from './talk'
-import type { Outgoing } from './outgoing'
+import { answersAll, onItsWay, type Outgoing } from './outgoing'
 
 export interface ServerCopy {
   cursor: string
@@ -114,27 +114,26 @@ export interface TaskPatch {
 }
 
 /** What you sent on its tasks that Taska does not have yet, laid over them as Taska will have it (T901, Yadong r1529):
- * your word since the agent's, and the questions it answers answered, so Needs you, its counts, the marks and the
- * reminders all count it at once. What Taska refused is not laid over (it is back on your list, with why). */
+ * your word since the agent's, and the questions it answers answered (model/outgoing `answersAll`, as Home counts it,
+ * T914), so Needs you, its counts, the marks and the reminders all count it at once. */
 export function sentPatches(byN: ReadonlyMap<number, Task>, list: readonly Outgoing[]): TaskPatch[] {
   const by = new Map<number, Outgoing[]>()
   for (const o of list) {
-    if (!o.scope || o.kind === 'cancelled' || o.unsent || (o.state === 'failed' && !o.net)) continue
+    if (!onItsWay(o) || !o.scope) continue
     const n = Number(o.scope.slice(1))
     if (!Number.isInteger(n) || !byN.has(n)) continue
     by.set(n, [...(by.get(n) ?? []), o])
   }
-  const out: TaskPatch[] = []
-  for (const [n, sent] of by) {
-    const it = byN.get(n) as Task
-    // an answer to some of the questions in a row answers those (T749): the others keep waiting
-    const of = sent.some((o) => !o.of?.length) ? null : new Set(sent.flatMap((o) => o.of ?? []))
-    const row = it.wait ? askRowOf(it.thread, it.wait.id) ?? [] : []
-    const open = row.filter((q) => !rowAnswer(it.thread, row, q))
-    const going = !!it.wait && (!of || [it.wait.id, ...open.map((q) => q.id)].every((id) => of.has(id)))
-    out.push({ n, f: { talked: true, ...(going ? { going } : {}) } })
-  }
-  return out
+  return [...by].map(([n, sent]) => ({ n, f: { talked: true, ...(byN.get(n)?.wait && sent.some(answersAll) ? { going: true } : {}) } }))
+}
+
+/** Whether your answer to the questions `of` in `it`'s row, with your answers to others in it still on their way
+ * (`earlier`), leaves none of them open (T749): that answer is the `last` (T914). */
+export function closesRow(it: Task, of: readonly number[], earlier: readonly Outgoing[]): boolean {
+  if (!it.wait) return false
+  const row = askRowOf(it.thread, it.wait.id) ?? []
+  const got = new Set([...of, ...earlier.filter(onItsWay).flatMap((o) => o.of ?? [])])
+  return [it.wait.id, ...row.filter((q) => !rowAnswer(it.thread, row, q)).map((q) => q.id)].every((id) => got.has(id))
 }
 
 /** Stand-in numbers start here, above any real one, growing with time: a stand-in sorts after its older siblings. */
@@ -215,6 +214,11 @@ export function project(copy: ServerCopy, patches: readonly TaskPatch[] = [], at
     if (p.gone) byN.delete(p.n)
     else if (it) byN.set(p.n, patched(it, p.f))
     else if (p.add) byN.set(p.n, p.add)
+  }
+  // a session working on it waiting on you a minute or longer (T810): on your list, once (T914, workspace.py needs_in)
+  for (const b of (copy.facts?.agents || []).flatMap((a) => a.blocked || [])) {
+    const it = b.on != null ? byN.get(b.on) : undefined
+    if (it && !it.waitedOn && (!b.since || at - b.since >= BLOCKED_NEEDS_MS)) byN.set(it.n, { ...it, waitedOn: true })
   }
   const tasks = [...byN.values()]
   const kids = new Map<number, Task[]>()

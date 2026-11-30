@@ -24,6 +24,30 @@ describe("the app's icon counts what needs you in every project (D115 #19)", () 
   })
 })
 
+describe('what newly needs you in another project tells you (T914)', () => {
+  const need = (project: string, code: string): Need => ({ project, ptitle: project.toUpperCase(), n: 1, code, title: 't', kind: 'ask', pri: 'P2', t: '' })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+  test('one answered and one new there: still told, by the thing, not by the number', () => {
+    vi.useFakeTimers()
+    const told: string[] = []
+    vi.stubGlobal('Notification', Object.assign(function (this: unknown, title: string) { told.push(title) }, { permission: 'granted' }))
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+    const kv = memoryStore()
+    kv.setJson('taska.notifications.on', true)
+    kv.setJson('taska.notifications.quiet', false)
+    const data = createDataStore([], [], 0)
+    const n = new Notices(kv, () => {}, { data, slug: () => 'here', desk: () => true } as unknown as NoticesDeps)
+    data.getState().setProjects([{ name: 'q', title: 'Q', open: 1, needs: 1 }], [need('q', 'T1')], 1)
+    data.getState().setProjects([{ name: 'q', title: 'Q', open: 1, needs: 1 }], [need('q', 'T2')], 2)
+    vi.advanceTimersByTime(9000)
+    expect(told).toEqual(['1 new thing needs you in Q'])
+    n.stop()
+  })
+})
+
 describe('quiet hours (D115 #43), kept as the server keeps a phone’s', () => {
   const at = (h: number, m = 0) => h * 60 + m
   test('over midnight', () => {

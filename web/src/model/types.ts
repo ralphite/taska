@@ -96,6 +96,9 @@ export interface Task {
   /** the page's own (T901): what you sent on it is on its way and answers its open questions; it needs nothing from
    * you while it goes (model/project `sentPatches`) */
   going?: boolean
+  /** the page's own (T914): a session working on it has waited on you a minute or longer (workspace.py needs_in):
+   * on your list with what needs you (model/needStates `onYourList`) */
+  waitedOn?: boolean
   agent?: { by: string; t: string; ses?: string | null }
   /** in progress, and no agent session is on it (T898): shown Stuck */
   stuck?: boolean

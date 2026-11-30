@@ -89,6 +89,17 @@ class Workers(unittest.TestCase):
         self.assertEqual(counts(), {"sysd": 1, "other": 0})
         self.assertEqual(sum(counts().values()), len(self.ws.needs()))
 
+    def test_a_task_that_waits_on_you_with_its_session_waiting_too_is_one_row(self) -> None:
+        """T914: Home listed such a task twice (its question, and the session) while the project counted it once."""
+        self.a.run([(0, {"op": "say", "ref": "T1", "kind": "ask", "text": "Which tutor?"})], "claude-code")
+        self.look(ses(WORKER, "T1 tutor", "waiting", "permission", time.time() * 1000 - 90_000))
+        rows = [(x["project"], x["code"], x["kind"]) for x in self.ws.needs()]
+        self.assertEqual(rows, [("sysd", "T1", "ask")])
+        self.assertEqual({r["name"]: r["needs"] for r in self.ws.summary(lambda p: {}) if r["name"] != "default"}, {"sysd": 1, "other": 0})
+        # proposed changes to the rules are on the same list, and counted
+        self.b.run([(0, {"op": "say", "ref": "T1", "kind": "ask", "text": "And here?"})], "claude-code")
+        self.assertEqual(sum(r["needs"] for r in self.ws.summary(lambda p: {})), len(self.ws.needs()))
+
 
 class CodexWorkers(unittest.TestCase):
     """T810 r1369: a Codex thread its manager started is found by its first instruction (it has no title), and

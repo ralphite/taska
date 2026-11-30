@@ -4,7 +4,7 @@
 
 import { answerText, formOf, toggled, type Form } from '../../model/askForm'
 import { choiceLabels } from '../../model/markdown'
-import { codeOf, liveN, type ProjectModel } from '../../model/project'
+import { closesRow, codeOf, liveN, type ProjectModel } from '../../model/project'
 import { answerOf, askRowOf } from '../../model/talk'
 import type { Task } from '../../model/types'
 import type { TaskViewStore } from '../../stores/taskView'
@@ -85,6 +85,10 @@ export class Answers {
 
   /** Your answers to some of the questions in a row (`of`), as one reply; the others keep waiting (T749). */
   sendRow(m: ProjectModel, slug: string, it: Task, of: number[], text: string): void {
-    this.d.inputs.push({ slug, text, files: [], scope: codeOf(m, it.n), quiet: true, kind: 'answer', of })
+    const scope = codeOf(m, it.n)
+    const earlier = this.d.outbox.getState().list.filter((o) => o.slug === slug && o.scope === scope)
+    // the last of them still open: the task is off your list at once, here and on Home (T914)
+    const last = closesRow(it, of, earlier)
+    this.d.inputs.push({ slug, text, files: [], scope, quiet: true, kind: 'answer', of, ...(last ? { last } : {}) })
   }
 }

@@ -3,7 +3,6 @@
 // both use it.
 
 import { closed } from '../model/tasks'
-import { needsYou } from '../model/needStates'
 import { needsCount } from '../model/rules'
 import type { ProjectModel } from '../model/project'
 import { iconUrl, projectCard, type ProjectCardFacts } from '../model/projects'
@@ -56,7 +55,7 @@ export function sideProjects(rows: readonly ProjectRow[] | null | undefined, m: 
           name: slug,
           title: m.facts.title,
           open: openCount(m.tasks),
-          needs: needsCount(m, needsYou),
+          needs: needsCount(m),
           closed: m.tasks.filter((it) => !it.mergedInto && inTab(it, 'tasks') && closed(it.status)).length,
           inputs: m.inputs.length,
           docs: m.docs.filter((d) => d.kind !== 'rules').length,

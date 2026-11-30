@@ -44,15 +44,13 @@ def short_slug() -> str:
 
 
 def tally(st: ProjectState) -> Dict[str, int]:
-    """A project's counts, as its page counts them: what needs you (archived is not on the page's list, so not here;
-    a proposed change to the rules waiting counts, T693); what Tasks holds, open and finished (done or dropped); its
-    inputs and documents (the rules are not one of them; T667: the sidebar's card)."""
-    needs = {i.n for i in st.live_tasks() if rules.needs_you(st, i)}
+    """A project's counts, as its page counts them (what needs you is `needs_in`): what Tasks holds, open and finished
+    (done or dropped); its inputs and documents (the rules are not one of them; T667: the sidebar's card)."""
     listed = [i for i in st.live_tasks() if not i.archived]
     closed = sum(1 for i in listed if i.status in CLOSED)
     docs = sum(1 for d in st.docs.values() if not d.deleted and not d.is_rules
                and not (d.n in st.tasks and st.tasks[d.n].deleted))
-    return {"open": len(listed) - closed, "needs": len(needs) + len(versions.waiting(st.rules)), "closed": closed,
+    return {"open": len(listed) - closed, "closed": closed,
             "inputs": sum(1 for r in st.inputs.values() if not r.deleted), "docs": docs}
 
 
@@ -68,6 +66,33 @@ def blocked_on(p: Project, now_ms: float, after_ms: int) -> List[Tuple[int, floa
             if since and now_ms - since < after_ms:
                 continue
             out.append((n, since, b))
+    return out
+
+
+def needs_in(name: str, p: Project, now_ms: float, after_ms: int) -> List[Dict[str, Any]]:
+    """What needs you in one project, a row each (T914): the one list Home shows and the project's count counts. A task
+    waiting on you (rules.need_kind); a task a session working on it waits on you for `after_ms` (T810), once, and
+    not again when the task itself waits on you; a proposed change to the rules (T693). Under `p.lock`."""
+    st = p.state
+    out: List[Dict[str, Any]] = []
+    for i in st.live_tasks():
+        kind = rules.need_kind(st, i)
+        if kind:
+            out.append({"project": name, "ptitle": p.title, "n": i.n, "code": st.code(i.n), "title": i.title,
+                        "kind": kind, "pri": i.pri, "t": i.t1 or ""})
+    listed = {x["n"] for x in out}
+    for n, since, b in blocked_on(p, now_ms, after_ms):
+        it = st.tasks[n]
+        if n in listed or not it.live or it.archived:
+            continue
+        listed.add(n)
+        why = f": {b['waitingFor']}" if b.get("waitingFor") else ""
+        out.append({"project": name, "ptitle": p.title, "n": n, "code": st.code(n),
+                    "title": f"{b.get('session')} waits on you{why}", "kind": "blocked", "pri": "P1",
+                    "t": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime((since or now_ms) / 1000))})
+    for x in versions.waiting(st.rules):
+        out.append({"project": name, "ptitle": p.title, "n": 0, "code": "Rules", "title": x.why,
+                    "kind": "rules", "pri": "P1", "t": x.t, "p": x.id})
     return out
 
 
@@ -264,8 +289,7 @@ class Workspace:
             with p.lock:
                 row: Dict[str, Any] = {"name": name, "title": p.title, "icon": p.state.icon, **tally(p.state), **presence(p),
                                        "t": int(p.store.changed_at() * 1000)}
-                # T901 (Yadong r1529): a session waiting on you a minute counts here as on Home's list (needs below)
-                row["needs"] += len(blocked_on(p, time.time() * 1000, BLOCKED_NEEDS_MS))
+                row["needs"] = len(needs_in(name, p, time.time() * 1000, BLOCKED_NEEDS_MS))  # Home's list's (T914)
                 pos = self.order.position(name)
                 if pos is not None:
                     row["pos"] = pos
@@ -410,29 +434,13 @@ class Workspace:
         return reconnect_text.all_lost(root, app, rows)
 
     def needs(self, push: bool = False) -> List[Dict[str, Any]]:
-        """What needs you in every project, newest first. A session working on a task and waiting on you counts
-        once it has waited a minute (T810), and for a push once it has waited three."""
+        """What needs you in every project (needs_in), newest first. A session waiting on you counts once it has waited
+        a minute (T810), and for a push once it has waited three."""
         out: List[Dict[str, Any]] = []
         now_ms = time.time() * 1000
         for name, p in sorted(self.projects.items()):
             with p.lock:
-                st = p.state
-                for n, since, b in blocked_on(p, now_ms, BLOCKED_PUSH_MS if push else BLOCKED_NEEDS_MS):
-                    why = f": {b['waitingFor']}" if b.get("waitingFor") else ""
-                    out.append({"project": name, "ptitle": p.title, "n": n, "code": st.code(n),
-                                "title": f"{b.get('session')} waits on you{why}", "kind": "blocked", "pri": "P1",
-                                "t": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime((since or now_ms) / 1000))})
-                for i in st.live_tasks():
-                    if i.status in CLOSED or i.merged_into or i.archived:
-                        continue
-                    w = rules.waiting(st, i)
-                    kind = w.kind if w else i.status if i.status in ("proposed", "review") and not rules.talked(st, i) else None
-                    if kind:
-                        out.append({"project": name, "ptitle": p.title, "n": i.n, "code": st.code(i.n), "title": i.title,
-                                    "kind": kind, "pri": i.pri, "t": i.t1 or ""})
-                for x in versions.waiting(st.rules):  # a proposed change to the rules (T693)
-                    out.append({"project": name, "ptitle": p.title, "n": 0, "code": "Rules", "title": x.why,
-                                "kind": "rules", "pri": "P1", "t": x.t, "p": x.id})
+                out += needs_in(name, p, now_ms, BLOCKED_PUSH_MS if push else BLOCKED_NEEDS_MS)
         return sorted(out, key=lambda x: x["t"], reverse=True)
 
     def find(self, q: str, here: str = "") -> Tuple[str, List[Tuple[str, finding.Found]]]:

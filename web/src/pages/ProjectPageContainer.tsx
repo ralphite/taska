@@ -10,7 +10,6 @@ import { useAway, useProjectModel, type ProjectRoute } from '../app/hooks'
 import { projectTags } from '../model/tasks'
 import { usePaneRef } from '../app/panes'
 import { blockedAgent } from '../model/agents'
-import { needsYou } from '../model/needStates'
 import { needsCount } from '../model/rules'
 import { filtersSet } from '../model/visible'
 import { composing } from '../model/route'
@@ -64,7 +63,7 @@ export function ProjectPageContainer({ route }: { route: ProjectRoute }) {
   useEffect(() => app.nav.normalize(), [app, route, layout])
   const m = useProjectModel(route.slug)
   useEffect(() => {
-    const waiting = m ? needsCount(m, needsYou) : 0
+    const waiting = m ? needsCount(m) : 0
     const sec = settingsTitle(route.place, layout === 'desk')
     const shared = isSharedSlug(route.slug) ? 'Shared rules · ' : '' // a shared rule's page (T779)
     document.title = (waiting ? `(${waiting}) ` : '') + (sec ? sec + ' · ' : '') + shared + (m ? `${m.facts.title} · Taska` : 'Taska')

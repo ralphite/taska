@@ -33,7 +33,8 @@ describe('in the project', () => {
   })
   test('an answer to another question in a row leaves the one still waiting', () => {
     expect(needsYou(laid([out('T1', { kind: 'answer', of: [9] })]).get(1) as Task)).toBe(true)
-    expect(needsYou(laid([out('T1', { kind: 'answer', of: [2] })]).get(1) as Task)).toBe(false)
+    // the last one still open is marked so when it is sent (model/project closesRow, T914)
+    expect(needsYou(laid([out('T1', { kind: 'answer', of: [2], last: true })]).get(1) as Task)).toBe(false)
   })
 })
 

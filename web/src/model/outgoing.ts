@@ -33,6 +33,8 @@ export interface Outgoing {
   kind?: 'answer' | 'cancelled'
   /** an answer to some of the questions in a row: theirs (T749); the others keep waiting */
   of?: number[]
+  /** with `of`: when it was sent it answered the last of them still open (T914): the task no longer waits on you */
+  last?: boolean
   files: OutFile[]
   /** each voice note's words as they were in the box when you sent it, by file (T682): what was typed is `text` */
   words?: Record<string, string>
@@ -98,14 +100,18 @@ export function outgoingFacts(o: Outgoing, away: number, place: OutPlace): Outgo
   return show ? { q: o.q, text: outgoingText(o) || outgoingLine(o), show, scope: o.scope, previews: o.files.flatMap((f) => (f.preview ? [f.preview] : [])) } : null
 }
 
-/** What you sent that Taska will count as answered (T901): a question's answer (all of it), or your reply on a proposal
- * or finished work; not a cancelled note, one cancelled on its way, nor one Taska refused. */
-const counts = (o: Outgoing) => !!o.scope && o.kind !== 'cancelled' && !o.unsent && !(o.state === 'failed' && !o.net) && !o.of?.length
+/** What you sent on a task that Taska will have (T901): not a cancelled note, one cancelled on its way, nor one Taska
+ * refused (that one is back on your list, with why). */
+export const onItsWay = (o: Outgoing) => !!o.scope && o.kind !== 'cancelled' && !o.unsent && !(o.state === 'failed' && !o.net)
+
+/** What you sent that takes its task off your list (T914: the project's list and Home's both read it here): your
+ * word on it, answering all its questions waiting, or the last of them still open (`last`). */
+export const answersAll = (o: Outgoing) => onItsWay(o) && (!o.of?.length || !!o.last)
 
 /** The projects' counts and Home's list of what needs you, with what you sent on them laid over (T901, Yadong r1529):
  * a task you answered is off them at once, as in the project's own list; the same lists when nothing changes. */
 export function listedWithSent<R extends Pick<ProjectRow, 'name' | 'needs'>>(rows: readonly R[] | null, needs: readonly Need[], sent: readonly Outgoing[]): { rows: readonly R[] | null; needs: readonly Need[] } {
-  const done = new Set(sent.filter(counts).map((o) => `${o.slug} ${o.scope}`))
+  const done = new Set(sent.filter(answersAll).map((o) => `${o.slug} ${o.scope}`))
   if (!done.size) return { rows, needs }
   const off = needs.filter((x) => x.kind !== 'blocked' && x.kind !== 'rules' && done.has(`${x.project} ${x.code}`))
   if (!off.length) return { rows, needs }

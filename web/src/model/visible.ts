@@ -2,7 +2,7 @@
 // filters, in the list's order. Pure: from the project and the list's settings.
 
 import { closed } from './tasks'
-import { needsYou } from './needStates'
+import { onYourList } from './needStates'
 import type { ListKey, ListQuery } from './route'
 import type { Task } from './types'
 import { OLD_LETTERS } from './vocab.gen'
@@ -41,7 +41,7 @@ function statusOk(it: Task, tab: Tab, list: ListQuery): boolean {
   if (s === 'every') return true
   if (s === 'all') return statusIsView(tab, list) ? !closed(it.status) && it.when === 'now' : true
   if (s === 'active') return !closed(it.status)
-  if (s === 'wait') return needsYou(it)
+  if (s === 'wait') return onYourList(it)
   if (s === 'open') return it.status === 'open' && it.when === 'now'
   if (s === 'later') return it.when === 'later' && !closed(it.status)
   return it.status === s

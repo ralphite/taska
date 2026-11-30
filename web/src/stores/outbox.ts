@@ -28,6 +28,7 @@ interface Kept {
   t?: number
   kind?: 'answer' | 'cancelled'
   of?: number[]
+  last?: boolean
   files?: FileRef[]
   /** each voice note's words as you left them in the box (T682) */
   words?: Record<string, string>
@@ -45,7 +46,7 @@ export function createOutboxStore(kv: KeyValueStore): OutboxStore {
           scope: o.scope,
           t: o.t,
           ...(o.kind ? { kind: o.kind } : {}),
-          ...(o.of?.length ? { of: o.of } : {}),
+          ...(o.of?.length ? { of: o.of, ...(o.last ? { last: true } : {}) } : {}),
           files: o.files.map(({ f, name, mime, size }) => ({ f, name, mime, size })),
           ...(o.words ? { words: wordsByFile(o.words, o.files) } : {}),
         }
@@ -97,7 +98,7 @@ export function keptOutgoing(kv: KeyValueStore): Outgoing[] {
         scope: k.scope || null,
         t: k.t || Date.now(),
         ...(k.kind ? { kind: k.kind } : {}),
-        ...(k.of?.length ? { of: k.of } : {}),
+        ...(k.of?.length ? { of: k.of, ...(k.last ? { last: true } : {}) } : {}),
         ...(k.words ? { words: k.words } : {}),
         files: (k.files || []).map((f) => ({ ...f })),
         state: 'waiting',

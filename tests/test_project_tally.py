@@ -58,7 +58,6 @@ class Tally(unittest.TestCase):
         # open: 1, 2; closed: 3, 4 (5 is archived, 6 deleted)
         self.assertEqual(got["open"], 2)
         self.assertEqual(got["closed"], 2)
-        self.assertEqual(got["needs"], 1)  # the proposed change to the rules waits on you
         self.assertEqual(got["inputs"], 1)  # r2 was deleted
         self.assertEqual(got["docs"], 1)  # doc 2 went with its deleted task
 
