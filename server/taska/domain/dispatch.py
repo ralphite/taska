@@ -43,7 +43,7 @@ def working_kids(st: ProjectState, it: Task) -> List[Task]:
 
 def why_not(st: ProjectState, it: Task, held: bool, now: float) -> Optional[Skip]:
     """Why /next does not give a task in the queue (`held`: a session holds it), or None: it is given."""
-    if rules.waiting(st, it):
+    if rules.waiting(it):
         return YOU, []
     kids = working_kids(st, it)
     if kids:

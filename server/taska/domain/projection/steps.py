@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import List, Optional
 
 from .. import events as ev
+from ..asks import settle
 from ..model import AgentMark, FileRef, Input, Task, Message, OrgNote
 from ..state import ProjectState, ident
 from ..text import edit_note, seconds
@@ -14,13 +15,25 @@ from ..vocab import CLAIM_TTL, PEOPLE, TASKA
 
 def post(state: ProjectState, it: Task, e: ev.Event, kind: str, text: str, src: Optional[str],
           files: Optional[List[FileRef]] = None) -> None:
-    """A message on the task's talk, written by this change."""
-    to = list(getattr(e, "to", None) or []) if isinstance(e, ev.MessagePosted) else []
+    """A message on the task's talk, written by this change: an ask with its forms, a withdraw with the asks it takes
+    back, your answer with what it answers (T910); the task's asks settled after it."""
+    said = isinstance(e, ev.MessagePosted)
+    to = list(e.to) if said else []
     it.thread.append(Message(id=e.seq, by=e.by, kind=kind, text=text, t=e.t, src=src, files=list(files or []),
-                             ses=e.ses, to=to or None))
+                             ses=e.ses, to=to or None, form=list(e.form) if said else [],
+                             withdraws=list(e.of) if said else [],
+                             answers=list(e.answers) if isinstance(e, ev.InputAdded) else [],
+                             note=e.note if isinstance(e, ev.InputAdded) else ""))
     it.t1 = e.t
     if to:
         state.addressed_tasks.add(it.n)
+    settle(it)
+
+
+def message_of(x: ev.MessagePosted, kind: Optional[str] = None, text: Optional[str] = None) -> Message:
+    """A message as its change wrote it (put back in its talk: a filing redone)."""
+    return Message(id=x.seq, by=x.by, kind=kind or x.kind, text=x.text if text is None else text, t=x.t, src=x.src,
+                   files=list(x.files), ses=x.ses, form=list(x.form), withdraws=list(x.of))
 
 
 def link(state: ProjectState, n: Optional[int], rid: Optional[str], handled: bool = True) -> None:

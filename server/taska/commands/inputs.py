@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import os
 from dataclasses import replace
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from ..domain import events as ev, task_states
+from ..domain.asks import is_ask
+from ..domain.forms import Question, answer_lines, check_values, questions
 from ..domain.history import deletions
-from ..domain.model import FileRef
+from ..domain.model import WITHDRAWN, Answered, FileRef
 from ..domain.rules import came_of, task_at
 from ..domain.state import ProjectState
 from ..domain.vocab import MAX_TEXT, PEOPLE, Refused
@@ -64,18 +66,54 @@ def voice_words(r: Run, a: Args, notes: Iterable[str], src: Optional[str] = None
     return out
 
 
-def answered_of(s: ProjectState, n: Optional[int], of: object) -> List[int]:
-    """An answer to some of the questions in a row (T749): the ids of the task's questions it answers, each one an
-    agent's ask on that task; the others keep waiting. None given: it answers them all, as anything you say does."""
-    if not of:
-        return []
-    if not isinstance(of, list) or not all(isinstance(x, int) for x in of):
-        raise Refused("of: expected the ids of the questions answered")
-    asks = {x.id for x in s.tasks[n].thread if x.kind == "ask"} if n is not None else set()
-    bad = [x for x in of if x not in asks]
-    if bad:
-        raise Refused(f"of: {bad[0]} is not a question on this task")
-    return list(dict.fromkeys(of))
+def answers_of(s: ProjectState, n: int, raw: object) -> Tuple[List[Answered], List[str]]:
+    """What an answer of yours answers (T910), checked: each an agent's ask on its task (not taken back), with a value
+    per question of its forms, or words to an ask that has no form; or a document of its task, with values for its
+    forms -> them, and the lines that say them (what the reply says before your own words)."""
+    if not isinstance(raw, list) or not raw:
+        raise Refused("answers: expected a list of {msg|d, values}")
+    it = s.tasks[n]
+    out: List[Answered] = []
+    lines: List[str] = []
+    for a in raw:
+        if not isinstance(a, dict) or ("msg" in a) == ("d" in a):
+            raise Refused("answers: each names one ask (msg) or one document (d)")
+        words = str(a.get("words") or "").strip()[:MAX_TEXT]
+        if "msg" in a:
+            x = next((m for m in it.thread if m.id == a.get("msg") and is_ask(m)), None)
+            if not x:
+                raise Refused(f"answers: #{a.get('msg')} is not a question on {s.code(n)}")
+            if x.state == WITHDRAWN:
+                raise Refused(f"answers: #{x.id} was taken back")
+            if any(b.msg == x.id for b in out):
+                raise Refused(f"answers: #{x.id} twice")
+            qs = questions(x.form)
+            values = _values(qs, a, words, f"answer to #{x.id}")
+            out.append(Answered(msg=x.id, values=values, words=words))
+            head = " ".join(x.text.split("\n", 1)[0].split())[:120]
+            lines += answer_lines(qs, values) if qs else [f"- {head} → {words}" if len(raw) > 1 else words]
+        else:
+            dn = a.get("d")
+            d = s.docs.get(dn) if isinstance(dn, int) else None
+            if not d or d.deleted or d.n != n or not d.form:
+                raise Refused(f"answers: D{dn} has no form on {s.code(n)}")
+            if any(b.d == d.d for b in out):
+                raise Refused(f"answers: D{d.d} twice")
+            qs = questions(d.form)
+            values = _values(qs, a, words, f"answer to D{d.d}")
+            out.append(Answered(d=d.d, values=values))
+            lines += [f"Answered in D{d.d}:"] + [f"- {x}" for x in answer_lines(qs, values)]
+    return out, lines
+
+
+def _values(qs: List[Question], a: Dict[str, object], words: str, where: str) -> Dict[str, object]:
+    """An answer's values checked against its questions; words only to an ask without a form; something answered."""
+    values = check_values(qs, a.get("values") or {}, where)
+    if words and qs:
+        raise Refused(f"{where}: its questions take values, not words")
+    if not values and not words:
+        raise Refused(f"{where}: nothing answered")
+    return values
 
 
 @handles("input")
@@ -85,18 +123,24 @@ def new_input(r: Run, a: Args) -> Outcome:
     if q in s.page_ids:  # the page sent it again because the answer got lost: it is in already
         return Outcome(f"ok {s.page_ids[q]}", "Received")
     text, files = a.text("text").strip()[:MAX_TEXT], sent_files(r, a)
-    files = placed(files, text)
+    scope = task_at(s, a.get("scope")).n if a.get("scope") else None  # a merged task's replies go where it went
+    answer = a.get("kind") == "answer" and scope is not None  # a form you sent: it goes to its task as it is
+    if a.get("answers") and not answer:
+        raise Refused("answers go with kind answer, on a task")
+    answers, said = answers_of(s, scope, a.get("answers")) if answer and scope is not None and a.get("answers") else ([], [])
+    # T910: the reply says what you answered (for people and agents to read), then your own words, the voice notes'
+    # places moved after what it says
+    head, note = "\n".join(said), text if answers else ""
+    files = placed(files, text, base=len(head) + 2 if head and text else len(head))
+    text = "\n\n".join(x for x in (head, text) if x)
     if not text and not files:
         raise Refused("empty input")
-    scope = task_at(s, a.get("scope")).n if a.get("scope") else None  # a merged task's replies go where it went
     rid = f"r{s.max_input + 1}"
-    answer = a.get("kind") == "answer" and scope is not None  # a form you sent: it goes to its task as it is
     cancelled = a.get("kind") == "cancelled"  # a recording you cancelled: kept, not sent to anyone (T627)
     if cancelled and scope is not None:
         raise Refused("only a new input can be kept as cancelled")
-    of = answered_of(s, scope, a.get("of")) if answer else []
     r.emit(ev.InputAdded(id=rid, by=r.by, text=text, scope=scope, files=files, q=q,
-                         kind="answer" if answer else "cancelled" if cancelled else None, of=of))
+                         kind="answer" if answer else "cancelled" if cancelled else None, answers=answers, note=note))
     for fix in voice_words(r, a, (f.f for f in files), rid):
         r.emit(fix)
     if cancelled:

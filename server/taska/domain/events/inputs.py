@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, ClassVar, Dict, List, Optional
 
-from ..model import FileRef, Row, files_row
+from ..model import Answered, FileRef, Row, files_row
 from .base import Event, Reader, common, files_of, need, opt
 
 
@@ -21,13 +21,15 @@ class InputAdded(Event):
     files: List[FileRef] = field(default_factory=list)
     q: str = ""  # the page's id for it, so one sent again goes in once
     kind: Optional[str] = None  # "answer": a form you sent on its task; "cancelled": a recording you cancelled (T627)
-    of: List[int] = field(default_factory=list)  # an answer to some of the questions in a row: theirs (T749)
+    answers: List[Answered] = field(default_factory=list)  # an answer: the asks and documents' forms it answers (T910)
+    note: str = ""  # an answer: your own words with it (its text says what it answers, then them)
 
     def body(self) -> Row:
         row: Row = {"id": self.id, "by": self.by, "text": self.text, "scope": self.scope, "files": files_row(self.files)}
         opt(row, "q", self.q, bool(self.q))
         opt(row, "kind", self.kind, bool(self.kind))
-        opt(row, "of", list(self.of), bool(self.of))
+        opt(row, "answers", [a.to_row() for a in self.answers], bool(self.answers))
+        opt(row, "note", self.note, bool(self.note))
         return row
 
     def tasks_touched(self) -> List[int]:
@@ -167,7 +169,9 @@ class InputRescoped(Event):
 
 READERS: Dict[str, Reader] = {
     "in": lambda r: InputAdded(id=need(r, "id"), text=r.get("text", ""), scope=r.get("scope"), files=files_of(r),
-                               q=r.get("q") or "", kind=r.get("kind"), of=list(r.get("of") or []), **common(r)),
+                               q=r.get("q") or "", kind=r.get("kind"),
+                               answers=[Answered.from_row(a) for a in r.get("answers") or []],
+                               note=str(r.get("note") or ""), **common(r)),
     "ack": lambda r: InputsAcked(ids=list(need(r, "ids")), **common(r)),
     "amend": lambda r: InputAmended(src=need(r, "src"), mode=need(r, "mode"), text=need(r, "text"), files=files_of(r),
                                     places={str(k): int(v) for k, v in (r.get("places") or {}).items()}, **common(r)),

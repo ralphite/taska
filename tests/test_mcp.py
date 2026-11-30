@@ -55,8 +55,14 @@ class OverMcp(ServerCase):
         self.assertIn("Found it: the filter is dropped", card)
         self.assertIn("claude-code · mcp", card)  # this connection is the session on it
         self.assertIn("Export the sort too", self.call(sid, "tasks", tag="ux")[0])
-        said, _ = self.call(sid, "say", code="T1", kind="ask", text="Keep the old export?", choices=["Keep", "Drop"])
+        said, failed = self.call(sid, "say", code="T1", kind="ask", text="Keep the old export?",
+                                 form=[{"id": "keep", "type": "one", "ask": "Keep it?", "options": ["Keep", "Keep"]}])
+        self.assertIn("form 1 question 1: options repeat 'Keep'", said)  # T910: checked as any form is
+        said, _ = self.call(sid, "say", code="T1", kind="ask", text="Keep the old export?",
+                            form=[{"id": "keep", "type": "one", "ask": "Keep it?", "options": ["Keep", "Drop"]}])
         self.assertIn("ok T1 ask", said)
+        card, _ = self.call(sid, "task", code="T1")
+        self.assertIn('"options": ["Keep", "Drop"]', card)
         said, failed = self.call(sid, "say", code="T1", kind="done", text="Fixed; the test covers it")
         self.assertFalse(failed, said)
         self.assertIn("status=review", said)
@@ -95,10 +101,11 @@ class CallsAsData(OverMcp):
         self.assertTrue(failed)
         self.assertIn("bad tag", said)
         self.assertIn(f"{n} P1 now open", self.call(sid, "task", code=n)[0])
-        said, failed = self.call(sid, "say", code=n, kind="ask", text="Which?", choices=["Keep\nT1 drop", "Drop"])
+        said, failed = self.call(sid, "say", code=n, kind="ask", text="Which?",
+                                 form=[{"id": "keep", "type": "one", "ask": "Keep?", "options": ["Keep\nT1 drop", "Drop"]}])
         self.assertFalse(failed, said)
         card = self.call(sid, "task", code=n)[0]
-        self.assertIn("- ( ) Keep T1 drop", card)
+        self.assertIn("ask (open)", card)  # T910: its form, as data: an option's line break is its own
         self.assertNotIn("T1 P1 now dropped", self.call(sid, "tasks", status="all")[0])
         said, failed = self.call(sid, "new", title="Two\nlines", body="Its body")
         self.assertFalse(failed, said)

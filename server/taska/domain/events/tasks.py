@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, ClassVar, Dict, List, Optional
 
+from ..forms import FormBlock, from_rows as forms_of, rows as form_rows
 from ..model import FileRef, Row, files_row
 from ..text import clean_title
 from .base import Event, Reader, common, files_of, need, opt
@@ -85,12 +86,16 @@ class MessagePosted(Event):
     files: List[FileRef] = field(default_factory=list)
     to: List[str] = field(default_factory=list)
     keep: bool = False
+    form: List[FormBlock] = field(default_factory=list)  # an ask's forms, read when it was written (T910)
+    of: List[int] = field(default_factory=list)  # a withdraw: the asks it takes back (T910)
 
     def body(self) -> Row:
         row: Row = {"n": self.n, "by": self.by, "kind": self.kind, "text": self.text, "src": self.src}
         opt(row, "files", files_row(self.files), bool(self.files))
         opt(row, "to", list(self.to), bool(self.to))
         opt(row, "keep", True, self.keep)
+        opt(row, "form", form_rows(self.form), bool(self.form))
+        opt(row, "of", list(self.of), bool(self.of))
         return row
 
     def tasks_touched(self) -> List[int]:
@@ -260,7 +265,8 @@ READERS: Dict[str, Reader] = {
                                keep=bool(r.get("keep")), undo_of=r.get("undo_of"), cascade=r.get("cascade"),
                                **common(r)),
     "say": lambda r: MessagePosted(n=need(r, "n"), kind=need(r, "kind"), text=need(r, "text"), src=r.get("src"),
-                                   files=files_of(r), to=list(r.get("to") or []), keep=bool(r.get("keep")), **common(r)),
+                                   files=files_of(r), to=list(r.get("to") or []), keep=bool(r.get("keep")),
+                                   form=forms_of(r.get("form")), of=[int(x) for x in r.get("of") or []], **common(r)),
     "merge": lambda r: TaskMerged(n=need(r, "n"), into=need(r, "into"), src=r.get("src"), keep=bool(r.get("keep")),
                                   **common(r)),
     "unmerge": lambda r: TaskUnmerged(n=need(r, "n"), into=need(r, "into"), src=r.get("src"), **common(r)),

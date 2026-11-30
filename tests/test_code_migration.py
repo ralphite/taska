@@ -60,7 +60,7 @@ class AtStart(unittest.TestCase):
     def test_a_log_of_format_2_is_rewritten_once_from_a_copy_and_opens(self) -> None:
         lines = migrate_all(self.tmp.name)
         self.assertEqual(len(lines), 1)
-        self.assertIn("demo: log in format 4: 4 older codes made T codes in 2 of 4 changes; its current tasks in the table tasks", lines[0])
+        self.assertIn("demo: log in format 5: 4 older codes made T codes in 2 of 4 changes; its current tasks in the table tasks; no forms to make", lines[0])
         self.assertTrue(any(f.startswith("taska-format2-") for f in os.listdir(self.folder)))
         self.assertIsNone(migrate(self.folder))  # the next start does nothing
         con = sqlite3.connect(os.path.join(self.folder, "taska.db"))
@@ -71,7 +71,7 @@ class AtStart(unittest.TestCase):
         p = Project(self.folder, "demo")
         try:
             self.assertEqual(p.state.tasks[2].body[:10], "After T01.")
-            self.assertEqual(FORMAT_VERSION, "4")
+            self.assertEqual(FORMAT_VERSION, "5")
         finally:
             p.close()
 

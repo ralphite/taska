@@ -56,10 +56,14 @@ TOOLS: List[Dict[str, Any]] = [
          "pri": {"type": "string", "enum": ["P0", "P1", "P2", "P3"]}, "archived": {"type": "boolean"}}}},
     {"name": "inbox", "description": "The user's inputs waiting for an agent.", "inputSchema": {"type": "object", "properties": {}}},
     {"name": "say", "description": "Write on a task. kind: say (a note), progress, ask (a question for the user; give "
-     "choices to make it one to pick), propose (a plan the user approves), done (finished: your report; the task goes "
-     "to the user's review).", "inputSchema": {"type": "object", "properties": {
+     "a form for what to pick or fill in), propose (a plan the user approves), done (finished: your report; the task "
+     "goes to the user's review).", "inputSchema": {"type": "object", "properties": {
          "code": CODE, "text": S, "kind": {"type": "string", "enum": ["say", "progress", "ask", "propose", "done"]},
-         "choices": {"type": "array", "items": S}, "pick": {"type": "string", "enum": ["one", "any"]},
+         "form": {"type": "array", "description": "an ask's questions (T910): one = pick one, many = pick any (at least "
+                  "2 options each, none twice), text = typed words (no options); ids unique",
+                  "items": {"type": "object", "required": ["id", "type", "ask"], "properties": {
+                      "id": S, "type": {"type": "string", "enum": ["one", "many", "text"]}, "ask": S,
+                      "options": {"type": "array", "items": S}}}},
          "src": {"type": "string", "description": "the input it answers, like r12"}},
          "required": ["code", "text"]}},
     {"name": "set", "description": "Change a task: status, priority, now or later, tags on or off, what it waits for, "
@@ -126,9 +130,8 @@ def commands(name: str, a: Dict[str, Any]) -> Parsed:
     if name == "say":
         kind = str(a.get("kind") or "say")
         body = str(a.get("text") or "").strip()
-        if kind == "ask" and a.get("choices"):
-            box = "[ ]" if a.get("pick") == "any" else "( )"
-            body += "".join(f"\n- {box} {_one_line(c)}" for c in _words(a["choices"]))
+        if a.get("form"):  # T910: a ```form block after the words, read and checked as any other (domain.forms)
+            body += "\n\n```form\n" + json.dumps({"form": a["form"]}, ensure_ascii=False) + "\n```"
         src = a.get("src") or None
         if kind == "done":  # finished: done, its report said with it (as `T03 done <report>`)
             report = [(0, {"op": "say", "ref": str(a["code"]), "kind": "progress", "text": body, "src": src, "files": []})]

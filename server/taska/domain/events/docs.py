@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import ClassVar, Dict, List, Optional
 
+from ..forms import FormBlock, from_rows as forms_of, rows as form_rows
 from ..model import FileRef, Row, SectionEdit, files_row
 from .base import Event, Reader, common, files_of, need, opt
 
@@ -25,12 +26,14 @@ class DocWritten(Event):
     p: Optional[int] = None
     restored: Optional[int] = None
     undo: Optional[int] = None
+    form: List[FormBlock] = field(default_factory=list)  # its forms, read when it was written (T910)
 
     def body(self) -> Row:
         row: Row = {"d": self.d, "n": self.n, "title": self.title, "md": self.md, "by": self.by}
         opt(row, "fmt", self.fmt, bool(self.fmt))
         for k in ("kind", "why", "p", "restored", "undo", "src"):
             opt(row, k, getattr(self, k), bool(getattr(self, k)))
+        opt(row, "form", form_rows(self.form), bool(self.form))
         return row
 
     def tasks_touched(self) -> List[int]:
@@ -191,7 +194,8 @@ DOC_EVENTS = ("dc", "dcedit", "dcdel", "dcundel", "dcres", "ddel", "dmove", "dcm
 READERS: Dict[str, Reader] = {
     "doc": lambda r: DocWritten(d=need(r, "d"), n=need(r, "n"), title=r.get("title") or "", md=need(r, "md"),
                                 fmt=r.get("fmt"), kind=r.get("kind"), why=r.get("why") or "", p=r.get("p"),
-                                restored=r.get("restored"), undo=r.get("undo"), src=r.get("src"), **common(r)),
+                                restored=r.get("restored"), undo=r.get("undo"), src=r.get("src"),
+                                form=forms_of(r.get("form")), **common(r)),
     "dprop": lambda r: DocProposed(d=need(r, "d"), base=int(r.get("base") or 0), why=r.get("why") or "",
                                    edits=[SectionEdit.from_row(x) for x in need(r, "edits")], src=r.get("src"),
                                    shared=r.get("shared"), sname=r.get("sname") or "", **common(r)),

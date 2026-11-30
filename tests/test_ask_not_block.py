@@ -19,7 +19,7 @@ class AskNotBlock(ProjectCase):
         lines, _ = self.p.run(parse("T1 ask I need the export key\n"), "claude-code")
         self.assertEqual(lines, ["ok T1 ask"])
         it = self.p.state.tasks[1]
-        self.assertEqual(rules.waiting(self.p.state, it).text, "I need the export key")
+        self.assertEqual(rules.waiting(it).text, "I need the export key")
         self.assertTrue(rules.needs_you(self.p.state, it))
 
     def test_block_is_no_word(self):

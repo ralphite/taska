@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Optional
 
 from .. import events as ev
+from ..forms import kept_values, questions
 from ..model import Comment, Doc, Proposal
 from ..state import ProjectState
 from .core import reduces
@@ -17,6 +19,9 @@ def _doc(state: ProjectState, e: ev.Event) -> None:
     d.title, d.md, d.t1, d.by = e.title or d.title, e.md, e.t, e.by
     if e.fmt or d.fmt:
         d.fmt = e.fmt or "md"  # each write says which; none is Markdown
+    if d.answer:  # T910: the answers to questions written again as they were stay
+        d.answer = replace(d.answer, values=kept_values(questions(e.form), questions(d.form), d.answer.values))
+    d.form = list(e.form)
     d.versions += 1
     it = state.tasks.get(d.n)
     if it:

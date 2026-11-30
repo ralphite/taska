@@ -11,45 +11,18 @@ from dataclasses import dataclass, field
 from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 from . import events as ev, input_states
+from .asks import open_asks, user_word
 from .markdown import blocks as md_blocks, block_key
 from .model import Comment, Doc, Input, Task, Message
 from .state import ProjectState
-from .vocab import CLOSED, DOC_KEY, NOTES, OLD_LETTERS, PEOPLE, USER_KINDS, Refused
+from .vocab import CLOSED, DOC_KEY, NOTES, OLD_LETTERS, PEOPLE, Refused
 
 Held = Callable[[Input], bool]
 
 
-def user_word(x: Message) -> bool:
-    """A message that is the user's own words: what they wrote there, or what the organizer filed there from one of
-    their inputs (often as a decision). Any of them answers an open question. The organizer's own notes are not."""
-    return x.by == "you" or (x.by == "org" and x.kind in USER_KINDS and bool(x.src))
-
-
-def open_asks(state: ProjectState, it: Task) -> List[Message]:
-    """The questions (asks) an agent posted that the user has not answered yet, in order: the latest, and the ones
-    asked in a row with it (T749). Whatever the user says after a question answers it, and so does a comment of theirs
-    on one of the task's documents; an answer that names its questions (`of`) answers those, the others still wait."""
-    said = [c.t for d in state.docs.values() if d.n == it.n and not d.deleted for c in d.comments if c.by == "you"]
-    answered: Set[int] = set()
-    out: List[Message] = []
-    for x in reversed(it.thread):
-        if user_word(x) and x.of:
-            answered.update(x.of)
-        elif user_word(x) or x.kind == "withdraw":
-            break
-        elif x.kind == "ask":
-            if any(t > x.t for t in said):
-                break
-            if x.id not in answered:
-                out.append(x)
-        elif out or answered:  # anything else ends the questions in a row
-            break
-    return out[::-1]
-
-
-def waiting(state: ProjectState, it: Task) -> Optional[Message]:
-    """The latest open question an agent posted that the user has not answered yet (see open_asks)."""
-    asks = open_asks(state, it)
+def waiting(it: Task) -> Optional[Message]:
+    """The latest of the task's open asks (domain.asks: the records of what an agent asked the user)."""
+    asks = open_asks(it)
     return asks[-1] if asks else None
 
 
@@ -105,7 +78,7 @@ def need_kind(state: ProjectState, it: Task) -> Optional[str]:
     waiting, or "proposed" / "review" not replied on; None: nothing."""
     if not it.live or it.archived or it.status in CLOSED:
         return None
-    w = waiting(state, it)
+    w = waiting(it)
     if w:
         return w.kind
     return it.status if it.status in ("proposed", "review") and not talked(state, it) else None

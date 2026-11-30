@@ -10,10 +10,10 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, List, Mapping, Optional
 
-from ..domain import rules, sections, versions
+from ..domain import forms, rules, sections, versions
 from ..domain.includes import SharedNow
 from ..domain.history import DeletionPlan, Filing, deletions, filings, undoable
-from ..domain.model import Comment, Doc, FileRef, Input, Task, Message, Voice
+from ..domain.model import Answer, Comment, Doc, FileRef, Input, Task, Message, Voice
 from ..domain.state import ProjectState
 from ..domain.vocab import Refused
 from ..services.agents import AgentActivity
@@ -56,19 +56,36 @@ def message_view(m: Message) -> View:
         out["change"] = True
     if m.hidden:
         out["hidden"] = True
-    if m.of:
-        out["of"] = list(m.of)
+    # T910: an ask's forms and its state as a record, what you answered; a reply of yours, what it answers
+    if m.form:
+        out["form"] = forms.rows(m.form)
+    if m.state:
+        out["state"] = m.state
+    if m.answer:
+        out["answer"] = answer_view(m.answer)
+    if m.answers:
+        out["answers"] = [a.to_row() for a in m.answers]
+        out["note"] = m.note
+    return out
+
+
+def answer_view(a: Answer) -> View:
+    out: View = {"values": dict(a.values), "t": a.t}
+    if a.words:
+        out["words"] = a.words
+    if a.reply is not None:
+        out["reply"] = a.reply
     return out
 
 
 def task_view(st: ProjectState, agents: AgentActivity, it: Task) -> View:
-    w = rules.waiting(st, it)
+    w = rules.waiting(it)
     out: View = {"n": it.n, "code": st.code(it.n), "tags": list(it.tags), "group": it.group, "after": list(it.after), "title": it.title, "body": it.body, "pri": it.pri,
                  "when": it.when, "status": it.status, "parent": it.parent, "next": it.next, "srcs": list(it.srcs),
                  "mergedInto": it.merged_into, "archived": it.archived, "t0": it.t0, "t1": it.t1, "by": it.by,
                  "thread": [message_view(m) for m in it.thread],
                  "wait": {"id": w.id, "kind": w.kind, "text": w.text, "by": w.by, "ses": w.ses,
-                          "files": [file_view(f) for f in w.files]} if w else None,
+                          "files": [file_view(f) for f in w.files], "form": forms.rows(w.form)} if w else None,
                  "talked": rules.talked(st, it)}
     if it.agent:
         out["agent"] = {"by": it.agent.by, "t": it.agent.t, "ses": it.agent.ses}
@@ -169,7 +186,8 @@ def doc_view(d: Doc, st: Optional[ProjectState] = None, shared: Mapping[str, Sha
                        for b in blocks],
             "detached": [{"key": t.key, "quote": t.quote, "comments": [comment_view(c) for c in t.comments]} for t in detached],
             "whole": [comment_view(c) for c in rules.doc_whole(d)], "unanswered": rules.doc_unanswered(d),
-            "resolved": dict(d.resolved)}
+            "resolved": dict(d.resolved), "form": forms.rows(d.form),
+            **({"answer": answer_view(d.answer)} if d.answer else {})}
 
 
 def deleted_inputs(st: ProjectState) -> List[View]:

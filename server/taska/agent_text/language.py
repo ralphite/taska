@@ -4,8 +4,9 @@ do a message's lines that begin no command (T918).
     new P1 now #bug parent=T03 src=r12 Export ignores the active filter
     T03 doing
     T03 ask Keep the old export?
-      - ( ) Yes
-      - ( ) No
+      ```form
+      {"form": [{"id": "keep", "type": "one", "ask": "Keep it?", "options": ["Yes", "No"]}]}
+      ```
 
 `parse` turns the text into commands (the same mappings the page sends), or into the reason a line can't be read.
 """
@@ -16,6 +17,7 @@ import re
 import textwrap
 from typing import Any, Dict, List, Tuple, Union
 
+from ..domain.forms import read_forms
 from ..domain.vocab import TEXT_VERBS, Refused
 
 Command = Dict[str, Any]
@@ -105,6 +107,11 @@ def _starts_command(line: str) -> bool:
     return word.lower() in ("ack", "new", "rules", "project") or bool(_TASK_WORD.fullmatch(word) or _DOC_WORD.fullmatch(word))
 
 
+def _fence_open(lines: List[str]) -> bool:
+    """Whether a command's lines so far leave a ``` block open."""
+    return sum(1 for x in lines if x.lstrip().startswith("```")) % 2 == 1
+
+
 def _takes_text(head: str) -> bool:
     """Whether a command's lines below it are its words: a message or a title/body (`T03 ask ...`), a document
     (`T03 doc`, `D12 doc`), a comment's reply (`D12 reply`), a report (`T03 done ...`), a new task's body, a change
@@ -127,6 +134,10 @@ def parse(text: str) -> Parsed:
                 heads[-1][2].append(raw)
             continue
         if raw.startswith("```"):
+            # a fence around the commands goes; one in a message's lines is its own (T910: a ```form block written
+            # without an indent), as is the fence that closes it
+            if heads and _takes_text(heads[-1][1]) and (raw.strip() != "```" or _fence_open(heads[-1][2])):
+                heads[-1][2].append(raw)
             continue
         if not raw.strip():
             if heads and heads[-1][2]:
@@ -204,6 +215,7 @@ def command(head: str, cont: str) -> Union[Command, List[Command]]:
     if until:  # T03 later until 2026-11-10: Later, and back to Now on that day by itself (D115 #21)
         change: Command = {"op": "set", "ref": word, "f": {"when": "later", "later_until": until[1]}}
         words = ((until[2] or "") + ("\n" + cont if cont else "")).strip()
+        _no_form(word, words)
         return [change, {"op": "say", "ref": word, "kind": "progress", "text": words}] if words else change
     opts, left = options(rest, report=True)
     if not opts:
@@ -219,8 +231,16 @@ def command(head: str, cont: str) -> Union[Command, List[Command]]:
         out.append({"op": "tag", "ref": word, "add": add, "del": off, "src": src})
     words = (left + ("\n" + cont if cont else "")).strip()
     if words:  # "T03 done <what changed>" says it too
+        _no_form(word, words)
         out.append({"op": "say", "ref": word, "kind": "progress", "text": words})
     return out[0] if len(out) == 1 else out
+
+
+def _no_form(word: str, words: str) -> None:
+    """A line that changes a task and says something with it is refused whole when its words hold a form (T910): a
+    form asks the user (`ask`), and nothing of the line is kept."""
+    if read_forms(words):
+        raise Refused(f"a form asks the user: post it with `{word} ask`")
 
 
 def _new(rest: str, cont: str) -> Command:

@@ -148,7 +148,7 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
     talking = _talking(rd)
     for label, rows in (
             # answered in part (T749): what was answered is the agent's to pick up, the rest still waits
-            ("waiting on the user (skip)", [i for i in live if rules.waiting(st, i) and not rules.replied(i)]),
+            ("waiting on the user (skip)", [i for i in live if rules.waiting(i) and not rules.replied(i)]),
             ("proposed, the user has not approved yet (skip)", [i for i in live if i.status == "proposed" and not rules.replied(i)]),
             ("in review, the user accepts them (skip)", [i for i in live if i.status == "review" and not rules.replied(i)]),
             ("the user's voice note on it is being transcribed (skip, it comes next)", [i for i in live if i.n in talking])):

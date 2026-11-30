@@ -9,9 +9,11 @@ from datetime import date
 from typing import Any, Dict, List, Optional
 
 from ..domain import events as ev, task_states, rules
+from ..domain.asks import open_asks
+from ..domain.forms import no_forms, read_forms
 from ..domain.history import followed, last_archive, status_set_by
 from ..domain.model import FileRef, Task
-from ..domain.rules import RefContext, descendants, task_at, open_kids, replied, user_word, waiting
+from ..domain.rules import RefContext, descendants, task_at, open_kids, replied, user_word
 from ..domain.state import ProjectState
 from ..domain.vocab import CLOSED, DEFAULT_PRI, MAX_TEXT, MESSAGE_KINDS, PEOPLE, PRIORITIES, STATUSES, TAG, WHENS, Refused
 from .base import Args, Outcome, Run, handles
@@ -102,6 +104,7 @@ def field_value(state: ProjectState, name: str, v: Any, ctx: Optional[RefContext
         v = v[:300]
     elif name in ("body", "next"):
         v = str(v).strip()[:MAX_TEXT]
+        no_forms(v, f"a task's {name}")
     elif name in ("archived", "group"):
         v = v if isinstance(v, bool) else str(v).lower() in ("1", "true", "yes", "on")
     elif name == "later_until":  # Later until a day (D115 #21); none: Later with no day
@@ -245,9 +248,10 @@ def set_fields(r: Run, a: Args) -> Outcome:
     src = _src(r, a)
     if not f:
         again = not r.person and (a.get("f") or {}).get("status") == "done" and it.status == "review"
-        if again and waiting(s, it):  # asked again while in review, then handed in: its result answers it
+        mine = own_asks(r, it)
+        if again and mine:  # asked again while in review, then handed in: its result answers it
             r.emit(ev.MessagePosted(n=it.n, by=r.by, kind="withdraw", text="Result handed in: the open question is taken back.",
-                                    src=src, keep=r.keep()))
+                                    src=src, keep=r.keep(), of=mine))
             return Outcome(f"ok {code} back with the user for review (its open question is taken back)", "Updated " + code)
         if again and replied(it):
             r.emit(ev.MessagePosted(n=it.n, by=r.by, kind="progress", text="Ready for your review again.", src=src,
@@ -262,10 +266,11 @@ def set_fields(r: Run, a: Args) -> Outcome:
         par = s.tasks.get(it.parent) if it.parent else None
         if par and par.group:  # T867: the group's line says where it stands
             note += f" (it is in group {s.code(par.n)}: if where that stands changed, say it in one line: `{s.code(par.n)} update ...`)"
+    mine = own_asks(r, it) if not r.person and f.get("status") == task_states.REVIEW else []
     r.emit(ev.FieldsSet(n=it.n, by=r.by, f=f, was=was, src=src, keep=r.keep(), undo_of=a.get("undo_of") or None))
-    if not r.person and f.get("status") == task_states.REVIEW and waiting(s, it):  # its result answers its questions
+    if mine:  # its result answers its own questions
         r.emit(ev.MessagePosted(n=it.n, by=r.by, kind="withdraw", text="Result handed in: the open question is taken back.",
-                                src=src, keep=r.keep()))
+                                src=src, keep=r.keep(), of=mine))
         note += " (its open question is taken back: the user only accepts the result now)"
     if r.person:  # what you do from the page goes to the subtasks; an agent's changes stay as they were
         cascade(r, it, f, was, src)
@@ -328,6 +333,11 @@ def _message_files(r: Run, a: Args) -> List[FileRef]:
     return files
 
 
+def own_asks(r: Run, it: Task) -> List[int]:
+    """The asks on the task still open that this session asked (T910): only these can it take back."""
+    return [x.id for x in open_asks(it) if x.by == r.by and (x.ses or "") == (r.session or "")]
+
+
 @handles("say")
 def say(r: Run, a: Args) -> Outcome:
     s = r.state
@@ -339,6 +349,15 @@ def say(r: Run, a: Args) -> Outcome:
     text = str(a.get("text", "")).strip()[:MAX_TEXT]
     if not text:
         raise Refused("empty text")
+    # T910: a form is read (and a wrong one refused) before anything is kept; it asks the user, so only an ask has one
+    form = read_forms(text) if not r.person else []
+    if form and kind != "ask":
+        raise Refused(f"a form asks the user: post it with `{code} ask`, not {kind}")
+    withdraws: List[int] = []
+    if kind == "withdraw":
+        withdraws = own_asks(r, it)
+        if not withdraws:
+            raise Refused(f"{code} has no open question of yours to take back")
     files = _message_files(r, a)
     src = _src(r, a)
     if r.by == "org" and src in s.inputs:  # what the organizer files from your input keeps its files and links
@@ -350,8 +369,11 @@ def say(r: Run, a: Args) -> Outcome:
             text += "\n\n" + "\n".join(links)
     to, unknown = r.project.mentions(text) if not r.person else ([], [])
     to = [x for x in to if not r.session or _key(x) != _key(r.session)]  # not to itself
-    r.emit(ev.MessagePosted(n=it.n, by=r.by, kind=kind, text=text, src=src, files=files, to=to, keep=r.keep()))
+    r.emit(ev.MessagePosted(n=it.n, by=r.by, kind=kind, text=text, src=src, files=files, to=to, keep=r.keep(),
+                            form=form, of=withdraws))
     sent = (" → " + ", ".join(to)) if to else ""
+    if withdraws:
+        sent += f" (took back {' '.join('#' + str(i) for i in withdraws)})"
     if unknown:
         sent += (f" ({', '.join(unknown)}: no session by that name has called Taska yet; it hears this once it calls "
                  "with session=<that name>)")

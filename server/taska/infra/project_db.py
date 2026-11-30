@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 # 2: every change in today's kinds; the logs of format 1 were rewritten once (Refactor 8A), nothing reads that format
 # 3: every task named T and its number in what was written (T863); a log of format 2 is rewritten once at start
 # 4: the current tasks are rows of `tasks` (T864: no "item" any more); the `items` of format 3 goes once at start
-FORMAT_VERSION = "4"
+# 5: forms and answers are structures (T910): the choices and ticks written as text are rewritten once at start
+FORMAT_VERSION = "5"
 FILE_NAME = "taska.db"
 
 

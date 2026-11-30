@@ -5,10 +5,11 @@ from __future__ import annotations
 from typing import List
 
 from .. import events as ev
+from ..asks import settle
 from ..model import Message, OrgNote
 from ..state import ProjectState
 from .core import reduces
-from .steps import by_id, org_note
+from .steps import by_id, message_of, org_note
 
 
 @reduces(ev.FilingUndone)
@@ -37,6 +38,7 @@ def _undo_filing(state: ProjectState, e: ev.Event) -> None:
         elif isinstance(x, ev.MessagePosted) and x.n in state.tasks:
             it = state.tasks[x.n]
             it.thread = [m for m in it.thread if m.id != x.seq]
+            settle(it)
         elif isinstance(x, ev.TaskMerged) and x.n in state.tasks:
             a, b = state.tasks[x.n], state.tasks.get(x.into)
             if a.merged_into == x.into:
@@ -70,15 +72,15 @@ def _redo_filing(state: ProjectState, e: ev.Event) -> None:
                     it.put(name, value)
         elif isinstance(x, ev.MessagePosted):
             if all(m.id != seq for m in it.thread):
-                it.thread.append(Message(id=seq, by=x.by, kind=x.kind, text=x.text, t=x.t, src=x.src,
-                                         files=list(x.files), ses=x.ses))
+                it.thread.append(message_of(x))
                 it.thread.sort(key=by_id)
+                settle(it)
         elif isinstance(x, ev.TaskMerged):
             it.merged_into = x.into
             b = state.tasks.get(x.into)
             if b and all(m.id != seq for m in b.thread):
                 b.thread.append(Message(id=seq, by=x.by, kind="progress", text=f"Merged in {state.code(it.n)}: {it.title}",
-                                        t=x.t, src=x.src, files=[]))
+                                        t=x.t, src=x.src, files=[], ses=x.ses))
                 b.thread.sort(key=by_id)
     org = next((x for x in reversed(state.events[:undo.seq - 1])
                 if isinstance(x, ev.Organized) and x.src == rid and not x.retry), None)

@@ -7,6 +7,7 @@ The words here are the agent interface: agents parse them, so they stay exactly 
 from __future__ import annotations
 
 import hashlib
+import json
 import textwrap
 import time
 from dataclasses import dataclass, field
@@ -74,7 +75,7 @@ def on_it(rd: Reading, it: Task) -> Optional[Tuple[str, str]]:
 def held_line(st: ProjectState, it: Task, h: Tuple[str, float]) -> str:
     """The session holding a task and how it is: "claude-code · worker (working, heard 3 min ago)"."""
     mins = max(0, int((time.time() - h[1]) // 60))
-    state = "waiting on the user" if rules.waiting(st, it) else "working"
+    state = "waiting on the user" if rules.waiting(it) else "working"
     return f"{h[0]} ({state}, heard {'just now' if mins < 1 else f'{mins} min ago'})"
 
 
@@ -84,11 +85,18 @@ def finished(st: ProjectState, it: Task) -> str:
     return f"{sum(1 for k in kids if k.status in CLOSED)}/{len(kids)}"
 
 
+def _answers(x: Message) -> str:
+    """T910: what a reply answers, as stored: the asks (#id) and documents (D5), each with its values by question."""
+    said = [f"{'#' + str(a.msg) if a.msg is not None else 'D' + str(a.d)} {json.dumps(a.values or a.words, ensure_ascii=False)}"
+            for a in x.answers]
+    return f" [answers {'; '.join(said)}]" if said else ""
+
+
 def line(st: ProjectState, it: Task) -> str:
     tags = "".join(f"#{t} " for t in it.tags)
     status = f"group {finished(st, it)}" if it.group else it.status
     out = f"{st.code(it.n)} {it.pri} {when(it)} {status} {tags}{it.title}"
-    w = rules.waiting(st, it)
+    w = rules.waiting(it)
     if w:
         out += " ?"
     elif rules.replied(it):
@@ -126,7 +134,7 @@ def listing(st: ProjectState, q: Mapping[str, Sequence[str]]) -> str:
             continue
         if one("when") and it.when != one("when").lower():
             continue
-        if one("wait") and not rules.waiting(st, it):
+        if one("wait") and not rules.waiting(it):
             continue
         if one("reply") and not rules.replied(it):
             continue
@@ -187,7 +195,7 @@ def card(rd: Reading, it: Task) -> str:
     if it.next:  # a group's next is where it stands (T867)
         out.append(("now: " if it.group else "next: ") + it.next)
     out.extend(_above(st, it))
-    asks = rules.open_asks(st, it)
+    asks = rules.open_asks(it)
     if asks and rules.replied(it):  # answered in part: the rest still waits (T749)
         out.append("< the user answered some of the questions (see thread); still waiting on: "
                    + " | ".join(first_line(x.text, 200) for x in asks))
@@ -207,11 +215,11 @@ def card(rd: Reading, it: Task) -> str:
         out.append("thread:")
         for x in it.thread[-30:]:
             tag = x.by + (f" · {x.ses}" if x.ses else "") + ("" if x.kind == "say" else " " + x.kind) \
-                + (" → " + ", ".join(x.to) if x.to else "")
+                + (f" ({x.state})" if x.state else "") + (" → " + ", ".join(x.to) if x.to else "")
             edited = f" (edited {hm(x.edited)})" if x.edited else ""
             files = _own_files(st, x)
             out.append(f"#{x.id} {hm(x.t)} {tag}{edited}: {for_agents(st, x.text, files)}"
-                       + "".join(f" [{p}]" for p in _others(rd, files)))
+                       + "".join(f" [{p}]" for p in _others(rd, files)) + _answers(x))
     out.extend(_reference(rd, it))
     return "\n".join(out) + "\n"
 

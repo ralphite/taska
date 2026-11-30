@@ -1,12 +1,13 @@
-"""Commands on documents: write one, tick its choices, comment, resolve, edit, delete, move, take a file off; a
-diagram that does not draw goes back to its writer."""
+"""Commands on documents: write one, comment, resolve, edit, delete, move, take a file off; a diagram that does not
+draw goes back to its writer. A document's forms are answered as an ask's are, by your reply (commands.inputs)."""
 
 from __future__ import annotations
 
 import re
-from typing import Dict, List, Optional, Set, Tuple
+from typing import List, Optional, Set
 
 from ..domain import events as ev
+from ..domain.forms import no_forms, read_forms
 from ..domain.markdown import block_key, blocks as md_blocks
 from ..domain.rules import detached_threads, doc_at, doc_view, is_proposal_key, task_at
 from ..domain.vocab import DOC_KEY, MAX_TEXT, PEOPLE, TASKA, Refused
@@ -34,48 +35,18 @@ def write_doc(r: Run, a: Args) -> Outcome:
     if a.get("title") and title != first[:200] and not html:
         md = f"# {title}\n\n{md}"
     fmt = "html" if html else None
+    form = [] if html else read_forms(md)  # T910: a wrong form is refused before anything is kept; a page has none
+    asks = f" ({len(form)} form{'s' if len(form) > 1 else ''}: the user answers in place)" if form else ""
     if a.get("d"):
         d = doc_at(s, a.get("d"))
         if d.is_rules:
             raise Refused(RULES_HOW)
-        r.emit(ev.DocWritten(d=d.d, n=d.n, title=title, md=md, by=r.by, fmt=fmt))
-        return Outcome(f"ok D{d.d} updated{r.gone_note(s.tasks.get(d.n))}", f"Updated D{d.d}")
+        r.emit(ev.DocWritten(d=d.d, n=d.n, title=title, md=md, by=r.by, fmt=fmt, form=form))
+        return Outcome(f"ok D{d.d} updated{asks}{r.gone_note(s.tasks.get(d.n))}", f"Updated D{d.d}")
     it = task_at(s, a.get("ref", ""), r.ctx)
     dn = s.max_doc + 1
-    r.emit(ev.DocWritten(d=dn, n=it.n, title=title, md=md, by=r.by, fmt=fmt))
-    return Outcome(f"ok D{dn} new on {s.code(it.n)}{r.gone_note(it)}", f"Wrote D{dn}")
-
-
-@handles("dticks")
-def tick(r: Run, a: Args) -> Outcome:
-    """Choices ticked on the page go into the document as it is now."""
-    d = doc_at(r.state, a.get("d"))
-    if d.is_rules:
-        raise Refused(RULES_HOW)
-    md, at = str(d.md), 0
-    spans: List[Tuple[int, int, str]] = []
-    seen: Dict[str, int] = {}
-    want = {f"{t.get('key')}~{int(t.get('occ') or 0)}": str(t.get("text", "")) for t in a.get("ticks") or []}
-    for _, text in md_blocks(md):
-        pos = md.find(text, at)
-        if pos < 0:
-            continue
-        at = pos + len(text)
-        k = block_key(text)
-        seen[k] = seen.get(k, -1) + 1
-        now = want.pop(f"{k}~{seen[k]}", None)
-        if now is not None:
-            if block_key(now) != k:  # only ticks may change: anything else is not a choice
-                raise Refused("only the choices of a list can change this way")
-            spans.append((pos, at, now))
-    if want:
-        raise Refused(f"the form changed in D{d.d}: open it again and tick again")
-    for start, end, now in reversed(spans):
-        md = md[:start] + now + md[end:]
-    if md == d.md:
-        return Outcome(f"ok D{d.d} unchanged", "Unchanged")
-    r.emit(ev.DocWritten(d=d.d, n=d.n, title=d.title, md=md, by=r.by))
-    return Outcome(f"ok D{d.d} updated", f"Ticked in D{d.d}")
+    r.emit(ev.DocWritten(d=dn, n=it.n, title=title, md=md, by=r.by, fmt=fmt, form=form))
+    return Outcome(f"ok D{dn} new on {s.code(it.n)}{asks}{r.gone_note(it)}", f"Wrote D{dn}")
 
 
 @handles("dc")
@@ -121,6 +92,8 @@ def comment(r: Run, a: Args) -> Outcome:
             raise Refused("that paragraph is not in the document")
         text = found if found is not None else (old.quote if old else "")
     body, files = str(a.get("text", "")).strip()[:MAX_TEXT], sent_files(r, a)  # a voice comment: its note, by name
+    if not r.person:
+        no_forms(body, "a comment")
     fixes = voice_words(r, a, [f.f for f in files])
     if not body and not files:
         raise Refused("empty comment")
@@ -243,8 +216,8 @@ def change_comment(r: Run, a: Args) -> Outcome:
 
 
 def _writer(writes: List[ev.DocWritten], key: str) -> Optional[ev.DocWritten]:
-    """The write that put this paragraph in the document as it is (the user ticking a choice or editing another
-    paragraph leaves it its writer's)."""
+    """The write that put this paragraph in the document as it is (the user editing another paragraph leaves it its
+    writer's)."""
     had: Set[str] = set()
     found = None
     for e in writes:

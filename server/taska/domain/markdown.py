@@ -14,7 +14,6 @@ _TABLE_SEPARATOR = re.compile(r"\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")
 _HEADING = re.compile(r"#{1,6}\s")
 _LIST_START = re.compile(r"\s*([-*+]|\d+[.)])\s")
 _LIST_OR_QUOTE = re.compile(r"\s*([-*+]|\d+[.)])\s|\s*>")
-_TICKED = re.compile(r"^(\s*[-*+]\s+)(\[[xX]\]|\([xX]\))", re.M)
 
 
 class Block(NamedTuple):
@@ -67,6 +66,5 @@ def blocks(md: str) -> list[Block]:
 
 
 def block_key(text: str) -> str:
-    """The key of a block. A choice ticked in a list is the same paragraph: [x] counts as [ ] (T393)."""
-    text = _TICKED.sub(lambda m: m.group(1) + ("[ ]" if m.group(2)[0] == "[" else "( )"), text)
+    """The key of a block: a hash of its words."""
     return hashlib.sha1(" ".join(text.split()).encode("utf-8")).hexdigest()[:10]

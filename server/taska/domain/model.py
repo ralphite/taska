@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from .forms import FormBlock, rows as form_rows
 from .voice_states import DONE, STATES as VOICE_STATES, WAIT
 
 Row = Dict[str, Any]
@@ -96,6 +97,55 @@ class Voice:
 
 
 @dataclass
+class Answer:
+    """The user's answer to an ask or to a document's forms (T910): a value per question (domain.forms), or the
+    words written to an ask that has no form; the reply that brought it, and when."""
+
+    values: Dict[str, Any] = field(default_factory=dict)
+    words: str = ""
+    reply: Optional[int] = None
+    t: str = ""
+
+    def to_row(self) -> Row:
+        out: Row = {"values": dict(self.values)}
+        if self.words:
+            out["words"] = self.words
+        if self.reply is not None:
+            out["reply"] = self.reply
+        out["t"] = self.t
+        return out
+
+
+@dataclass(frozen=True)
+class Answered:
+    """What a reply answers (T910): an agent's ask (msg) or a document's forms (d), with the values it gives, or the
+    words written to an ask that has no form."""
+
+    msg: Optional[int] = None
+    d: Optional[int] = None
+    values: Dict[str, Any] = field(default_factory=dict)
+    words: str = ""
+
+    def to_row(self) -> Row:
+        out: Row = {"msg": self.msg} if self.msg is not None else {"d": self.d}
+        if self.values:
+            out["values"] = dict(self.values)
+        if self.words:
+            out["words"] = self.words
+        return out
+
+    @classmethod
+    def from_row(cls, r: Any) -> "Answered":
+        msg, d = r.get("msg"), r.get("d")
+        return cls(msg=int(msg) if msg is not None else None, d=int(d) if d is not None else None,
+                   values=dict(r.get("values") or {}), words=str(r.get("words") or ""))
+
+
+# An agent's ask is a record (T910): open until the user answers it or the session that asked takes it back.
+OPEN, ANSWERED, WITHDRAWN = "open", "answered", "withdrawn"
+
+
+@dataclass
 class Message:
     """One message in a task's talk: the user's (by "you"), the organizer's ("org") or an agent's."""
 
@@ -111,13 +161,28 @@ class Message:
     edited: Optional[str] = None
     change: bool = False  # a note on an edit of the input, not the input's words
     hidden: Optional[bool] = None
-    of: Optional[List[int]] = None  # your answer to these of the questions in a row, the others still wait (T749)
+    form: List[FormBlock] = field(default_factory=list)  # an ask's forms, as read when it was written (T910)
+    state: Optional[str] = None  # an ask's: OPEN, ANSWERED or WITHDRAWN
+    answer: Optional[Answer] = None  # an ask answered: what the user answered
+    answers: List[Answered] = field(default_factory=list)  # a reply of yours: what it answers (T910)
+    note: str = ""  # a reply of yours that answers: your own words with it
+    withdraws: List[int] = field(default_factory=list)  # a withdraw: the asks it takes back (T910)
 
     def to_row(self) -> Row:
         out: Row = {"id": self.id, "by": self.by, "kind": self.kind, "text": self.text, "t": self.t, "src": self.src,
                     "files": files_row(self.files)}
-        if self.of:
-            out["of"] = list(self.of)
+        if self.form:
+            out["form"] = form_rows(self.form)
+        if self.state:
+            out["state"] = self.state
+        if self.answer:
+            out["answer"] = self.answer.to_row()
+        if self.answers:
+            out["answers"] = [a.to_row() for a in self.answers]
+        if self.note:
+            out["note"] = self.note
+        if self.withdraws:
+            out["withdraws"] = list(self.withdraws)
         if self.ses:
             out["ses"] = self.ses
         if self.to:
@@ -424,6 +489,8 @@ class Doc:
     gone: Dict[int, Comment] = field(default_factory=dict)  # deleted comments, for a restore
     kind: Optional[str] = None  # "rules": the project's rules
     proposals: List[Proposal] = field(default_factory=list)
+    form: List[FormBlock] = field(default_factory=list)  # its forms, as read when it was written (T910)
+    answer: Optional[Answer] = None  # the user's answers to them, the latest per question
 
     @property
     def is_rules(self) -> bool:
@@ -451,4 +518,8 @@ class Doc:
             out["kind"] = self.kind
         if self.proposals:
             out["proposals"] = [p.to_row() for p in self.proposals]
+        if self.form:
+            out["form"] = form_rows(self.form)
+        if self.answer:
+            out["answer"] = self.answer.to_row()
         return out
