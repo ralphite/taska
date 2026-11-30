@@ -3,6 +3,7 @@
 // and where: model/needStates). Pure: from the task (and an answer still on its way, when there is one).
 
 import { taskaNote, userWord } from './tasks'
+import { formOf, pickedOf, pickedWords } from './askForm'
 import { plainQuote, ticks } from './markdown'
 import type { Comment, Doc, Task, Message } from './types'
 
@@ -52,19 +53,41 @@ export function rowAnswer(thread: readonly Message[], row: readonly Message[], x
   return a ? { picked: ticks(a.text), words: ticks(a.text).length ? '' : a.text } : null
 }
 
-/** What you picked in answer to a question: your words after it and before the next question (answered again, the
- * latest answer counts); an answer still on its way counts first, for the latest question. One of the questions in a
- * row: as rowAnswer. */
+/** The words that answer a question (not one of a row): an answer still on its way, for the latest question; else
+ * your latest ticks after it and before the next question (answered again, the latest counts); else your first words. */
+function answerWords(thread: readonly Message[], x: Message, going?: string | null): string | null {
+  if (going != null && thread.filter((m) => m.kind === 'ask').at(-1)?.id === x.id) return going
+  const rest = thread.slice(thread.indexOf(x) + 1)
+  const end = rest.findIndex((m) => m.kind === 'ask')
+  const after = (end < 0 ? rest : rest.slice(0, end)).filter(userWord)
+  const a = after.filter((m) => /(^\s*|→ )✓/m.test(m.text)).at(-1) || after[0]
+  return a ? a.text : null
+}
+
+/** What you picked in answer to a question, by the choices' words; one of the questions in a row: as rowAnswer. A
+ * question with several choice groups (T910) reads its answer per question (model/askForm). */
 export function answerOf(thread: readonly Message[], x: Message, going?: string | null): string[] | null {
   if (x.kind !== 'ask') return null
   const row = askRowOf(thread, x.id)
   if (row) return rowAnswer(thread, row, x)?.picked ?? null
-  if (going != null && thread.filter((m) => m.kind === 'ask').at(-1)?.id === x.id) return ticks(going)
-  const rest = thread.slice(thread.indexOf(x) + 1)
-  const end = rest.findIndex((m) => m.kind === 'ask')
-  const after = (end < 0 ? rest : rest.slice(0, end)).filter(userWord)
-  const a = after.filter((m) => /^\s*✓/m.test(m.text)).at(-1) || after[0]
-  return a ? ticks(a.text) : null
+  const w = answerWords(thread, x, going)
+  if (w == null) return null
+  const form = formOf(x.text)
+  return form.length > 1 ? pickedWords(form, pickedOf(form, w)) : ticks(w)
+}
+
+/** What you picked in answer to a question, as the choices' numbers (which choice of which question, so two questions
+ * with the same words keep their own picks, T910); null while it is not answered. */
+export function answerPicks(thread: readonly Message[], x: Message, going?: string | null): ReadonlySet<number> | null {
+  if (x.kind !== 'ask') return null
+  const form = formOf(x.text)
+  const row = askRowOf(thread, x.id)
+  if (row) {
+    const a = rowAnswer(thread, row, x)
+    return a ? pickedOf(form, a.picked.map((l) => '✓ ' + l).join('\n')) : null
+  }
+  const w = answerWords(thread, x, going)
+  return w == null ? null : pickedOf(form, w)
 }
 
 export interface Version {

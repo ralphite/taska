@@ -23,7 +23,7 @@ export function MsgText({ x, env, on, done = null, whole = false }: {
   x: Message
   env: TalkEnv
   on: TalkEvents
-  done?: readonly string[] | null
+  done?: ReadonlySet<number> | null
   whole?: boolean
 }) {
   const latest = whole || env.latest === x.id

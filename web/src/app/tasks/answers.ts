@@ -2,6 +2,7 @@
 // sending the answer, which goes out like anything you write (at once on the screen, kept and sent again until
 // Taska has it). Answered again: the agent is told which answer this replaces.
 
+import { answerText, formOf, toggled, type Form } from '../../model/askForm'
 import { choiceLabels } from '../../model/markdown'
 import { codeOf, liveN, type ProjectModel } from '../../model/project'
 import { answerOf, askRowOf } from '../../model/talk'
@@ -29,16 +30,25 @@ export class Answers {
     return q ? choiceLabels(q.text) : []
   }
 
+  /** The question as a form: its questions, each answered on its own (T910). */
+  form(it: Task): Form {
+    const q = this.question(it)
+    return q ? formOf(q.text) : []
+  }
+
   picked(it: Task): ReadonlySet<number> {
     const v = this.d.view.getState()
     if (v.choice?.n === it.n) return v.choice.picked
     const kept = v.kept
-    if (kept?.n !== it.n) return new Set()
-    return new Set(this.labels(it).flatMap((l, i) => (kept.labels.includes(l) ? [i] : [])))
+    const labels = this.labels(it)
+    // kept before a reload: back only when the question still has the same choices
+    if (kept?.n !== it.n || kept.labels.join('\n') !== labels.join('\n')) return new Set()
+    return new Set(kept.picked.filter((i) => i < labels.length))
   }
 
-  pick(it: Task, i: number, multi: boolean): void {
-    this.d.view.getState().pick(it.n, i, multi, this.picked(it), this.labels(it))
+  /** Choice `i` tapped: it changes only its own question's picks. */
+  pick(it: Task, i: number): void {
+    this.d.view.getState().pick(it.n, toggled(this.form(it), this.picked(it), i), this.labels(it))
   }
 
   /** An answer to the task's question still on its way: its words. */
@@ -50,13 +60,12 @@ export class Answers {
    * null when none is picked (or its questions in a row answer on their card, T749). */
   picks(m: ProjectModel, slug: string, it: Task): { text: string; done(): void } | null {
     if (askRowOf(it.thread, it.wait?.id)) return null
-    const chosen = [...this.picked(it)].sort((a, b) => a - b)
-    if (!chosen.length) return null
-    const labels = this.labels(it)
+    const picked = this.picked(it)
+    if (!picked.size) return null
     const reask = this.d.view.getState().reask
     const x = reask != null ? it.thread.find((y) => y.id === reask) : undefined
     const was = x ? answerOf(it.thread, x, this.going(m, slug, it.n)?.text ?? null) || [] : []
-    const text = chosen.map((i) => '✓ ' + labels[i]).join('\n') + (was.length ? `\n\nChanged my answer (it was: ${was.join(', ')})` : '')
+    const text = answerText(this.form(it), picked) + (was.length ? `\n\nChanged my answer (it was: ${was.join(', ')})` : '')
     return { text, done: () => this.d.view.getState().endAnswer() }
   }
 

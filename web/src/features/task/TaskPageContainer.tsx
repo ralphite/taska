@@ -5,14 +5,13 @@ import { useCallback, useEffect, type ReactNode } from 'react'
 import { useServices, useStores, useStoreValue } from '../../app/context'
 import { sessionsOn } from '../../model/agents'
 import { useAway, useFiles, useTaskWorld } from '../../app/hooks'
-import { CHOICE } from '../../model/markdown'
 import { becameOf, madeFrom } from '../../model/became'
 import { laterOn } from '../../model/time'
 import type { Command } from '../../model/commands'
 import { codeOf, docsOf, filesOf, findRef, liveN, sourceCount, type ProjectModel } from '../../model/project'
 import { ticksNotSent } from '../../model/docTicks'
 import { holdsUp, lastAgentMessage, waitsFor, workNews } from '../../model/tasks'
-import { answerOf, latestMessage } from '../../model/talk'
+import { answerPicks, latestMessage } from '../../model/talk'
 import type { Task } from '../../model/types'
 import { inTab, tabOf } from '../../model/visible'
 import type { Tab } from '../../model/words'
@@ -73,7 +72,7 @@ export function TaskPageContainer({ it, m, slug, tab, desk, left = null, bare = 
   // the open question's choices: picked here, or before a reload (kept by their words)
   void view.choice
   const picked = app.answers.picked(it)
-  const choosing = { picked, pick: (i: number, multi: boolean) => app.answers.pick(it, i, multi) }
+  const choosing = { picked, pick: (i: number) => app.answers.pick(it, i) }
 
   const shown = inTalk(it.thread, m.byId)
   const mine = outbox.filter((o) => o.slug === slug && o.scope === ref && !shown.has(o.q))
@@ -168,9 +167,7 @@ export function TaskPageContainer({ it, m, slug, tab, desk, left = null, bare = 
     reask: (k, id) => {
       const x = it.thread.find((y) => y.id === id)
       if (!x) return
-      const done = answerOf(it.thread, x, answering?.text ?? null) || []
-      const ls = x.text.split('\n').flatMap((l) => (CHOICE.test(l) ? [l.replace(CHOICE, '').trim()] : []))
-      iv().startReask(id, { n: k, picked: new Set(ls.flatMap((l, i) => (done.includes(l) ? [i] : []))) })
+      iv().startReask(id, { n: k, picked: new Set(answerPicks(it.thread, x, answering?.text ?? null) ?? []) })
     },
     cancelReask: () => iv().endAnswer(),
     set: (field, v) => {

@@ -265,7 +265,7 @@ export function NeedsCard({ it, env, on, remodify, going = null, rowGoing = null
 export function Answered({ it, x, done, env, on, reasking, going = null }: {
   it: Task
   x: Message
-  done: readonly string[]
+  done: ReadonlySet<number>
   env: TalkEnv
   on: CardEvents
   /** being answered again: a form again */
@@ -331,8 +331,8 @@ export function Answered({ it, x, done, env, on, reasking, going = null }: {
             </button>
           ) : (
             <button disabled aria-pressed className={`${DECIDED_ON(chosenTone('answer'))} flex-[1.4] lg:flex-none`}>
-              <Icon n={done.length ? 'check' : 'reply'} c="size-4" sw="2.25" />
-              {done.length ? 'Sent' : 'Replied'}
+              <Icon n={done.size ? 'check' : 'reply'} c="size-4" sw="2.25" />
+              {done.size ? 'Sent' : 'Replied'}
               <span className="invisible">
                 <Kbd k="⌘↵" />
               </span>

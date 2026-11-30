@@ -8,7 +8,7 @@ import { voiceMark } from '../../model/inputs'
 import { hasChoices } from '../../model/markdown'
 import type { Became, TaskRef } from '../../model/became'
 import { MADE_WORD, becameText, showsIn } from '../../model/inputStates'
-import { answerOf, askRows, readMark, versions, withdrawn, type DocNote, type Version } from '../../model/talk'
+import { answerPicks, askRows, readMark, versions, withdrawn, type DocNote, type Version } from '../../model/talk'
 import { when } from '../../model/time'
 import type { Doc, FileRef, Input, Task, Message } from '../../model/types'
 import { KIND_WORD, hasIcon, inputCode, whoName } from '../../model/words'
@@ -125,7 +125,7 @@ function MsgView({ it, x, env, on, facts, docs, code, done, ver, gone, read }: {
   facts: TalkFacts
   docs: readonly Doc[]
   code(n: number | null): string
-  done: string[] | null
+  done: ReadonlySet<number> | null
   ver?: Version
   gone: boolean
   read: { by: string[]; t: number } | null
@@ -335,7 +335,7 @@ function Hidden({ x, env, on }: { x: Message; env: TalkEnv; on: TalkLineEvents }
 }
 
 /** An agent's (or the organizer's) message: a card under its name. */
-function AgentMessage({ it, x, env, on, facts, docs, code, done }: { it: Task; x: Message; env: TalkEnv; on: TalkLineEvents; facts: TalkFacts; docs: readonly Doc[]; code(n: number | null): string; done: string[] | null }) {
+function AgentMessage({ it, x, env, on, facts, docs, code, done }: { it: Task; x: Message; env: TalkEnv; on: TalkLineEvents; facts: TalkFacts; docs: readonly Doc[]; code(n: number | null): string; done: ReadonlySet<number> | null }) {
   return (
     <div className="group/msg flex flex-col items-start gap-1.5">
       <AgentHead
@@ -479,7 +479,7 @@ export function Talk({ it, list, notes, card, env, on, facts, docs, code }: {
         facts={facts}
         docs={docs}
         code={code}
-        done={gone.has(x.id) ? null : answerOf(th, x, facts.going?.text ?? null)}
+        done={gone.has(x.id) ? null : answerPicks(th, x, facts.going?.text ?? null)}
         ver={vers.get(x.id)}
         gone={gone.has(x.id)}
         read={read?.id === x.id ? { by: read.names, t: read.t } : null}

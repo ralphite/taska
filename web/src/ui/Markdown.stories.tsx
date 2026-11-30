@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { formOf, pickedOf, toggled } from '../model/askForm'
 import { useState } from 'react'
 import { act } from '../stories/acts'
 import { useMedia } from '../stories/liveParts'
@@ -18,12 +19,8 @@ const world = talkEnv(m, true).world
 function LiveRich({ text, extra }: { text: string; extra: Partial<Parameters<typeof Rich>[0]> }) {
   const [picked, setPicked] = useState<ReadonlySet<number>>(extra.choosing?.picked ?? new Set())
   const media = useMedia(world.url)
-  const pick = (i: number, multi: boolean) => {
-    const next = new Set(multi ? picked : [])
-    if (multi && next.has(i)) next.delete(i)
-    else next.add(i)
-    setPicked(next)
-  }
+  // as the page picks: each question its own picks (model/askForm, T910)
+  const pick = (i: number) => setPicked(toggled(formOf(text), picked, i))
   return (
     <div className="p-3 text-[15px] text-zinc-800 dark:text-zinc-200">
       <Rich text={text} world={world} onRef={act('Words: open the code')} onPicture={(f, all) => media.on.view(f, all)} {...extra} choosing={extra.choosing ? { picked, pick } : null} />
@@ -73,7 +70,7 @@ export const Choices: Story = {
             ['open, nothing picked', rich(QUESTION, { choosing: { picked: new Set(), pick: () => {} } })],
             ['open, one picked', rich(QUESTION, { choosing: { picked: new Set([1]), pick: () => {} } })],
             ['pick any', rich('Which should it keep?\n\n- [ ] The filter\n- [ ] The sort\n- [ ] The columns', { choosing: { picked: new Set([0, 2]), pick: () => {} } })],
-            ['answered', rich(QUESTION, { done: ['Excel'] })],
+            ['answered', rich(QUESTION, { done: pickedOf(formOf(QUESTION), '✓ Excel') })],
           ]}
         />
       )}
@@ -111,7 +108,7 @@ export const ChoicesMore: Story = {
       {() => (
         <States
           tasks={[
-            ['pick any, answered', rich('Which should it keep?\n\n- [ ] The filter\n- [ ] The sort\n- [ ] The columns', { done: ['The filter', 'The columns'] })],
+            ['pick any, answered', rich('Which should it keep?\n\n- [ ] The filter\n- [ ] The sort\n- [ ] The columns', { done: new Set([0, 2]) })],
             ['open, a choice under the pointer', <div data-look="pointer">{rich(QUESTION, { choosing: { picked: new Set(), pick: () => {} } })}</div>],
           ]}
         />

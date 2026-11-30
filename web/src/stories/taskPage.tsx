@@ -14,6 +14,7 @@ import type { TalkFacts } from '../features/task/Talk'
 import type { TalkEnv } from '../features/task/talkEnv'
 import type { Doc, Input, Task, VoiceStep } from '../model/types'
 import { latestMessage } from '../model/talk'
+import { formOf, toggled } from '../model/askForm'
 import { PaneFrame } from '../ui/PaneFrame'
 import { task, message } from './fixtures'
 import { taskFacts, noTaskEvents, talkEnv, talkFacts } from './taskFixtures'
@@ -123,7 +124,7 @@ function LiveTask({ it, desk, o, talkOnly = false }: { it: Task; desk: boolean; 
   // phone has none
   const tip = desk && createPortal(<Tooltip card={(ref) => refCard(m, ref)} steps={() => Promise.resolve(o.steps ?? [])} />, document.body)
   const facts = { ...start, remodify, editing, addingSub }
-  const env = { ...e0, play: o.env?.play && !media.touched ? o.env.play : media.play, opened, choosing: e0.choosing && { picked, pick: (i: number, multi: boolean) => setPicked(multi ? toggle(picked, i) : new Set([i])) } }
+  const env = { ...e0, play: o.env?.play && !media.touched ? o.env.play : media.play, opened, choosing: e0.choosing && { picked, pick: (i: number) => setPicked(toggled(formOf((reask != null ? it.thread.find((x) => x.id === reask) : it.wait)?.text ?? ''), picked, i)) } }
   const tf = { ...t0, reask, peeking }
   const openMenu = (arm: TaskMenuFacts['arm'], from: Element | null) => menu.open({ arm, asking: false }, from, desk ? { narrow: !!arm } : {})
   const on: TaskEvents = {

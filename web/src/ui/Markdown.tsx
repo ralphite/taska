@@ -13,7 +13,8 @@ import { mermaidError, readableSvg } from './markdown/mermaid'
 export interface Choosing {
   /** the choices picked so far, by their number */
   picked: ReadonlySet<number>
-  pick(i: number, multi: boolean): void
+  /** choice i (its number among all the choices) tapped */
+  pick(i: number): void
 }
 
 export interface RichProps {
@@ -22,8 +23,8 @@ export interface RichProps {
   cls?: string
   /** an open question: its choices can be picked */
   choosing?: Choosing | null
-  /** an answered question: the choices that were picked, by their words */
-  done?: readonly string[] | null
+  /** an answered question: the choices that were picked, by their numbers (model/askForm) */
+  done?: ReadonlySet<number> | null
   onRef?(code: string): void
   onPicture?(fid: string, all: string[]): void
 }
@@ -92,7 +93,7 @@ export function Table({ b, world, flat = false }: { b: Extract<MdBlock, { kind: 
   )
 }
 
-function Choices({ b, world, choosing, done }: { b: Extract<MdBlock, { kind: 'choices' }>; world: InlineWorld; choosing?: Choosing | null; done?: readonly string[] | null }) {
+function Choices({ b, world, choosing, done }: { b: Extract<MdBlock, { kind: 'choices' }>; world: InlineWorld; choosing?: Choosing | null; done?: ReadonlySet<number> | null }) {
   // the circle (or the box) and the key at the choice's first line, so a long choice's are plainly its own (T642 R9)
   const box = `grid size-5 shrink-0 place-items-center border-2 ${b.multi ? 'rounded-md' : 'rounded-full'}`
   const check = <Icon n="check" c="size-3.5 invisible group-aria-pressed:visible" sw="3" />
@@ -100,7 +101,7 @@ function Choices({ b, world, choosing, done }: { b: Extract<MdBlock, { kind: 'ch
     <div className="space-y-1.5" role="group">
       {b.labels.map((l, k) => {
         const i = b.base + k
-        const on = done ? done.includes(l.trim()) : !!choosing?.picked.has(i)
+        const on = done ? done.has(i) : !!choosing?.picked.has(i)
         const words = <span className="min-w-0 flex-1" dangerouslySetInnerHTML={html(l, world, false)} />
         // not to be picked (answered, or only shown): quiet, never like a form to fill
         if (!choosing)
@@ -118,7 +119,7 @@ function Choices({ b, world, choosing, done }: { b: Extract<MdBlock, { kind: 'ch
           <button
             key={k}
             data-choice={i}
-            onClick={() => choosing.pick(i, b.multi)}
+            onClick={() => choosing.pick(i)}
             aria-pressed={on}
             className="group flex min-h-11 w-full items-start gap-3 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-left text-[15px] leading-snug hover:border-zinc-300 hover:bg-zinc-50 aria-pressed:border-blue-500 aria-pressed:bg-blue-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/70 dark:aria-pressed:border-blue-400 dark:aria-pressed:bg-blue-400/10"
           >
@@ -201,7 +202,7 @@ export function Diagram({ src, draw, wide = false }: { src: string; draw: NonNul
   )
 }
 
-export function Block({ b, world, choosing, done }: { b: MdBlock; world: InlineWorld; choosing?: Choosing | null; done?: readonly string[] | null }) {
+export function Block({ b, world, choosing, done }: { b: MdBlock; world: InlineWorld; choosing?: Choosing | null; done?: ReadonlySet<number> | null }) {
   switch (b.kind) {
     case 'para':
       return <p className="leading-[1.75] whitespace-pre-wrap" dangerouslySetInnerHTML={html(b.text, world)} />

@@ -39,6 +39,8 @@ GRAMMAR = (
     '  [the report](f12-report.html)   a link to any file sent to Taska (a page, a PDF); opens on the phone too\n'
     '  T03 ask <question>        with indented choices the user taps: "- ( ) option" lines = pick one (yes/no too),\n'
     '                            "- [ ] option" lines = pick any. The reply lists the picks as "✓ option".\n'
+    '                            Two questions in one ask: the words of each just before its own choices; the\n'
+    '                            reply then has a line each, "- <question> → ✓ option".\n'
     '                            Several things to ask: one ask each, in a row. The user answers them in one card;\n'
     '                            the reply has a line each, "- <question> → ✓ option" (or their words), and the\n'
     '                            questions not answered yet keep waiting.\n'

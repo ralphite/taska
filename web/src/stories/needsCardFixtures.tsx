@@ -1,5 +1,6 @@
 // The helpers NeedsCard's stories share: how each draws its part.
 import type { StoryObj } from '@storybook/react-vite'
+import { formOf, toggled } from '../model/askForm'
 import { useState } from 'react'
 import type { Task } from '../model/types'
 import { Frames } from './Frames'
@@ -21,12 +22,8 @@ function LiveCard({ f, o, desk }: { f: Partial<Task>; o: { remodify?: boolean; p
   const it = task({ n: 12, ...f })
   const [remodify, setRemodify] = useState(!!o.remodify)
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set(o.picked))
-  const pick = (i: number, multi: boolean) => {
-    const next = new Set(multi ? picked : [])
-    if (multi && next.has(i)) next.delete(i)
-    else next.add(i)
-    setPicked(next)
-  }
+  // as the page picks: each question of the question its own picks (model/askForm, T910)
+  const pick = (i: number) => setPicked(toggled(formOf(it.wait?.text ?? ''), picked, i))
   const on = { ...noTaskEvents, modify: () => setRemodify(true), cancelModify: () => setRemodify(false) }
   return <NeedsCard it={it} env={{ ...talkEnv(modelOf([it]), desk), choosing: { picked, pick } }} on={on} remodify={remodify} />
 }

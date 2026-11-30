@@ -5,7 +5,8 @@
 
 import { useEffect, useState } from 'react'
 import { lastAgentMessage } from '../../model/tasks'
-import { choiceLabels, choiceMulti } from '../../model/markdown'
+import { complete, formOf, pickedOf, questionOf, toggled } from '../../model/askForm'
+import { choiceLabels } from '../../model/markdown'
 import { NEED_STATES, needOf } from '../../model/needStates'
 import type { OutShow } from '../../model/outgoingStates'
 import { rowAnswer } from '../../model/talk'
@@ -70,15 +71,15 @@ export function AskRowCard({ it, row, env, on, going = null }: {
     const left = row.findIndex((_, i) => !has(i) && !toSend.includes(i))
     if (left >= 0) setPage(left)
   }
-  const pick = (k: number, many: boolean) => {
-    // the one picked, tapped again, is unpicked, as a ticked one is (T835)
+  const pick = (k: number) => {
+    // only its own question's picks change (T910); the one picked, tapped again, is unpicked (T835)
+    const form = formOf(x.text)
+    const many = !!form[questionOf(form, k)]?.multi
     const again = mine[at].picked.has(k)
-    const next = new Set(many ? mine[at].picked : [])
-    if (again) next.delete(k)
-    else next.add(k)
+    const next = toggled(form, mine[at].picked, k)
     set(at, { picked: next })
-    // one choice: on to the next question still to answer (D132)
-    if (!many && !again) {
+    // one choice, and every question of this page answered: on to the next question still to answer (D132)
+    if (!many && !again && complete(form, next)) {
       const after = row.findIndex((_, i) => i > at && !sent(i) && !filled(i))
       if (after >= 0) setTimeout(() => setPage(after), 250)
     }
@@ -94,7 +95,7 @@ export function AskRowCard({ it, row, env, on, going = null }: {
       if (e.key === 'ArrowRight' && !e.metaKey && !e.altKey) go(at + 1)
       else if (e.key === 'ArrowLeft' && !e.metaKey && !e.altKey) go(at - 1)
       else if (e.key === 'Enter' && e.metaKey) send()
-      else if (!sent(at) && !e.metaKey && !e.ctrlKey && /^[1-9]$/.test(e.key) && Number(e.key) <= labels[at].length) pick(Number(e.key) - 1, choiceMulti(x.text, Number(e.key) - 1))
+      else if (!sent(at) && !e.metaKey && !e.ctrlKey && /^[1-9]$/.test(e.key) && Number(e.key) <= labels[at].length) pick(Number(e.key) - 1)
       else return
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -138,7 +139,7 @@ export function AskRowCard({ it, row, env, on, going = null }: {
         world={env.world}
         cls={`[&>p]:text-[16px] [&>p]:font-medium ${here ? 'text-zinc-600 dark:text-zinc-300' : 'text-zinc-900 dark:text-zinc-100'}`}
         choosing={here || words ? null : { picked: mine[at].picked, pick }}
-        done={here && !words ? (shown ? [...mine[at].picked].map((k) => labels[at][k]) : (answers[at]?.picked ?? [])) : null}
+        done={here && !words ? (shown ? mine[at].picked : pickedOf(formOf(x.text), (answers[at]?.picked ?? []).map((l) => '✓ ' + l).join('\n'))) : null}
         onRef={on.ref}
         onPicture={on.picture}
       />

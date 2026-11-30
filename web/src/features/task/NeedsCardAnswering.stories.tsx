@@ -8,6 +8,12 @@ type Story = StoryObj
 
 // ---- more states (T636)
 export const QuestionAChoicePicked: Story = { ...at(q('Which format should the export use?\n- ( ) CSV\n- ( ) Excel'), { picked: [0] }), name: 'Question, a choice picked' }
+/** T910 (r1528): two questions in one message, each with its own choices: a pick in one leaves the other's (here Yes
+ * to the first, No to the second; tap to try). Sent, the answer has a line each: "- <question> → ✓ option". */
+export const TwoQuestionsInOne: Story = {
+  ...at(q('Two things before I ship:\n\nKeep the old page as a fallback?\n- ( ) Yes\n- ( ) No\n\nShip it today?\n- ( ) Yes\n- ( ) No'), { picked: [0, 3] }),
+  name: 'Two questions in one message, each its own pick',
+}
 export const ProposalYouReplied: Story = { ...at(repliedOnProposal), name: 'Proposal, you replied' }
 export const ProposalYouRepliedPointerOnApprove: Story = {
   ...at(repliedOnProposal),

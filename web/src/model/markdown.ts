@@ -153,9 +153,10 @@ export function blocks(text: string, asking = false): MdBlock[] {
     const tasks = r.kind === 'ul' ? tasksOf(r.lines) : []
     if (tasks.length && (tasks.every((l) => CHOICE.test(l)) || (asking && tasks.some((l) => CHOICE.test(l))))) {
       // the list in runs: its plain points as a list, its choices as choices
-      const parts: { c: boolean; ls: string[] }[] = []
+      // (a pick-one run next to a pick-any run is two questions: each run its own choices, T910)
+      const parts: { c: string; ls: string[] }[] = []
       for (const l of tasks) {
-        const c = CHOICE.test(l)
+        const c = l.match(CHOICE)?.[1] ?? ''
         if (parts.at(-1)?.c !== c) parts.push({ c, ls: [] })
         parts.at(-1)?.ls.push(l)
       }
@@ -176,10 +177,6 @@ export function blocks(text: string, asking = false): MdBlock[] {
   }
   return out
 }
-
-/** Whether the i-th choice of a text is one of a pick-any list. */
-export const choiceMulti = (text: string, i: number) =>
-  blocks(text, true).some((b) => b.kind === 'choices' && i >= b.base && i < b.base + b.labels.length && b.multi)
 
 /** Every choice of a text, in order: what an answer's ticks are matched against. */
 export const choiceLabels = (text: string) => blocks(text, true).flatMap((b) => (b.kind === 'choices' ? b.labels : []))
