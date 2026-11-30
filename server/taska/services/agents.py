@@ -281,7 +281,20 @@ class AgentActivity:
         """The agent session working on a task (domain.holds): fresh, or kept while its app says it is at work on it
         (`status`: a session's status in its app by its id; default: as see_sessions last saw it)."""
         look = status or (lambda sid: getattr(self.found.get(sid), "status", ""))
-        return holds.fresh(state, it, now or time.time()) or holds.kept(state, it, lambda who: look(self.sid_of(who)))
+        t = now or time.time()
+        return holds.fresh(state, it, t) or holds.kept(state, it, lambda who: look(self.sid_of(who))) or self._titled_on(it, t)
+
+    def _titled_on(self, it: Task, now: float) -> Optional[holds.Hold]:
+        """T810: a session found on the task by its app's title (a manager's worker that never calls Taska, or one of
+        this project's own named for it): it holds the task as one that took it does (T915: /next and the watch alike)."""
+        for sid, (title, n) in self.workers.items():
+            if n == it.n:
+                return f"{getattr(self.found.get(sid), 'agent', '') or 'claude-code'} · {title}", now
+        for sid, n in self.titled.items():
+            s = self.found.get(sid)
+            if n == it.n:
+                return f"{getattr(s, 'agent', '') or 'claude-code'} · {getattr(s, 'name', '') or sid[:8]}", now
+        return None
 
     def sid_of(self, who: str) -> str:
         """The id its app gave the agent session `who` (domain.holds.sid_of), '' when none."""

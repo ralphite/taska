@@ -3,11 +3,10 @@
 // domain/vocab.py (model/vocab.gen.ts).
 
 import { describe, expect, it as test } from 'vitest'
-import { closed, heldTasks, queueHead, userWord } from './tasks'
+import { closed, userWord } from './tasks'
 import { queue } from './order'
 import { needsYou } from './needStates'
-import { NEEDS, NEXT, QUEUE, USER_WORDS } from './ruleCases.gen'
-import type { Input } from './types'
+import { NEEDS, QUEUE, USER_WORDS } from './ruleCases.gen'
 import { CLOSED, STATUSES } from './vocab.gen'
 
 describe("the server's rules, on the server's cases", () => {
@@ -27,11 +26,4 @@ describe("the server's rules, on the server's cases", () => {
     for (const c of QUEUE) expect(queue(c.tasks, c.tasks).map((it) => it.n)).toEqual(c.order)
   })
 
-  test('the task /next hands out next (next_work): replied on, held for a voice note, the queue', () => {
-    for (const c of NEXT) {
-      // the server's held inputs, as the page sees them: a voice note whose words are being worked out
-      const inputs = c.inputs.map((r: Input) => (c.held.includes(r.id) ? { ...r, files: r.files.map((f) => ({ ...f, voice: { f: f.f, state: 'wait' as const, said: '', tidied: '' } })) } : r))
-      expect(queueHead(c.tasks, heldTasks(inputs)) ?? null, c.tasks.map((it) => `${it.n} ${it.pri} ${it.when} ${it.status}`).join(', ')).toBe(c.next)
-    }
-  })
 })

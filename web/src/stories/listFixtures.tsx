@@ -9,7 +9,7 @@ import { projectTags } from '../model/tasks'
 import type { RowFacts } from '../features/list/ListRows'
 import { drawRows, listViews } from '../features/list/drawRows'
 import { heldMark, heldRows, listBody } from '../features/list/rows'
-import { queueHead, type DropHow } from '../model/tasks'
+import type { DropHow } from '../model/tasks'
 import { NO_FILTERS, type ListKey, type ListQuery } from '../model/route'
 import { firstSteps } from '../model/project'
 import type { Task, SavedView } from '../model/types'
@@ -105,7 +105,7 @@ function LiveList({ tasks, tab: tab0, q: q0, desk, h }: { tasks: Task[]; tab: Ta
     const was = listBody(modelOf(h.held.before), tab, query, st)
     rows = heldRows(was.kind === 'rows' ? was.rows : [], m, tab, query, new Map(Object.entries(h.held.said).map(([n, s]) => [Number(n), heldMark({ said: s, f: 'status', v: m.byN.get(Number(n))?.status })])))  // struck when the change closed it (T766)
   }
-  const drawn0 = drawRows(all, rows, { slug: 'demo', openN: h.open ?? null, selected, words: [], desk, drafts: new Set(), head: queueHead(m.tasks), seen: { since: T }, drag: { n: h.drag?.n ?? null, at: h.drag?.at ?? null } })
+  const drawn0 = drawRows(all, rows, { slug: 'demo', openN: h.open ?? null, selected, words: [], desk, drafts: new Set(), head: m.facts.next, seen: { since: T }, drag: { n: h.drag?.n ?? null, at: h.drag?.at ?? null } })
   const drawn = h.facts ? drawn0.map((r) => (r.kind === 'task' || r.kind === 'needs' ? { ...r, facts: { ...r.facts, ...h.facts?.(r.it) } } : r)) : drawn0
   const { views, ownViews } = listViews(m, tab, query, body, { list: h.saved ?? [], edit: -1 })
   const why = body.kind === 'empty' ? body.why : body.kind === 'rows' ? body.empty : undefined

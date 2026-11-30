@@ -3,7 +3,6 @@
 
 import { describe, expect, it as test } from 'vitest'
 import { input, task, message, modelOf, projectFacts } from '../stories/fixtures'
-import { queueHead } from './tasks'
 import { flat } from './order'
 import { needsYou } from './needStates'
 import { merge, patched, project } from './project'
@@ -81,7 +80,6 @@ describe('what needs you and the queue', () => {
       task({ n: 5, pri: 'P3', rank: 1 }),
     ]
     expect(flat(tasks).map((x) => x.n)).toEqual([3, 2, 1, 5, 4])
-    expect(queueHead(tasks)).toBe(2)
   })
 })
 
@@ -171,14 +169,3 @@ describe('what became of an input, in one set of words (T629)', () => {
   })
 })
 
-describe('the agents\' queue, as /next hands out work (T728 #4)', () => {
-  test('a proposal you replied on, or work in review, is not queued; a task with an open subtask waits for it', () => {
-    const tasks = [
-      task({ n: 1, status: 'proposed', pri: 'P0' }),
-      task({ n: 2, status: 'review', pri: 'P0' }),
-      task({ n: 3, pri: 'P1' }),
-      task({ n: 4, pri: 'P2', parent: 3 }),
-    ]
-    expect(queueHead(tasks)).toBe(4)
-  })
-})

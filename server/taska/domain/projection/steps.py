@@ -48,6 +48,13 @@ def note_agent(state: ProjectState, e: ev.Event) -> None:
         return
     a = it.agent
     me = ident(e.by, e.ses)
+    if isinstance(e, ev.FieldsSet) and e.f.get("status") == "open" and e.was.get("status") == "doing":
+        # T915: a session putting its task back to open lets it go (a hold it kept was another session's /next's)
+        c = state.claims.get(e.n)
+        if c and c.who == me:
+            del state.claims[e.n]
+        state.first_acts.setdefault(me, {}).setdefault(e.n, e.seq)
+        return
     if not isinstance(e, ev.MessagePosted) or not a or it.status != "doing" or ident(a.by, a.ses) == me \
             or seconds(e.t) - seconds(a.t) >= CLAIM_TTL:
         it.agent = AgentMark(by=e.by, t=e.t, ses=e.ses)

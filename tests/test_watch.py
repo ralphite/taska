@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from support import ServerCase  # noqa: E402
 from taska.agent_text.guide_text import AGENT  # noqa: E402
 from taska.agent_text.language import parse  # noqa: E402
+from taska.domain.vocab import CLAIM_TTL  # noqa: E402
 from taska.services import watch as w  # noqa: E402
 from taska.services.workspace import Workspace  # noqa: E402
 
@@ -115,14 +116,16 @@ class Watching(unittest.TestCase):
         self.p.state.claim(1, "claude-code · busy one", time.time())
         self.ws.listeners.start("default", "claude-code · busy one")  # holds it and waits with Taska's script
         self.assertEqual(self.later(w.GRACE + 1), [])
-        self.ws.listeners.stop("default", "claude-code · busy one")  # its own kind of wait from now: not on it
-        self.assertEqual(self.later(1), [])  # the five minutes start again
+        self.ws.listeners.stop("default", "claude-code · busy one")
+        # T915: its hold stands however it waits, as /next sees it (a session woken for it was told "others are on")
+        self.assertEqual(self.later(w.GRACE + 1), [])
+        self.assertEqual(self.later(CLAIM_TTL), [])  # the hold ran out: the five minutes start
         self.assertEqual(self.later(w.GRACE + 1), ["default T1: asked to wake idle one"])
 
     def test_a_session_whose_own_agent_works_on_keeps_it_past_the_hold(self) -> None:
         """T877: the session handed the work to its own background agent and went quiet on Taska; its app says busy."""
         self.p.run(parse("T1 doing\nT1 progress My own agent is on it\n"), "claude-code", session="busy one")
-        self.assertEqual(self.later(w.CLAIM_TTL + w.GRACE + 60), [])  # quiet past the hold, but at work: on it
+        self.assertEqual(self.later(CLAIM_TTL + w.GRACE + 60), [])  # quiet past the hold, but at work: on it
         self.apps[BUSY] = S("idle")  # its turn ended: nobody is on it any more
         self.assertEqual(self.later(1), [])
         self.assertIn("asked to wake", self.later(w.GRACE + 1)[0])
@@ -132,7 +135,7 @@ class Watching(unittest.TestCase):
                 "new P1 Four\nnew P1 parent=T6 Five\nT6 open\n")
         self.do("T5 ask Which company first?\n", "claude-code")
         st = self.p.state
-        self.assertEqual([st.code(t.n) for t in w.work(st)], ["T3", "T7"])  # not Later, a group, blocked, asking, kids open
+        self.assertEqual([st.code(t.n) for t in w.work(st, time.time())], ["T3", "T7"])  # not Later, a group, blocked, asking, kids open
 
     def test_a_wait_of_its_own_is_told_once_and_the_guide_gives_the_script(self) -> None:
         lis = self.ws.listeners
@@ -163,7 +166,7 @@ class Watching(unittest.TestCase):
         self.assertNotIn("stuck", view())
         v = self.p.agents.version
         self.apps[BUSY] = S("idle")  # its turn ended and its hold ran out: nobody is on it
-        self.later(w.CLAIM_TTL + 1)
+        self.later(CLAIM_TTL + 1)
         self.assertEqual(self.p.agents.stuck, {1})
         self.assertTrue(view()["stuck"])
         self.assertGreater(self.p.agents.version, v)  # the pages are woken

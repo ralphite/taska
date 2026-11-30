@@ -432,6 +432,8 @@ export interface ProjectFacts {
   agents: AgentSeen[]
   work: boolean
   agentsVersion: number
+  /** the task /next gives a session on nothing next (T915: worked out by the server, marked on the list); none: absent */
+  next?: number
   undo: UndoEntry[]
   deletedInputs: DeletedInput[]
   deleted: DeletedThing[]

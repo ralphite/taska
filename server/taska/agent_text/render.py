@@ -68,11 +68,14 @@ def on_it(rd: Reading, it: Task) -> Optional[Tuple[str, str]]:
     """The session on a task and how it is, as an agent reads it (T858): ("claude-code · worker", "claude-code · worker
     (working, heard 3 min ago)"), or None."""
     h = rd.holder(it)
-    if not h:
-        return None
+    return (h[0], held_line(rd.state, it, h)) if h else None
+
+
+def held_line(st: ProjectState, it: Task, h: Tuple[str, float]) -> str:
+    """The session holding a task and how it is: "claude-code · worker (working, heard 3 min ago)"."""
     mins = max(0, int((time.time() - h[1]) // 60))
-    state = "waiting on the user" if rules.waiting(rd.state, it) else "working"
-    return h[0], f"{h[0]} ({state}, heard {'just now' if mins < 1 else f'{mins} min ago'})"
+    state = "waiting on the user" if rules.waiting(st, it) else "working"
+    return f"{h[0]} ({state}, heard {'just now' if mins < 1 else f'{mins} min ago'})"
 
 
 def finished(st: ProjectState, it: Task) -> str:

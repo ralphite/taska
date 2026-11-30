@@ -1,10 +1,10 @@
-// The page's rules about tasks, as pure functions: what Done applies to, the task agents take next, where a dragged
-// row goes (the order itself is model/order; what a task needs from you is model/needStates). They agree with the server's (domain/rules.py), which the page cannot ask at every
+// The page's rules about tasks, as pure functions: what Done applies to, where a dragged row goes (the task agents
+// take next the server sends, T915; the order itself is model/order; what a task needs from you is model/needStates). They agree with the server's (domain/rules.py), which the page cannot ask at every
 // keystroke: a change you make shows at once, before the server has it.
 
-import type { Input, Task, Message, Status } from './types'
+import type { Task, Message, Status } from './types'
 import { CLOSED, NOTES, TASKA, USER_KINDS } from './vocab.gen'
-import { flat, queue, sameLine } from './order'
+import { flat, sameLine } from './order'
 import { ago } from './time'
 import { STATUS_WORD } from './words'
 
@@ -86,27 +86,6 @@ export function withOpenKids(tasks: readonly Task[]): Set<number> {
 /** Waiting in the agents' queue: what /next hands out and no one is on yet: queued now, not in progress, no open
  * subtasks (`kids`: withOpenKids of its project). */
 export const waitsInQueue = (it: Task, kids: ReadonlySet<number> = new Set()) => queuedNow(it) && it.status === 'open' && !kids.has(it.n)
-
-/** The tasks your voice note is on while its words are worked out (`inputs` with their notes' words): /next leaves
- * them until the words are in (the server holds such an input at most VOICE_HOLD). */
-export const heldTasks = (inputs: readonly Input[]): Set<number> =>
-  new Set(inputs.filter((r) => r.files.some((f) => f.voice?.state === 'wait')).flatMap((r) => [r.scope, ...r.touched].filter((n): n is number => n != null)))
-
-/** The task an agent on nothing yet takes next (agent_text/work.py next_work; what is in progress is another
- * session's, and your reply on it is for that session, T885): the queue's head, unless a task you replied on is as
- * urgent (by priority, then the oldest change); tasks your voice note is on wait (`held`), and so do those waiting for
- * others (T857). */
-export function queueHead(tasks: Task[], held: ReadonlySet<number> = new Set()): number | undefined {
-  const live = tasks.filter((it) => !it.mergedInto && !it.archived && !closed(it.status) && !held.has(it.n))
-  const yours = live.filter(replied)
-  const now = (it: Task) => +(it.when !== 'now')
-  const fresh = yours.filter((it) => it.status !== 'doing').sort((a, b) => a.pri.localeCompare(b.pri) || a.t1.localeCompare(b.t1) || now(a) - now(b) || a.n - b.n)[0]
-  const kids = withOpenKids(tasks)
-  // a task waiting for others (T857) is not given until they are finished (T901)
-  const byN = new Map(tasks.map((it) => [it.n, it]))
-  const head = queue(tasks, live.filter((it) => waitsInQueue(it, kids) && !waitsFor(byN, it).length))[0]
-  return fresh && (!head || fresh.pri <= head.pri) ? fresh.n : head?.n
-}
 
 /** What needs you, the latest change first, the Later ones under the rest. */
 export const needsOrder = (a: Task, b: Task) =>

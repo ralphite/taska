@@ -7,8 +7,8 @@ web/src/model/vocab.gen.ts, which the page imports instead of lists of its own.
   (model/commands.ts), and the project after the server ran them. model/optimistic.test.ts holds each preview to it.
 - NEEDS: tasks in every status, asked or not, answered or not, archived or not, and whether they need you
   (domain/rules.py needs_you). USER_WORDS: messages by everyone, of every kind, and whether they are the user's
-  words (user_word). QUEUE: tasks and the order agents take them (domain/order.py queue). NEXT: projects and the task /next
-  hands out next (agent_text/work.py next_work), with the inputs whose voice notes are still being worked out.
+  words (user_word). QUEUE: tasks and the order agents take them (domain/order.py queue). The task /next hands out
+  next is not worked out on the page at all: the server sends it (T915).
   model/rules.test.ts holds the page's rules to them.
 
 tests/test_rule_cases.py writes both files again in memory and fails when either differs. Regenerate after changing
@@ -31,8 +31,6 @@ OUT = os.path.join(ROOT, "web", "src", "model", "ruleCases.gen.ts")
 VOCAB = os.path.join(ROOT, "web", "src", "model", "vocab.gen.ts")
 sys.path.insert(0, os.path.join(ROOT, "server"))
 
-from taska.agent_text.render import Reading  # noqa: E402
-from taska.agent_text.work import Asker, next_work  # noqa: E402
 from taska.domain import order as domain_order, rules, vocab  # noqa: E402
 from taska.domain.model import Message  # noqa: E402
 from taska.page_api import views  # noqa: E402
@@ -298,62 +296,6 @@ def queue(ws: Workspace) -> List[Dict[str, Any]]:
     return out
 
 
-def _next(x: Place, held: List[str]) -> Dict[str, Any]:
-    """What /next hands an agent on nothing yet, every task in progress another session's (it skips those)."""
-    with x.p.lock:
-        st = x.p.state
-        rd = Reading(state=st, held=lambda inp: inp.id in held, organizer_on=False, file_ref=lambda f: f, file_path=lambda f: f)
-        asker = Asker(who=AGENT, session="case", holder=lambda it: ("other", 0.0) if it.status == "doing" else None)
-        given = next_work(rd, x.p.slug, False, asker).given
-    return {"tasks": _views(x), "inputs": [views.input_view(i, None, None) for i in st.inputs.values()], "held": held, "next": given}
-
-
-def next_up(ws: Workspace) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
-
-    def place(name: str, rows: List[Tuple[str, str, str]]) -> Place:
-        """(pri, when, tag) per task, open."""
-        x = Place(ws, name)
-        for k, (pri, when, tag) in enumerate(rows, 1):
-            x.you({"op": "new", "tags": [tag] if tag else [], "title": f"Task {k}", "pri": pri, "when": when})
-        return x
-
-    x = place("next-0", [("P2", "now", ""), ("P1", "now", "bug"), ("P0", "later", ""), ("P1", "now", "")])
-    out.append(_next(x, []))  # the queue's head: now, by priority, oldest first
-    x = place("next-1", [("P1", "now", ""), ("P1", "now", ""), ("P2", "now", "")])
-    x.agent({"op": "say", "ref": "3", "text": "Started on it."})
-    x.you({"op": "say", "ref": "3", "text": "Look at this first."})
-    out.append(_next(x, []))  # you replied on a P2: the P1 queue head is more urgent
-    x.you({"op": "set", "ref": "1", "f": {"pri": "P2"}}, {"op": "set", "ref": "2", "f": {"pri": "P2"}})
-    out.append(_next(x, []))  # you replied on it, and it is as urgent as the head: it comes first
-    x = place("next-2", [("P1", "now", ""), ("P2", "now", "")])
-    x.agent({"op": "set", "ref": "2", "f": {"status": "doing"}}, {"op": "say", "ref": "2", "kind": "progress", "text": "Halfway."})
-    x.you({"op": "say", "ref": "2", "text": "Stop: not like that."})
-    out.append(_next(x, []))  # you replied on work in progress: it is resumed first
-    x = place("next-3", [("P1", "now", ""), ("P2", "now", "")])
-    x.you({"op": "input", "text": "", "scope": "1", "files": [x.file("note.webm", "audio/webm")]})
-    out.append(_next(x, ["r1"]))  # your voice note on it is still being worked out: it waits, it comes next
-    x = place("next-4", [("P1", "now", ""), ("P2", "now", ""), ("P0", "now", "")])
-    x.you(task("Sub", parent="1", pri="P3"))
-    x.agent({"op": "say", "ref": "3", "kind": "ask", "text": "Which one?"})
-    out.append(_next(x, []))  # asked: it waits on you; a parent waits for its subtask
-    x = place("next-5", [("P1", "later", "")])
-    x.agent({"op": "say", "ref": "1", "text": "Done?"})
-    x.you({"op": "say", "ref": "1", "text": "Not yet: one more thing."})
-    out.append(_next(x, []))  # the queue is empty: a task you replied on, even Later
-    x = place("next-6", [("P0", "now", ""), ("P1", "now", "")])
-    x.agent({"op": "set", "ref": "1", "f": {"status": "doing"}})
-    out.append(_next(x, []))  # in progress is another session's: the next one
-    x = place("next-7", [("P0", "now", "")])
-    x.you(task("Middle", parent="1", pri="P1"), task("Deep", parent="2", pri="P3"))
-    x.you({"op": "set", "ref": "2", "f": {"status": "done"}})
-    out.append(_next(x, []))  # an open subtask at any depth, under a finished one, comes before its parent
-    x = place("next-8", [("P2", "now", ""), ("P0", "now", ""), ("P1", "now", "")])
-    x.you({"op": "after", "ref": "2", "add": ["1"], "del": []})
-    out.append(_next(x, []))  # T901: the P0 waits for the P2 (T857): the P1 comes next, not the blocked one
-    return out
-
-
 def _ts(v: Any) -> str:
     return json.dumps(v, ensure_ascii=True)
 
@@ -399,7 +341,7 @@ def render() -> Tuple[str, str]:
             ws = Workspace(os.path.join(tmp, "data"), "", gemini=False)
             try:
                 cases = effects(ws)
-                more = {"NEEDS": needs(ws), "USER_WORDS": user_words(), "QUEUE": queue(ws), "NEXT": next_up(ws)}
+                more = {"NEEDS": needs(ws), "USER_WORDS": user_words(), "QUEUE": queue(ws)}
             finally:
                 ws.close()
     finally:
@@ -421,13 +363,11 @@ def render() -> Tuple[str, str]:
         "export interface UserWordCase {\n  by: string\n  kind: Kind\n  src: string | null\n  user: boolean\n}\n\n"
         "/** Tasks, and the order agents take them (domain/order.py queue). */\n"
         "export interface QueueCase {\n  tasks: Task[]\n  order: number[]\n}\n\n"
-        "/** A project, the inputs whose voice notes are still being worked out, and the task /next hands out next. */\n"
-        "export interface NextCase {\n  tasks: Task[]\n  inputs: Input[]\n  held: string[]\n  next: number | null\n}\n\n"
         + rest.rstrip("\n") + "\n"
     ), vocab_text()
 
 
-TYPES = {"NEEDS": "NeedsCase", "USER_WORDS": "UserWordCase[]", "QUEUE": "QueueCase[]", "NEXT": "NextCase[]"}
+TYPES = {"NEEDS": "NeedsCase", "USER_WORDS": "UserWordCase[]", "QUEUE": "QueueCase[]"}
 
 
 def main() -> None:

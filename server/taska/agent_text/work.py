@@ -11,13 +11,13 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, List, Optional, Set, Tuple
 
-from ..domain import history, holds, order, rules
+from ..domain import dispatch, history, order, rules
 from ..domain.model import Doc, Input, Task, Message
 from ..domain.state import ident
 from ..domain.vocab import CLOSED
-from .render import on_it, Reading, card, doc_text, input_card, proposal_text, proposals_for, rules_head
+from .render import held_line, Reading, card, doc_text, input_card, proposal_text, proposals_for, rules_head
 
 Holder = Callable[[Task], Optional[Tuple[str, float]]]
 Calls = Callable[[], List[Tuple[Task, Message, bool]]]
@@ -70,6 +70,72 @@ def _stop(st, asker: Asker) -> Optional[Tuple[int, int]]:
     return None
 
 
+@dataclass
+class Choice:
+    """Which task an asker is given (T915: /next, and the page's mark on the task an idle agent takes next)."""
+
+    back: Optional[Task]  # in progress, the user replied on it: resumed first
+    fresh: Optional[Task]  # another the user replied on: before the queue's next when that is no more urgent
+    queue: List[Task]  # given in this order (domain.order), what another session is on left out
+    lines: List[str]  # why the others are skipped, a line each, as /next says it
+
+    def first(self) -> Optional[Task]:
+        if self.back:
+            return self.back
+        if self.fresh and (not self.queue or (self.queue[0].status != "doing" and self.fresh.pri <= self.queue[0].pri)):
+            return self.fresh
+        return self.queue[0] if self.queue else None
+
+
+def choose(st, live: List[Task], talking: Set[int], holder: Holder, me: Optional[str], now: float) -> Choice:
+    """The tasks of `live` (open, not archived, by priority) as /next weighs them for the session `me` (None: anyone's;
+    "": no one's, so whatever a session holds is another's): the user's replies first, then the queue, each task given
+    or not as domain.dispatch says (T915), what another session holds skipped. `talking`: tasks whose voice note is
+    being transcribed (they come next)."""
+    live = [i for i in live if i.n not in talking]
+    replied = [i for i in live if rules.replied(i)]
+    theirs = (lambda i: bool((h := holder(i)) and h[0] != me)) if me is not None else (lambda i: False)
+    others = [i for i in replied if theirs(i)]  # T885: the user's reply on a task another session is on is its
+    replied = [i for i in replied if i not in others]
+    back = min((i for i in replied if rules.in_progress(i)), key=lambda i: i.t1, default=None)
+    fresh = min((i for i in replied if not rules.in_progress(i)), key=lambda i: (i.pri, i.t1), default=None)
+    why = {i.n: dispatch.why_not(st, i, holder(i) is not None, now) for i in live if dispatch.in_queue(i)}
+    skipped = lambda kind: [(st.tasks[n], w[1]) for n, w in why.items() if w and w[0] == kind]  # noqa: E731
+    lines: List[str] = []
+    blocked = skipped(dispatch.AFTER)
+    if blocked:  # waiting for other tasks (T857): given once they are finished
+        lines.append("blocked (skip): " + ", ".join(f"{st.code(i.n)} ← {' '.join(st.code(w.n) for w in ws)}" for i, ws in blocked))
+    later = [(i, ks) for i, ks in skipped(dispatch.KIDS) if all(k.when == "later" for k in ks)]
+    if later:  # its work is in subtasks put off to Later: nobody is given it until one comes back or it is done
+        lines.append("its subtasks are in Later (skip): " + ", ".join(f"{st.code(i.n)} ← {' '.join(st.code(k.n) for k in ks)}" for i, ks in later))
+    left = [i for i, _ in skipped(dispatch.LEFT)]
+    if left:  # T898 (r1526): in progress for days with nobody on it: the user looks at it first
+        lines.append("stuck, the user decides (skip): " + " ".join(st.code(i.n) for i in left))
+    queue = order.queue(st, [i for i in live if i.n in why and why[i.n] is None])
+    others += [i for i in queue if theirs(i) and i not in others]
+    queue = [i for i in queue if i not in others]
+    if others:
+        lines.append("others are on (skip): " + " ".join(f"{st.code(i.n)} ({held_line(st, i, holder(i) or ('', now))})" for i in others))
+    return Choice(back, fresh, queue, lines)
+
+
+def _live(st) -> List[Task]:
+    """The tasks /next weighs: not finished, archived, merged or deleted, by priority."""
+    return rules.by_priority(i for i in st.live_tasks() if i.status not in CLOSED and not i.archived)
+
+
+def _talking(rd: Reading) -> Set[int]:
+    """The tasks a voice note of the user's is on while its words are worked out: they come next."""
+    return {n for r in rd.state.inputs.values() if rd.held(r) for n in [r.scope, *r.touched] if n}
+
+
+def next_task(rd: Reading) -> Optional[int]:
+    """The task a session on nothing would be given next, as /next chooses (T915: the page marks it); what a session
+    holds is another's."""
+    it = choose(rd.state, _live(rd.state), _talking(rd), rd.holder, "", time.time()).first()
+    return it.n if it else None
+
+
 def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
     st = rd.state
     if gone:
@@ -78,8 +144,8 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
     out = ["Keep working without stopping. After each task, write back, then GET /next again."]
     if st.rules and st.rules.md.strip():
         out.append(rules_head(st) + " and follow the parts that apply.")
-    live = rules.by_priority(i for i in st.live_tasks() if i.status not in CLOSED and not i.archived)
-    talking = {n for r in st.inputs.values() if rd.held(r) for n in [r.scope, *r.touched] if n}
+    live = _live(st)
+    talking = _talking(rd)
     for label, rows in (
             # answered in part (T749): what was answered is the agent's to pick up, the rest still waits
             ("waiting on the user (skip)", [i for i in live if rules.waiting(st, i) and not rules.replied(i)]),
@@ -124,51 +190,29 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
     mine = proposals_for(st, asker.who) if asker.who else []
     if mine:  # the user wrote on its proposed change to the rules, or it was sent back to write again (T693)
         return Work(f"{head}\n" + proposal_text(st, mine[0]), True)
-    live = [i for i in live if i.n not in talking]  # their latest words are not in yet: they come next
     live = [i for i in live if all(r.scope != i.n for r, _ in theirs)]  # T888: the task of another's input is its too
-    replied = [i for i in live if rules.replied(i)]
-    others: List[Tuple[Task, str]] = []  # what another session is on, shown once as "others are on (skip)"
-    if me:  # T885: the user's reply on a task another session is on is for that session, never "resume" for this one
-        others = [(i, c[0]) for i in replied for c in [asker.holder(i)] if c and c[0] != me]
-        replied = [i for i in replied if all(i is not x for x, _ in others)]
-    back = sorted((i for i in replied if rules.in_progress(i)), key=lambda i: i.t1)
-    if back:
-        it = back[0]
+    c = choose(st, live, talking, asker.holder, me, time.time())
+    if c.lines:
+        out += c.lines
+        head = "\n".join(out)
+    if c.back:
+        it = c.back
         return Work(f"{head}\nresume {st.code(it.n)}: the user replied\n" + card(rd, it), True, given=it.n,
                     claim=(it.n, me) if me else None, replied=True)
-    fresh = min((i for i in replied if not rules.in_progress(i)), key=lambda i: (i.pri, i.t1), default=None)
     calls = asker.calls() if asker.who else []
     if calls:  # another agent or session wrote to this one, or on the task it is on
         it, x, to_me = calls[0]
         what = "wrote to you" if to_me else "wrote on it (you are on it)"
         return Work(f"{head}\nresume {st.code(it.n)}: {ident(x.by, x.ses)} {what} (#{x.id})\n" + card(rd, it), True,
                     given=it.n)
-    work = [i for i in live if i.when == "now" and not i.group and i.status in ("open", "doing")
-            and not rules.waiting(st, i) and not rules.open_kids(st, i)]
-    blocked = [(i, rules.waits_for(st, i)) for i in work]
-    blocked = [(i, ws) for i, ws in blocked if ws]
-    if blocked:  # waiting for other tasks (T857): given once they are finished
-        out.append("blocked (skip): " + ", ".join(f"{st.code(i.n)} ← {' '.join(st.code(w.n) for w in ws)}" for i, ws in blocked))
-        head = "\n".join(out)
-    now = time.time()
-    left = [i for i in work if holds.left(i, now, asker.holder(i) is not None)]
-    if left:  # T898 (r1526): in progress for days with nobody on it: the user looks at it first
-        out.append("stuck, the user decides (skip): " + " ".join(st.code(i.n) for i in left))
-        head = "\n".join(out)
-    queue = order.queue(st, [i for i in work if all(i is not b for b, _ in blocked) and all(i is not x for x in left)])
-    if me:  # what another session is on is theirs; each gets its own next task
-        others += [(i, c[0]) for i in queue for c in [asker.holder(i)] if c and c[0] != me and all(i is not x for x, _ in others)]
-        queue = [i for i in queue if all(i is not x for x, _ in others)]
-    if others:
-        out.append("others are on (skip): " + " ".join(f"{st.code(i.n)} ({(on_it(rd, i) or (a, a))[1]})" for i, a in others))
-        head = "\n".join(out)
-    if fresh and (not queue or (queue[0].status != "doing" and fresh.pri <= queue[0].pri)):
-        return Work(f"{head}\nresume {st.code(fresh.n)}: the user replied\n" + card(rd, fresh), True, given=fresh.n,
-                    claim=(fresh.n, me) if me else None, replied=True)
-    if queue:
-        it = queue[0]
+    if c.first() is c.fresh and c.fresh:
+        it = c.fresh
+        return Work(f"{head}\nresume {st.code(it.n)}: the user replied\n" + card(rd, it), True, given=it.n,
+                    claim=(it.n, me) if me else None, replied=True)
+    if c.queue:
+        it = c.queue[0]
         waited = f": {' '.join(st.code(n) for n in it.after)} it waited for {'is' if len(it.after) == 1 else 'are'} done" if it.after else ""
-        return Work(f"{head}\nnext {st.code(it.n)}{waited} ({len(queue)} in queue: in progress first, then the list's order)\n"
+        return Work(f"{head}\nnext {st.code(it.n)}{waited} ({len(c.queue)} in queue: in progress first, then the list's order)\n"
                     + card(rd, it), True, given=it.n, claim=(it.n, me) if me else None)
     end = "nothing to do now. End your turn (Claude Code: with the background wait from /agent running; never wait, poll or set a timer in the foreground)."
     if asker.who and asker.who.startswith("claude"):

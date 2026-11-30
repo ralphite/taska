@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import { useLayout, useServices, useStores, useStoreValue } from '../../app/context'
 import { usePaneRef } from '../../app/panes'
 import { useProjectModel, type ProjectRoute } from '../../app/hooks'
-import { closed, heldTasks, queueHead } from '../../model/tasks'
+import { closed } from '../../model/tasks'
 import { forward } from '../../model/actions'
 import { codeOf, draftCodes, firstSteps, liveN, type ProjectModel } from '../../model/project'
 import { NEW_DRAFT } from '../../model/draftTarget'
@@ -63,7 +63,8 @@ export function TaskListContainer({ route }: { route: ProjectRoute }) {
     }
   }
 
-  const head = m ? queueHead(m.tasks, heldTasks(m.inputs)) : undefined
+  // the task /next gives next, as the server works it out (T915: never worked out again here)
+  const head = m?.facts.next
   const draftWords = useStoreValue(stores.drafts, (s) => s.bySlug[route.slug])
   const draftFiles = useStoreValue(stores.box, (s) => s.files)
   const drafts = useMemo(() => (m ? draftCodes(m, draftWords || stores.drafts.getState().of(route.slug), draftFiles) : new Set<string>()), [m, draftWords, draftFiles, stores, route.slug])

@@ -33,6 +33,11 @@ export function HomeContainer({ route }: { route: HomeRoute }) {
   })
   const [none, setNone] = useState(() => route.query.get('none'))
 
+  // the tab's title is Home's own, never the last project's with its count (T914 QA)
+  useEffect(() => {
+    document.title = 'Taska'
+  }, [])
+
   useEffect(() => {
     void app.projects.refresh()
     if (route.query.get('gone') || route.query.get('none')) stores.route.getState().go('/', false)

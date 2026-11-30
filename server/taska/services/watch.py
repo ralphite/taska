@@ -27,12 +27,11 @@ import time
 from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Set, Tuple
 
 from ..agent_text.reconnect import dispatcher
-from ..domain import rules
-from ..domain.holds import LEFT, kept
+from ..domain import dispatch, rules
+from ..domain.holds import LEFT
 from ..domain.model import Task
 from ..domain.state import ProjectState
 from ..domain.text import seconds
-from ..domain.vocab import CLAIM_TTL
 
 if TYPE_CHECKING:
     from .project import Project
@@ -93,38 +92,11 @@ class Listeners:
             return False
 
 
-def work(st: ProjectState, now: Optional[float] = None) -> List[Task]:
-    """The tasks /next would give some session now (none held by anyone here), made or changed in the last FRESH."""
-    out = []
-    for it in st.live_tasks():
-        if it.when != "now" or it.group or it.archived or it.status not in ("open", "doing"):
-            continue
-        if now is not None and now - seconds(it.t1) > FRESH:
-            continue
-        if rules.waiting(st, it) or rules.open_kids(st, it) or rules.waits_for(st, it):
-            continue
-        out.append(it)
-    return out
-
-
-def on_it(st: ProjectState, it: Task, listening: Callable[[str], bool], now: float,
-          kept: Callable[[Task], bool] = lambda it: False) -> bool:
-    """Whether a session is on the task: one holds it and waits with the script, or wrote on it in the hold's time, or
-    its hold is kept while its session is at work in its app (T877: its own agent works on it in the background)."""
-    c = st.claims.get(it.n)
-    if c and now - c.since < CLAIM_TTL and listening(c.who):
-        return True
-    a = it.agent
-    if a and it.status == "doing" and now - seconds(a.t) < CLAIM_TTL:
-        return True
-    return kept(it)
-
-
-def unattended(st: ProjectState, on: Callable[[Task], bool]) -> Set[int]:
-    """T898: the tasks marked in progress that no session is on (`on`), shown Stuck: not one put off to Later, nor one
-    waiting on the user, nor one whose subtasks are open (its work is in them)."""
-    return {it.n for it in st.live_tasks() if it.status == "doing" and it.when == "now" and not it.group and not it.archived
-            and not rules.waiting(st, it) and not rules.open_kids(st, it) and not on(it)}
+def work(st: ProjectState, now: float) -> List[Task]:
+    """The tasks /next would give some session now (domain.dispatch: in the queue, nothing in its way), made or changed
+    in the last FRESH. Who holds them is apart (each asker skips another's)."""
+    return [it for it in st.live_tasks() if dispatch.in_queue(it) and now - seconds(it.t1) <= FRESH
+            and dispatch.why_not(st, it, False, now) is None]
 
 
 class Watch:
@@ -150,10 +122,9 @@ class Watch:
         with p.lock:
             st = p.state
             status = lambda sid: str(getattr(self.lookup(sid), "status", "") or "")
-            titled = {n for _, n in p.agents.workers.values()} | set(p.agents.titled.values())  # T810: by its title
-            on = lambda it: it.n in titled or on_it(st, it, lambda who: self.listeners.listening(slug, who), now,
-                                                    lambda it: kept(st, it, lambda who: status(p.agents.sid_of(who))) is not None)
-            p.agents.see_stuck(unattended(st, on))  # T898: shown Stuck on the page
+            # a session is on it as /next sees it (T915): the session /next skips it for is the one it waits for
+            on = lambda it: p.agents.holder(st, it, now, status) is not None
+            p.agents.see_stuck({it.n for it in dispatch.unattended(st, on, now)})  # T898: shown Stuck on the page
             if not any(now - a.t <= AGENTS for name, a in p.agents.agents.items() if name != "agent"):
                 return []  # no agent works here lately: its open tasks are the user's own
             nobody = [it for it in work(st, now) if not on(it)]
