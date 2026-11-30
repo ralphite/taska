@@ -12,9 +12,9 @@ question, and an ask is a record. This rewrites each change of the log in its pl
   to the reply that said "Answered in D<n>:"; comments on a paragraph that changed follow it to its new words;
 - your replies name what they answer, with the values their ticks gave (an answer to questions in a row, `of`, too),
   and say it in today's words: "<question> → <option>" a line each, then your own words;
-- an ask that the talk's order closed (an agent's word after it, a withdraw) is closed by that message (`of`): its
-  state comes out as it was. One a comment of yours answered then stays open now (a comment answers nothing): those
-  are listed.
+- an ask the old rule no longer had open (`old_open`: a newer row of asks, a withdraw, a comment of yours) is closed
+  by the first word after it that is neither yours nor an ask (`of`), so the questions open after are those open
+  before; one with no such word after it (a comment of yours closed it) stays open, and is listed.
 
 Whatever cannot be read as a form or an answer stays as it was written and is listed in the report. Pure."""
 
@@ -24,10 +24,12 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
+from .asks import user_word
 from .forms import Question, answer_lines, questions, read_forms, rows as form_rows
 from .markdown import blocks as md_blocks
+from .projection import replay
 from .vocab import PEOPLE, USER_KINDS, Refused
 
 Row = Dict[str, Any]
@@ -215,8 +217,8 @@ class Report:
     keys: int = 0  # comments that followed their paragraph to its new words
     closed: int = 0  # asks the talk's order had closed, now closed by the message that did
     lines: List[str] = field(default_factory=list)  # what stayed as it was written, and why
-    open_asks: List[int] = field(default_factory=list)  # the asks open at the end, as the talk's order had them
-    reopened: List[int] = field(default_factory=list)  # of them, those only a comment answered before
+    open_asks: List[int] = field(default_factory=list)  # the asks open at the end: those open before, and `reopened`
+    reopened: List[int] = field(default_factory=list)  # closed before only by a comment of yours: open now
 
     def summary(self) -> str:
         return (f"{self.asks} asks and {self.docs} document writes made forms, {self.answers} replies made answers, "
@@ -235,8 +237,8 @@ def rewrite(rows: List[Row]) -> Tuple[List[Row], Report]:
     rep = Report()
     new = [dict(r) for r in rows]
     asks: Dict[int, Tuple[int, List[Question], str]] = {}  # an ask's id (its seq) -> its task, questions, first line
-    row_open: Dict[int, List[int]] = {}  # a task -> its open asks (the talk's order closed the others: so here)
-    commented: List[int] = []  # open asks a comment of yours answered, before
+    row_open: Dict[int, List[int]] = {}  # a task -> its latest asks in a row not answered (what a reply answered, before)
+    broken: Set[int] = set()  # the tasks where another word came after that row: the next ask starts another
     doc_task: Dict[int, int] = {}
     doc_qs: Dict[int, List[Question]] = {}
     doc_keys: Dict[int, Dict[str, str]] = {}
@@ -265,23 +267,20 @@ def rewrite(rows: List[Row]) -> Tuple[List[Row], Report]:
                     rep.lines.append(f"T{n} #{seq}: the agent's own ticks in its ask were dropped")
                 first = " ".join(str(r.get("text") or "").split("\n", 1)[0].split())[:120]
                 asks[seq] = (n, questions(form), first)
-                row_open.setdefault(n, [])
-                row_open[n].append(seq)
-            elif r.get("kind") == "withdraw":
-                gone = row_open.pop(n, [])
-                if gone:
-                    r["of"] = gone
-            elif _user_word(r):
-                row_open.pop(n, None)  # the organizer filed the user's words: they answer every open question
+                if n in broken:  # an ask after another word starts a row of its own
+                    row_open[n] = []
+                    broken.discard(n)
+                row_open.setdefault(n, []).append(seq)
+            elif r.get("kind") == "withdraw" or _user_word(r):
+                row_open.pop(n, None)  # taken back, or the organizer filed the user's words: the row is done
+                broken.discard(n)
             else:
                 c = convert(str(r.get("text") or ""))
                 if c.groups or c.left:  # choices outside an ask: a plain list now (only an ask has a form)
                     r["text"] = _as_list(str(r.get("text") or ""))
                     rep.lines.append(f"T{n} #{seq}: choices in a {r.get('kind')} message left as a plain list")
-                gone = row_open.pop(n, [])  # another word after a question ended it (the talk's order, before)
-                if gone:
-                    r["of"] = gone
-                    rep.closed += len(gone)
+                if row_open.get(n):
+                    broken.add(n)
         elif k == "in" and r.get("scope") is not None and r.get("kind") != "cancelled":
             n = int(r["scope"])
             text = str(r.get("text") or "")
@@ -310,6 +309,8 @@ def rewrite(rows: List[Row]) -> Tuple[List[Row], Report]:
                         out.append({"msg": x, **({"words": got} if got and not qs else {})})
                         said.append(f"{first} → {got}" if len(of) > 1 else got)
                 row_open[n] = [x for x in open_now if x not in of]
+                if not row_open[n]:
+                    broken.discard(n)
             elif open_now:
                 latest = open_now[-1]
                 _, qs, _ = asks[latest]
@@ -368,20 +369,62 @@ def rewrite(rows: List[Row]) -> Tuple[List[Row], Report]:
             doc_qs[d] = qs
         elif k == "dmove":
             doc_task[int(r["d"])] = int(r["to"])
-        elif k == "dc" and r.get("by") in PEOPLE and isinstance(r.get("d"), int):
-            # a comment of yours answered them before; now it answers nothing, and what comes after closes them
-            commented.extend(x for x in row_open.get(doc_task.get(r["d"], 0), []) if x not in commented)
     for d, (seq, why) in sorted(doc_left.items()):
         for w in dict.fromkeys(why):
             rep.lines.append(f"D{d} as last written (#{seq}): {why.count(w)} run{'s' if why.count(w) > 1 else ''} of "
                              f"choices left as words: {w}")
     _fold_ticks(new, ticks, answered_in, doc_qs, rep)
     _move_comments(new, doc_keys, rep)
-    rep.open_asks = sorted(x for left in row_open.values() for x in left)
-    rep.reopened = [x for x in rep.open_asks if x in commented]
-    rep.lines += [f"T{asks[x][0]} #{x}: answered only by a comment before: open again (a comment answers nothing now)"
-                  for x in rep.reopened]
+    _close_as_before(rows, new, rep)
     return new, rep
+
+
+def old_open(rows: List[Row]) -> Set[int]:
+    """The asks open at the end of a log of format 4, as that format's rule had them: the latest asks in a row since your
+    last word or a withdraw, less those your answer named (`of`) and those older than a comment of yours on one of the
+    task's documents (domain.rules.open_asks before T910)."""
+    st = replay(rows, lambda seq, why: None)
+    named = {seq: [int(x) for x in r.get("of") or []] for seq, r in enumerate(rows, 1) if r.get("k") == "in"}
+    out: Set[int] = set()
+    for it in st.tasks.values():
+        said = [c.t for d in st.docs.values() if d.n == it.n and not d.deleted for c in d.comments if c.by in PEOPLE]
+        answered: Set[int] = set()
+        row: List[int] = []
+        for x in reversed(it.thread):
+            if user_word(x) and named.get(x.id):
+                answered.update(named[x.id])
+            elif user_word(x) or x.kind == "withdraw":
+                break
+            elif x.kind == "ask":
+                if any(t > x.t for t in said):
+                    break
+                if x.id not in answered:
+                    row.append(x.id)
+            elif row or answered:
+                break
+        out.update(row)
+    return out
+
+
+def _close_as_before(rows: List[Row], new: List[Row], rep: Report) -> None:
+    """An ask the old rule no longer had open (another word after its row, a withdraw, a comment of yours) is closed
+    by the first word after it that is neither yours nor an ask (`of`, as a withdraw names what it takes back); one with
+    no such word after it stays open, and is listed."""
+    before = old_open(rows)
+    st = replay(new, lambda seq, why: None)
+    for it in st.tasks.values():
+        for i, x in enumerate(it.thread):
+            if x.state != "open" or x.id in before:
+                continue
+            by = next((y for y in it.thread[i + 1:] if not user_word(y) and y.kind != "ask"), None)
+            if by is None:
+                rep.lines.append(f"T{it.n} #{x.id}: closed before only by a comment of yours: open now (a comment answers nothing)")
+                rep.reopened.append(x.id)
+                continue
+            r = new[by.id - 1]
+            r["of"] = sorted(set(r.get("of") or []) | {x.id})
+            rep.closed += 1
+    rep.open_asks = sorted(before | set(rep.reopened))
 
 
 def _as_list(text: str) -> str:

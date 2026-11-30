@@ -62,5 +62,18 @@ class Rewrite(unittest.TestCase):
         self.assertEqual((rep.asks, rep.answers, rep.closed), (3, 2, 1))
 
 
+    def test_the_questions_open_after_are_those_open_before(self):
+        # an agent's word after an ask leaves it open (it is still the latest row); a newer ask after that word starts
+        # a row of its own, and the older one was no longer open: the word between closes it
+        rows = [ADD, say(1, "ask", "Which?\n- ( ) A\n- ( ) B"), say(1, "progress", "Still on it.")]
+        new, rep = form_migration.rewrite(rows)
+        self.assertEqual([x.id for x in replay(new, lambda s, w: None).tasks[1].thread if x.state == "open"], [2])
+        new, rep = form_migration.rewrite(rows + [say(1, "ask", "And?")])
+        st = replay(new, lambda s, w: None)
+        self.assertEqual([x.id for x in st.tasks[1].thread if x.state == "open"], [4])
+        self.assertEqual(st.tasks[1].thread[1].withdraws, [2])
+        self.assertEqual(form_migration.old_open(rows + [say(1, "ask", "And?")]), {4})
+
+
 if __name__ == "__main__":
     unittest.main()

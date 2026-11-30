@@ -47,8 +47,17 @@ def asks_open(rows: List[dict]) -> set:
 
 def migrate(folder: str, name: str = "", stamp: Optional[str] = None) -> Optional[str]:
     """One project's log -> a line saying what became of it, by its name (None: it was in today's format). Each format
-    after its own goes in turn, from one copy of the file made first."""
+    after its own goes in turn, from one copy of the file made first; each step is written at once or not at all (one
+    transaction), and a step that fails leaves the log in the format before it, said in the line: Taska starts anyway,
+    without that project."""
     name = name or os.path.basename(folder)
+    try:
+        return _migrate(folder, name, stamp)
+    except Exception as ex:  # a damaged file, a full disk, a fault in a step: never a Taska that cannot start
+        return f"{name}: left as it is: migrating it failed: {ex!r}"
+
+
+def _migrate(folder: str, name: str, stamp: Optional[str]) -> Optional[str]:
     db = ProjectDb(folder)
     try:
         if db.version == FORMAT_VERSION:

@@ -75,6 +75,26 @@ class AtStart(unittest.TestCase):
         finally:
             p.close()
 
+    def test_a_step_that_fails_leaves_the_log_as_it_was_and_taska_starts(self) -> None:
+        from taska.domain import form_migration
+        real = form_migration.rewrite
+
+        def broken(rows):
+            raise RuntimeError("a fault in the step")
+
+        form_migration.rewrite = broken
+        try:
+            lines = migrate_all(self.tmp.name)
+        finally:
+            form_migration.rewrite = real
+        self.assertEqual(lines, ["demo: left as it is: migrating it failed: RuntimeError('a fault in the step')"])
+        db = ProjectDb(self.folder)
+        try:
+            self.assertEqual(db.version, "4")  # the steps before it were written; this one not at all
+        finally:
+            db.close()
+        self.assertIn("demo: log in format 5", migrate_all(self.tmp.name)[0])  # the next start finishes it
+
 
 if __name__ == "__main__":
     unittest.main()
