@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from .. import events as ev
 from ..model import Decision, Task
-from ..state import DeletedGroup, ProjectState
-from ..text import clean_title
+from ..state import Claim, DeletedGroup, ProjectState, ident
+from ..text import clean_title, seconds
 from ..vocab import DECISIONS, PEOPLE, TASKA
 from .core import reduces
 from .steps import link, post
@@ -52,6 +52,19 @@ def _due(state: ProjectState, e: ev.Event) -> None:
     assert isinstance(e, ev.LaterEnded)
     it = state.tasks[e.n]
     it.when, it.later_until, it.t1 = "now", None, e.t
+
+
+@reduces(ev.TaskLeft)
+def _leave(state: ProjectState, e: ev.Event) -> None:
+    """T919: the session lets go of the task: its hold and its mark as the one on it go; the task is as it was."""
+    assert isinstance(e, ev.TaskLeft)
+    it, me = state.tasks[e.n], ident(e.by, e.ses)
+    c = state.claims.get(e.n)
+    if c and c.who == me:
+        del state.claims[e.n]
+    if it.agent and ident(it.agent.by, it.agent.ses) == me:
+        it.agent = None
+    state.left[e.n] = Claim(me, seconds(e.t))
 
 
 @reduces(ev.MessagePosted)

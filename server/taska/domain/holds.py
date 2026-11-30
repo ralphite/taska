@@ -22,6 +22,12 @@ def left(it: Task, now: float, held: bool) -> bool:
     return it.status == "doing" and not held and now - seconds(it.t1) > LEFT
 
 
+def left_by(state: ProjectState, it: Task, who: str, now: float) -> bool:
+    """T919: whether the session `who` let go of the task lately (CLAIM_TTL): /next gives it to another session."""
+    c = state.left.get(it.n)
+    return bool(c and c.who == who and now - c.since < CLAIM_TTL)
+
+
 def fresh(state: ProjectState, it: Task, now: float) -> Optional[Hold]:
     """The session on the task while its hold is fresh: the latest of its claim and its last change while doing."""
     c = state.claims.get(it.n)

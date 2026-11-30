@@ -460,6 +460,7 @@ const PREVIEW: { [K in Op]: (w: Work, c: CommandOf<K>) => void } = {
   iundel: later,
   hide,
   due: later,
+  leave: later,
   input,
   send: (w, c) => (w.inputs.get(c.id)?.kind === 'cancelled' ? w.input(c.id, { kind: undefined }) : undefined),
   delete: deleteInput,

@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Set, Tuple
 
-from ..domain import dispatch, history, order, rules
+from ..domain import dispatch, history, holds, order, rules
 from ..domain.model import Doc, Input, Task, Message
 from ..domain.state import ident
 from ..domain.vocab import CLOSED
@@ -92,7 +92,8 @@ def choose(st, live: List[Task], talking: Set[int], holder: Holder, me: Optional
     "": no one's, so whatever a session holds is another's): the user's replies first, then the queue, each task given
     or not as domain.dispatch says (T915), what another session holds skipped. `talking`: tasks whose voice note is
     being transcribed (they come next)."""
-    live = [i for i in live if i.n not in talking]
+    gone = [i for i in live if me and holds.left_by(st, i, me, now)]  # T919: it let go of these
+    live = [i for i in live if i.n not in talking and i not in gone]
     replied = [i for i in live if rules.replied(i)]
     theirs = (lambda i: bool((h := holder(i)) and h[0] != me)) if me is not None else (lambda i: False)
     others = [i for i in replied if theirs(i)]  # T885: the user's reply on a task another session is on is its
@@ -116,6 +117,8 @@ def choose(st, live: List[Task], talking: Set[int], holder: Holder, me: Optional
     queue = [i for i in queue if i not in others]
     if others:
         lines.append("others are on (skip): " + " ".join(f"{st.code(i.n)} ({held_line(st, i, holder(i) or ('', now))})" for i in others))
+    if gone:
+        lines.append("you left (skip): " + " ".join(st.code(i.n) for i in gone))
     return Choice(back, fresh, queue, lines)
 
 

@@ -68,6 +68,7 @@ export type Command = From &
     | { op: 'idel' | 'iundel'; ref: string }
     | { op: 'hide'; ref: string; id: number; on?: boolean }
     | { op: 'due'; ref: string; today: string }
+    | { op: 'leave'; ref: string } // an agent session lets go of a task it holds (commands/holds.py)
     // what you said (commands/inputs.py)
     | { op: 'input'; text?: string; files?: SentFile[]; scope?: string | null; kind?: 'answer' | 'cancelled'; answers?: Answered[]; q?: string; words?: SentWords }
     | { op: 'send' | 'delete' | 'restore'; id: string }
@@ -120,6 +121,7 @@ export const OPS = {
   iundel: true,
   hide: true,
   due: true,
+  leave: true,
   input: true,
   send: true,
   delete: true,

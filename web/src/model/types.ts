@@ -407,7 +407,7 @@ export type LogRow = {
   | { kind: 'set'; n: number; set: LogField[]; undo?: number }
   | { kind: 'say'; n: number; as: string; text: string }
   | { kind: 'merge' | 'unmerge'; n: number; into: number }
-  | { kind: 'due'; n: number }
+  | { kind: 'due' | 'leave'; n: number }
   | { kind: 'ack'; ids: string[] }
   | { kind: 'cfg'; name: string }
   | { kind: 'icon'; f: string }

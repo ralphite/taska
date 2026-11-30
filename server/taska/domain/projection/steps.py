@@ -61,6 +61,12 @@ def note_agent(state: ProjectState, e: ev.Event) -> None:
         return
     a = it.agent
     me = ident(e.by, e.ses)
+    gone = state.left.get(e.n)
+    if gone and gone.who == me:  # T919: it let go of the task; a word from it there does not take it back
+        if isinstance(e, ev.MessagePosted):
+            state.first_acts.setdefault(me, {}).setdefault(e.n, e.seq)
+            return
+        del state.left[e.n]  # a change it makes there does
     if isinstance(e, ev.FieldsSet) and e.f.get("status") == "open" and e.was.get("status") == "doing":
         # T915: a session putting its task back to open lets it go (a hold it kept was another session's /next's)
         c = state.claims.get(e.n)

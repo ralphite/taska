@@ -211,6 +211,8 @@ def command(head: str, cont: str) -> Union[Command, List[Command]]:
         return {"op": "set", "ref": word, "f": {"group": verb_l == "group"}, "src": None}
     if verb_l == "take" and not rest2.strip():  # doing, taken from the session that holds it, as the user asked (T772)
         return {"op": "set", "ref": word, "f": {"status": "doing"}, "src": None, "take": True}
+    if verb_l == "leave" and not rest2.strip():  # T919: let go of a task it holds, its status as it is
+        return {"op": "leave", "ref": word}
     until = re.fullmatch(r"(?i)later\s+until\s+(\S+)(?:\s+(.*))?", rest, re.S)
     if until:  # T03 later until 2026-11-10: Later, and back to Now on that day by itself (D115 #21)
         change: Command = {"op": "set", "ref": word, "f": {"when": "later", "later_until": until[1]}}

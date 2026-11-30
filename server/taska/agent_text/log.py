@@ -76,7 +76,7 @@ def _facts(st: ProjectState, e: ev.Event) -> "tuple[str, str, Entry]":
         return who, k, {"n": e.n, "as": e.kind, "text": first_line(e.text)}
     if isinstance(e, (ev.TaskMerged, ev.TaskUnmerged)):
         return who, k, {"n": e.n, "into": e.into}
-    if isinstance(e, ev.LaterEnded):
+    if isinstance(e, (ev.LaterEnded, ev.TaskLeft)):
         return who, k, {"n": e.n}
     if isinstance(e, ev.InputsAcked):
         return who, k, {"ids": list(e.ids)}

@@ -17,7 +17,7 @@ from .docs import DOC_EVENTS, CommentAdded, CommentDeleted, CommentEdited, Comme
 from .inputs import FilingRedone, FilingUndone, InputAdded, InputAmended, InputDeleted, InputMoved, InputRescoped, \
     InputRestored, InputSent, InputsAcked, Organized
 from .tasks import FieldsSet, FileTakenOff, TaskAdded, TaskMerged, TaskUnmerged, TasksArchived, TasksDeleted, TasksRestored, LaterEnded, \
-    MessageHidden, MessagePosted, ProjectIconSet, ProjectRenamed
+    TaskLeft, MessageHidden, MessagePosted, ProjectIconSet, ProjectRenamed
 from .voices import VoiceFixed, VoiceHeard, VoicesSplit
 
 READERS: Dict[str, Reader] = {**inputs.READERS, **tasks.READERS, **docs.READERS, **voices.READERS,
@@ -37,7 +37,7 @@ def decode(row: Row) -> Event:
 
 __all__ = [
     "Event", "Folded", "Unknown", "Unreadable", "Row", "READERS", "DOC_EVENTS", "decode",
-    "TaskAdded", "FieldsSet", "MessagePosted", "TaskMerged", "TaskUnmerged", "TasksArchived", "TasksDeleted", "TasksRestored", "LaterEnded",
+    "TaskAdded", "FieldsSet", "MessagePosted", "TaskMerged", "TaskUnmerged", "TasksArchived", "TasksDeleted", "TasksRestored", "LaterEnded", "TaskLeft",
     "MessageHidden", "FileTakenOff", "ProjectRenamed", "ProjectIconSet",
     "InputAdded", "InputsAcked", "InputAmended", "FilingUndone", "FilingRedone", "InputDeleted",
     "InputRestored", "InputMoved", "Organized", "InputRescoped", "InputSent",

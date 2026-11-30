@@ -416,7 +416,7 @@ def do(req: Request, p: Project, given: Optional[Parsed] = None) -> Response:
             for n in moves:
                 code = p.state.code(n)
                 h = p.agents.holder(p.state, p.state.tasks[n])
-                if h and h[0] != ident(by, session):
+                if not h or h[0] != ident(by, session):
                     p.emit(ev.FieldsSet(n=n, by=by, f={"status": "doing"}, was={"status": "doing"}, ses=session or None))
                 lines = [f"ok {code} status=doing (yours now)" if x.startswith(f"ok {code} no change") else x for x in lines]
     if taken:  # said on the task, so the session that had it hears it there (it is told what is written on its tasks)
@@ -475,8 +475,8 @@ def held_by_others(p: Project, commands: Parsed, by: str, session: str) -> Tuple
                 out.append((no, c))
                 continue
             h = p.agents.holder(p.state, it)
-            if h and h[0] != me and it.status == "doing" and (take or h[0] == boss):
-                moves.append(it.n)  # already doing: the plain change would be none, and the hold would stay
+            if it.status == "doing" and (not h or h[0] != me and (take or h[0] == boss)):
+                moves.append(it.n)  # already doing: the plain change would be none, and the hold would stay (T919: or none)
             if h and h[0] != me and h[0] != boss:
                 code = p.state.code(it.n)
                 if take:
@@ -487,8 +487,8 @@ def held_by_others(p: Project, commands: Parsed, by: str, session: str) -> Tuple
                     continue
             out.append((no, c))
             continue
-        ref = (c.get("parent") if c.get("op") == "new" else None if c.get("op") == "say" and c.get("kind") == "say"
-               else c.get("ref")) if isinstance(c, dict) else None
+        ref = (c.get("parent") if c.get("op") == "new" else None if c.get("op") == "leave" or (
+            c.get("op") == "say" and c.get("kind") == "say") else c.get("ref")) if isinstance(c, dict) else None
         if ref:
             try:
                 on: Optional[Task] = task_at(p.state, str(ref))

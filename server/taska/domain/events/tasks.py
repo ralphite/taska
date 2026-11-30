@@ -221,6 +221,20 @@ class LaterEnded(Event):
 
 
 @dataclass
+class TaskLeft(Event):
+    """An agent session lets go of a task it holds (T919): its status stays; /next gives it to another session."""
+
+    KIND: ClassVar[str] = "leave"
+    n: int = 0
+
+    def body(self) -> Row:
+        return {"n": self.n, "by": self.by}
+
+    def tasks_touched(self) -> List[int]:
+        return [self.n] if self.n else []
+
+
+@dataclass
 class ProjectRenamed(Event):
     KIND: ClassVar[str] = "cfg"
     name: Optional[str] = None
@@ -277,6 +291,7 @@ READERS: Dict[str, Reader] = {
     "hide": lambda r: MessageHidden(n=need(r, "n"), id=need(r, "id"), on=bool(r.get("on", True)), **common(r)),
     "unfile": lambda r: FileTakenOff(d=r.get("d"), id=r.get("id"), src=r.get("src"), f=need(r, "f"), **common(r)),
     "due": lambda r: LaterEnded(n=need(r, "n"), **common(r)),
+    "leave": lambda r: TaskLeft(n=need(r, "n"), **common(r)),
     "cfg": lambda r: ProjectRenamed(name=(need(r, "f") or {}).get("name"), **common(r)),
     "icon": lambda r: ProjectIconSet(f=str(need(r, "f") or ""), **common(r)),
 }

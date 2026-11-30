@@ -107,6 +107,8 @@ function sentence(m: World, e: LogRow): LogPart[] {
       return [task(e.n), ' taken out of ', task(e.into)]
     case 'due':
       return [task(e.n), ' back to now (its day came)']
+    case 'leave':
+      return ['let go of ', task(e.n)]
     case 'ack':
       return ['saw ', ...e.ids.flatMap((id, i) => (i ? [', ', input(id)] : [input(id)]))]
     case 'cfg':

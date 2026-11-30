@@ -30,6 +30,8 @@ GRAMMAR = (
     '  T03 say @worker <text>    to another agent session (its session= name): it gets T03 on its next /next or /do reply\n'
     '  T03 merge T01             merge T03 into T01 (use only for clear duplicates)\n'
     '  T03 delete                delete a task you proposed that the user has not answered (an alarm that went away)\n'
+    '  T03 leave                 let go of a task you hold and do not work on (/next gave it to you by mistake, or it\n'
+    "                            is another session's): its status stays, and /next gives it to another session\n"
     '  T03 take                  work on a task another session holds, only when the user asked you to (`T03 doing`\n'
     '                            on it says who holds it); the one that had it is told\n'
     '  Messages and docs are Markdown (lists, **bold**, `code`, links). Show an image where it belongs with\n'
