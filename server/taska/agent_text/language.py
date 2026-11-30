@@ -1,4 +1,5 @@
-"""The command language agents write to /do: one command per line; indented lines continue the command above.
+"""The command language agents write to /do: one command per line; indented lines continue the command above, and so
+do a message's lines that begin no command (T918).
 
     new P1 now #bug parent=T03 src=r12 Export ignores the active filter
     T03 doing
@@ -98,6 +99,25 @@ def _no_type(head: str, words: str, opts: Dict[str, Any]) -> None:
     raise Refused(f"there are no types any more: write a tag instead: {rewritten}")
 
 
+def _starts_command(line: str) -> bool:
+    """Whether a line begins a command: ack, new, rules, project, a task's code or a document's."""
+    word = line.strip().split(" ", 1)[0]
+    return word.lower() in ("ack", "new", "rules", "project") or bool(_TASK_WORD.fullmatch(word) or _DOC_WORD.fullmatch(word))
+
+
+def _takes_text(head: str) -> bool:
+    """Whether a command's lines below it are its words: a message or a title/body (`T03 ask ...`), a document
+    (`T03 doc`, `D12 doc`), a comment's reply (`D12 reply`), a report (`T03 done ...`), a new task's body, a change
+    to the rules."""
+    word, _, rest = head.partition(" ")
+    verb = rest.strip().split(" ", 1)[0].lower()
+    if word.lower() in ("new", "rules"):
+        return True
+    if _DOC_WORD.fullmatch(word):
+        return verb in ("doc", "html", "reply")
+    return bool(_TASK_WORD.fullmatch(word)) and (verb in TEXT_VERBS or verb in ("doc", "html") or verb in _REPORT)
+
+
 def parse(text: str) -> Parsed:
     """-> [(line number, command or why not)]. Forgiving: Markdown fences around the commands and # comments go."""
     heads: List[Tuple[int, str, List[str]]] = []
@@ -113,6 +133,11 @@ def parse(text: str) -> Parsed:
                 heads[-1][2].append("")
             continue
         if raw.startswith("#"):
+            continue
+        if heads and _takes_text(heads[-1][1]) and not _starts_command(raw):
+            # T918: a message's lines not indented ("- a point", "Which next?") are its lines, not commands: the ask
+            # went up with its first line alone and its question and choices were refused one by one
+            heads[-1][2].append(raw)
             continue
         heads.append((no, raw.strip(), []))
     out: Parsed = []
