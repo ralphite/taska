@@ -113,14 +113,17 @@ export const heldTasks = (inputs: readonly Input[]): Set<number> =>
 
 /** The task an agent on nothing yet takes next (agent_text/work.py next_work; what is in progress is another
  * session's, and your reply on it is for that session, T885): the queue's head, unless a task you replied on is as
- * urgent (by priority, then the oldest change); tasks your voice note is on wait (`held`). */
+ * urgent (by priority, then the oldest change); tasks your voice note is on wait (`held`), and so do those waiting for
+ * others (T857). */
 export function queueHead(tasks: Task[], held: ReadonlySet<number> = new Set()): number | undefined {
   const live = tasks.filter((it) => !it.mergedInto && !it.archived && !closed(it.status) && !held.has(it.n))
   const yours = live.filter(replied)
   const now = (it: Task) => +(it.when !== 'now')
   const fresh = yours.filter((it) => it.status !== 'doing').sort((a, b) => a.pri.localeCompare(b.pri) || a.t1.localeCompare(b.t1) || now(a) - now(b) || a.n - b.n)[0]
   const kids = withOpenKids(tasks)
-  const head = queueOrder(live.filter((it) => waitsInQueue(it, kids)))[0]
+  // a task waiting for others (T857) is not given until they are finished (T901)
+  const byN = new Map(tasks.map((it) => [it.n, it]))
+  const head = queueOrder(live.filter((it) => waitsInQueue(it, kids) && !waitsFor(byN, it).length))[0]
   return fresh && (!head || fresh.pri <= head.pri) ? fresh.n : head?.n
 }
 

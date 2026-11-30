@@ -37,7 +37,7 @@ export function makeProject(c: Core, i: Pick<InputsArea, 'box' | 'inputActions' 
   const projects = new Projects({ api: c.api, delivery: c.delivery, data: s.data, kv: c.kv, toasts, home: () => s.route.getState().route.page === 'home' })
   const refreshProjects = () => projects.refresh()
   const settings = new Settings({ api: c.api, delivery: c.delivery, store: s.settings, data: s.data, projects, route: s.route, sheets: c.sheets, toasts, box: i.box, boxStore: s.box, fields: c.fields, refresh: (sl) => c.project().stale(sl) })
-  const notices = new Notices(c.kv, () => s.settings.getState().set({ noticeRev: s.settings.getState().noticeRev + 1 }), { api: c.api, toasts, data: s.data, slug: c.slug, desk: c.desk, go: c.go })
+  const notices = new Notices(c.kv, () => s.settings.getState().set({ noticeRev: s.settings.getState().noticeRev + 1 }), { api: c.api, toasts, data: s.data, outbox: s.outbox, slug: c.slug, desk: c.desk, go: c.go })
   const updates = new Updates({ toasts, session: c.session, busy: l.busy, reload: () => location.reload(), mine: l.pageScript ?? '' })
   const projectSession = new ProjectSession({
     api: c.api,

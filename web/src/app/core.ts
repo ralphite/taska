@@ -134,7 +134,7 @@ export function makeCore(env: { http?: Http; kv: KeyValueStore; session?: KeyVal
   const session = env.session ?? memoryStore()
   const s = makeStores(env.kv, env.history, session)
   const toasts = new Toasts(s.feedback)
-  const models = new ProjectModels({ data: s.data, changes: s.changes })
+  const models = new ProjectModels({ data: s.data, changes: s.changes, outbox: s.outbox })
   const model = models.of
   const slug = () => routeSlug(s.route.getState().route)
   const delivery = new Delivery()

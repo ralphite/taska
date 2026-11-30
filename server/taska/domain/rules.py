@@ -102,6 +102,25 @@ def needs_you(state: ProjectState, it: Task) -> bool:
     return bool(waiting(state, it)) or (it.status in ("proposed", "review") and not talked(state, it))
 
 
+def came_of(state: ProjectState, inp: Input) -> bool:
+    """Something came of an input (T901, Yadong r1529): a task made or changed from it, or a word from an agent on the
+    task it was said on, after it. An agent acks only an input something came of, so "Handled" never stands for no
+    reply; the user and the organizer ack as they like."""
+    if any(n != inp.scope for n in inp.touched):
+        return True
+    for n in dict.fromkeys(inp.touched + ([inp.scope] if inp.scope is not None else [])):
+        it = state.tasks.get(n)
+        if not it:
+            continue
+        th = it.thread
+        at = next((i for i, x in enumerate(th) if x.src == inp.id and x.by == inp.by), None)
+        if at is not None and any(not user_word(x) and x.by not in NOTES for x in th[at + 1:]):
+            return True
+        if any(x.src == inp.id and not user_word(x) and x.by not in NOTES for x in th):
+            return True
+    return False
+
+
 def pending(state: ProjectState) -> List[Input]:
     """Inputs not handled yet. A cancelled recording kept in the inputs (T627) is no one's work until it is sent."""
     return [i for i in state.inputs.values() if not i.acked and not i.deleted and i.kind != "cancelled"]

@@ -10,7 +10,7 @@ from typing import Dict, Iterable, List, Optional
 from ..domain import events as ev, task_states
 from ..domain.history import deletions
 from ..domain.model import FileRef
-from ..domain.rules import task_at
+from ..domain.rules import came_of, task_at
 from ..domain.state import ProjectState
 from ..domain.vocab import MAX_TEXT, PEOPLE, Refused
 from ..domain.voices import words_of
@@ -204,6 +204,13 @@ def ack(r: Run, a: Args) -> Outcome:
     bad = [i for i in asked if i not in r.state.inputs]
     if bad:
         raise Refused(f"unknown input {' '.join(bad)}")
+    if r.by not in PEOPLE:  # T901 (r1529): an agent says what came of it first
+        bare = [r.state.inputs[i] for i in ids if r.state.inputs[i].kind != "answer" and not came_of(r.state, r.state.inputs[i])]
+        if bare:
+            how = "; ".join(f"{i.id}: reply on {r.state.code(i.scope)} (`{r.state.code(i.scope)} say ...`)" if i.scope is not None
+                            and i.scope in r.state.tasks else f"{i.id}: make a task from it (`new src={i.id} ...`) or reply where it belongs (`T.. say src={i.id} ...`)"
+                            for i in bare)
+            raise Refused(f"nothing came of it yet, so it cannot be handled: {how}; then ack")
     r.emit(ev.InputsAcked(ids=ids, by=r.by))
     return Outcome("ok ack " + " ".join(ids), "")
 

@@ -64,7 +64,8 @@ GRAMMAR = (
     '                            "from shared rules “<name>”"; a name with spaces in quotes), their sections as they\n'
     '                            are there; approved, every project that uses them gets it\n'
     '  rules reply P12 <text>    answer the user on your proposal P12\n'
-    '  ack r12 r13               mark inputs handled without changing tasks\n'
+    '  ack r12 r13               mark inputs handled once something came of them: your reply on the task each was\n'
+    '                            said on, or a task or message citing it (Taska refuses a bare ack, T901)\n'
     "  project icon f12-logo.png    the project's picture in place of its letter (e.g. its app's favicon): a png, svg,\n"
     '                            ico, webp or jpg up to 256 KB, uploaded as above; project icon none = the letter again;\n'
     '                            which picture to pick: ICON below\n'
@@ -168,7 +169,7 @@ AGENT = (
     '      suggestion into a decision: use propose/ask and wait. Commands with src=rN (or ack rN) mark that\n'
     '      input handled. An input that is a question for you: answer it in its task with src=rN (`T03 say src=r12 ...`),\n'
     '      so the input links to the answer; when no task fits, `new src=r12 <the question>` and answer there (T845).\n'
-    '      Never `ack` a question alone: the user then sees it handled with nowhere to read the answer.\n'
+    '      Never `ack` an input alone (Taska refuses it): the user would see it handled with nowhere to read the answer.\n'
     'ASK   Ask only when a wrong guess would do damage that is hard to undo: spending money, sending something to\n'
     "      someone, deleting, or a choice of scope or design that is the user's to make. Otherwise take the most\n"
     '      likely answer from what you already know (their address, their earlier choices), say the assumption in\n'

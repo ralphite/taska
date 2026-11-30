@@ -93,6 +93,9 @@ export interface Task {
   wait: Wait | null
   /** the user spoke last on it (a comment on one of its documents counts) */
   talked: boolean
+  /** the page's own (T901): what you sent on it is on its way and answers its open questions; it needs nothing from
+   * you while it goes (model/project `sentPatches`) */
+  going?: boolean
   agent?: { by: string; t: string; ses?: string | null }
   /** in progress, and no agent session is on it (T898): shown Stuck */
   stuck?: boolean
@@ -266,8 +269,8 @@ export interface AgentSeen {
   waiting: boolean
   session?: string
   sessions?: AgentSession[]
-  /** its sessions that wait on the user now (T711): the session's title, what it waits on, since when */
-  blocked?: { session: string; waitingFor: string; since: number }[]
+  /** its sessions that wait on the user now (T711): the session's title, what it waits on, since when, the task it is on (T810) */
+  blocked?: { session: string; waitingFor: string; since: number; on?: number }[]
 }
 
 /** A place where a voice note may be misheard: its words, what the other model heard there, why; the same two

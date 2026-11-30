@@ -63,6 +63,7 @@ not spoken since (the card stays where it was, faded, its buttons disabled, r100
 | State | Needs you: the list, its counts and the projects' (the server's needs_you) | its row in Needs you: the pill, and the line under its title | the task's status mark: Needs you while a question waits | A, and the row's way forward (the desktop's first action, the phone's swipe right) | the card in the task's talk |
 |---|---|---|---|---|---|
 | A question to answer (`answer`) | yes | Answer | Needs you | Answer | the question (Approve or Accept beside it) |
+| Your answer on its way (`answering`) | — | — | — | — | the question (Approve or Accept beside it) |
 | A proposal to approve (`approve`) | yes | Approve | — | Approve | Won't do · Approve |
 | Finished work to accept (`accept`) | yes | Accept | — | Accept | Not yet · Accept |
 | Answered; Approve or Accept on the question (`onAnswer`) | — | — | — | Approve / Accept | none: Approve or Accept (or what you chose) on the answered question's card |

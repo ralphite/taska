@@ -42,3 +42,6 @@ export const USER_KINDS = ["say", "decide", "propose"] as const
 
 /** The comment thread on a document as a whole. */
 export const DOC_KEY = "doc" as const
+
+/** A session on a task waiting on you needs you once it waited this long (T810, T901). */
+export const BLOCKED_NEEDS_MS = 60000 as const

@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLayout, useServices, useStores, useStoreValue } from '../../app/context'
 import type { Route } from '../../model/route'
+import { listedWithSent } from '../../model/outgoing'
 import { outOfReach } from '../../model/reach'
 import { Home, type HomeEvents } from './Home'
 import { homeRows } from './homeRows'
@@ -14,9 +15,12 @@ type HomeRoute = Extract<Route, { page: 'home' }>
 export function HomeContainer({ route }: { route: HomeRoute }) {
   const app = useServices('fields', 'finder', 'projects', 'sheets')
   const desk = useLayout() === 'desk'
-  const stores = useStores('data', 'route', 'find')
-  const projects = useStoreValue(stores.data, (s) => s.projects)
-  const needs = useStoreValue(stores.data, (s) => s.needs)
+  const stores = useStores('data', 'route', 'find', 'outbox')
+  const listed = useStoreValue(stores.data, (s) => s.projects)
+  const listedNeeds = useStoreValue(stores.data, (s) => s.needs)
+  const sent = useStoreValue(stores.outbox, (s) => s.list)
+  // what you sent counts at once (T901): off the list and its counts before Taska has it
+  const { rows: projects, needs } = useMemo(() => listedWithSent(listed, listedNeeds, sent), [listed, listedNeeds, sent])
   const at = useStoreValue(stores.data, (s) => s.listedAt)
   const away = useStoreValue(stores.data, (s) => outOfReach(s.listAway))
   const answer = useStoreValue(stores.find, (s) => s.answer)

@@ -5,10 +5,12 @@
 
 import type { TaskaApi } from '../../api/taska'
 import { needsYou } from '../../model/needStates'
+import { listedWithSent } from '../../model/outgoing'
 import { codeOf, type ProjectModel } from '../../model/project'
 import type { ProjectRow } from '../../model/types'
 import { plural } from '../../model/words'
 import type { DataStore } from '../../stores/data'
+import type { OutboxStore } from '../../stores/outbox'
 import type { KeyValueStore } from '../../stores/storage'
 import type { Toasts } from '../page/toasts'
 
@@ -24,6 +26,8 @@ export interface NoticesDeps {
   api: TaskaApi
   toasts: Toasts
   data: DataStore
+  /** what you sent: it counts at once on the app's icon too (T901) */
+  outbox?: OutboxStore
   /** the project shown (none: '') */
   slug(): string
   desk(): boolean
@@ -81,6 +85,11 @@ export class Notices {
         if (s.projects && s.projects !== was.projects) this.projects(s.projects, d.slug())
         if (s.needs !== was.needs) this.badge()
       })
+      const off = d.outbox?.subscribe((s, was) => s.list !== was.list && this.badge())
+      if (off) {
+        const stop = this.stop
+        this.stop = () => (stop(), off())
+      }
       this.badge()
       void keepBadgePref(this.badgeOn())
     }
@@ -105,7 +114,7 @@ export class Notices {
 
   private badge(): void {
     if (!Notices.badgeable()) return
-    const n = this.d?.data.getState().needs.length ?? 0
+    const n = this.d ? listedWithSent(null, this.d.data.getState().needs, this.d.outbox?.getState().list ?? []).needs.length : 0
     void (this.badgeOn() && n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {})
   }
 

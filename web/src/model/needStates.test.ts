@@ -18,6 +18,7 @@ const waitOf = (x: typeof ask) => ({ id: x.id, kind: 'ask' as const, text: x.tex
 /** one of each state, as the page has the task */
 const OF: Record<NeedState, Task> = {
   answer: task({ n: 1, thread: [askWords], wait: waitOf(askWords) }),
+  answering: task({ n: 1, thread: [askWords], wait: waitOf(askWords), talked: true, going: true }),
   approve: task({ n: 1, status: 'proposed', thread: [proposal] }),
   accept: task({ n: 1, status: 'review', thread: [message({ id: 1, text: 'Finished' })] }),
   onAnswer: task({ n: 1, status: 'proposed', talked: true, thread: [proposal, ask, answer] }),
@@ -39,6 +40,16 @@ describe('the states', () => {
       expect(!!needRow(OF[s]), s).toBe(needsYou(OF[s]))
       expect(shownStatus(OF[s]).s === 'wait', s).toBe(s === 'answer')
     }
+  })
+})
+
+describe('T901 (Yadong r1529): what you sent counts at once, before Taska has it', () => {
+  test('your answer on its way: off the list, no Needs you mark, nothing for A; its card stays where the question is', () => {
+    const it = OF.answering
+    expect(needsYou(it)).toBe(false)
+    expect(shownStatus(it).s).toBe('open')
+    expect(yourStep(it)).toBeNull()
+    expect(talkPlan(it).cardId).toBe(askWords.id)
   })
 })
 

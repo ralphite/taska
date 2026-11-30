@@ -78,6 +78,17 @@ class Workers(unittest.TestCase):
         self.look(ses(WORKER, "T1 tutor", "waiting", "permission", now - 200_000))
         self.assertEqual(len([x for x in self.ws.needs(push=True) if x["kind"] == "blocked"]), 1)
 
+    def test_each_project_counts_what_home_lists(self) -> None:
+        """T901 (Yadong r1529): a session waiting on you counts in its project's count too, so Home's total is the sum."""
+        counts = lambda: {r["name"]: r["needs"] for r in self.ws.summary(lambda p: {}) if r["name"] != "default"}  # noqa: E731
+        self.assertEqual(counts(), {"sysd": 0, "other": 0})
+        now = time.time() * 1000
+        self.look(ses(WORKER, "T1 tutor", "waiting", "permission", now - 30_000))
+        self.assertEqual(counts(), {"sysd": 0, "other": 0})
+        self.look(ses(WORKER, "T1 tutor", "waiting", "permission", now - 90_000))
+        self.assertEqual(counts(), {"sysd": 1, "other": 0})
+        self.assertEqual(sum(counts().values()), len(self.ws.needs()))
+
 
 class CodexWorkers(unittest.TestCase):
     """T810 r1369: a Codex thread its manager started is found by its first instruction (it has no title), and

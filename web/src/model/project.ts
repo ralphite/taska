@@ -7,6 +7,8 @@ import type { Comment, Doc, FileRef, Input, Task, Message, NoNews, ProjectFacts,
 import { CODE_LETTER, OLD_LETTERS } from './vocab.gen'
 import { draftKey, draftTarget } from './draftTarget'
 import { isVoice, saidText, withVoice } from './voices'
+import { askRowOf, rowAnswer } from './talk'
+import type { Outgoing } from './outgoing'
 
 export interface ServerCopy {
   cursor: string
@@ -109,6 +111,30 @@ export interface TaskPatch {
   add?: Task
   /** gone at once (deleted, moved to another project) */
   gone?: boolean
+}
+
+/** What you sent on its tasks that Taska does not have yet, laid over them as Taska will have it (T901, Yadong r1529):
+ * your word since the agent's, and the questions it answers answered, so Needs you, its counts, the marks and the
+ * reminders all count it at once. What Taska refused is not laid over (it is back on your list, with why). */
+export function sentPatches(byN: ReadonlyMap<number, Task>, list: readonly Outgoing[]): TaskPatch[] {
+  const by = new Map<number, Outgoing[]>()
+  for (const o of list) {
+    if (!o.scope || o.kind === 'cancelled' || o.unsent || (o.state === 'failed' && !o.net)) continue
+    const n = Number(o.scope.slice(1))
+    if (!Number.isInteger(n) || !byN.has(n)) continue
+    by.set(n, [...(by.get(n) ?? []), o])
+  }
+  const out: TaskPatch[] = []
+  for (const [n, sent] of by) {
+    const it = byN.get(n) as Task
+    // an answer to some of the questions in a row answers those (T749): the others keep waiting
+    const of = sent.some((o) => !o.of?.length) ? null : new Set(sent.flatMap((o) => o.of ?? []))
+    const row = it.wait ? askRowOf(it.thread, it.wait.id) ?? [] : []
+    const open = row.filter((q) => !rowAnswer(it.thread, row, q))
+    const going = !!it.wait && (!of || [it.wait.id, ...open.map((q) => q.id)].every((id) => of.has(id)))
+    out.push({ n, f: { talked: true, ...(going ? { going } : {}) } })
+  }
+  return out
 }
 
 /** Stand-in numbers start here, above any real one, growing with time: a stand-in sorts after its older siblings. */

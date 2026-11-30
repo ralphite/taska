@@ -55,3 +55,8 @@ class Refused(Exception):
 
 def is_person(by: object) -> bool:
     return by in PEOPLE
+
+# A session working on a task and waiting on you needs you once it waited this long (T810), counted the same on Home and
+# in each project (T901); a push goes after BLOCKED_PUSH_MS.
+BLOCKED_NEEDS_MS = 60_000
+BLOCKED_PUSH_MS = 180_000

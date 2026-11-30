@@ -6,6 +6,7 @@ import type { ProjectModel } from './project'
 import type { Doc, RuleProposal, RuleVersion, SharedRule } from './types'
 import { dayLabel, timeOf } from './time'
 import { plural, whoName } from './words'
+import { BLOCKED_NEEDS_MS } from './vocab.gen'
 
 export const rulesDoc = (m: ProjectModel | null | undefined): Doc | undefined => m?.docs.find((d) => d.kind === 'rules')
 
@@ -160,8 +161,14 @@ export function placeDoc(r: { tab: string; place: { kind: string; d?: number } }
 /** How the box names the document a comment goes to: D4, or the rules (whose number is nobody's business). */
 export const docName = (d: Doc) => (d.kind === 'rules' ? 'the rules' : `D${d.d}`)
 
-/** What needs you in a project: the tasks waiting on you and the proposed changes to the rules (T693). */
-export const needsCount = (m: ProjectModel, needsYou: (it: ProjectModel['tasks'][number]) => boolean) => m.tasks.filter(needsYou).length + waitingProposals(rulesDoc(m)).length
+/** The sessions on a task here waiting on you a minute or longer (workspace.py blocked_on, T810): they need you. */
+export const blockedNeeds = (m: Pick<ProjectModel, 'facts' | 'byN' | 'at'>) =>
+  (m.facts.agents || []).flatMap((a) => a.blocked || []).filter((b) => b.on != null && m.byN.has(b.on) && (!b.since || m.at - b.since >= BLOCKED_NEEDS_MS)).length
+
+/** What needs you in a project: the tasks waiting on you, the proposed changes to the rules (T693), and the sessions
+ * on its tasks waiting on you (T901, Yadong r1529: counted here as on Home's list). */
+export const needsCount = (m: ProjectModel, needsYou: (it: ProjectModel['tasks'][number]) => boolean) =>
+  m.tasks.filter(needsYou).length + waitingProposals(rulesDoc(m)).length + blockedNeeds(m)
 
 // ----------------------------------------------------------------------------- a proposal on shared rules (T896)
 

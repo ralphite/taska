@@ -22,7 +22,7 @@ from ..domain import finding, includes, rules, versions
 from ..domain.model import SectionEdit
 from ..domain.text import project_title, slug_of
 from ..domain.state import ProjectState
-from ..domain.vocab import CLOSED, PROJECT_NAME, SLUG_CHARS, Refused
+from ..domain.vocab import BLOCKED_NEEDS_MS, BLOCKED_PUSH_MS, CLOSED, PROJECT_NAME, SLUG_CHARS, Refused
 from ..agent_text import reconnect as reconnect_text
 from ..infra.agent_sessions import Session, claude_desktop
 from ..infra.project_db import ProjectDb
@@ -54,6 +54,21 @@ def tally(st: ProjectState) -> Dict[str, int]:
                and not (d.n in st.tasks and st.tasks[d.n].deleted))
     return {"open": len(listed) - closed, "needs": len(needs) + len(versions.waiting(st.rules)), "closed": closed,
             "inputs": sum(1 for r in st.inputs.values() if not r.deleted), "docs": docs}
+
+
+def blocked_on(p: Project, now_ms: float, after_ms: int) -> List[Tuple[int, float, Dict[str, object]]]:
+    """The sessions working on a task of `p` and waiting on you for `after_ms` or longer (T810): (the task, since when,
+    the session's row). One rule for Home's list of what needs you and each project's count of it (T901)."""
+    out: List[Tuple[int, float, Dict[str, object]]] = []
+    for rows in p.agents.blocked.values():
+        for b in rows:
+            n, since = b.get("on"), b.get("since") or 0
+            if not isinstance(n, int) or n not in p.state.tasks or not isinstance(since, (int, float)):
+                continue
+            if since and now_ms - since < after_ms:
+                continue
+            out.append((n, since, b))
+    return out
 
 
 # T810: a worker's title starting with the code of the task it works on ("T28: the tutor skill", "T28 · …")
@@ -249,6 +264,8 @@ class Workspace:
             with p.lock:
                 row: Dict[str, Any] = {"name": name, "title": p.title, "icon": p.state.icon, **tally(p.state), **presence(p),
                                        "t": int(p.store.changed_at() * 1000)}
+                # T901 (Yadong r1529): a session waiting on you a minute counts here as on Home's list (needs below)
+                row["needs"] += len(blocked_on(p, time.time() * 1000, BLOCKED_NEEDS_MS))
                 pos = self.order.position(name)
                 if pos is not None:
                     row["pos"] = pos
@@ -400,17 +417,11 @@ class Workspace:
         for name, p in sorted(self.projects.items()):
             with p.lock:
                 st = p.state
-                for k, rows in p.agents.blocked.items():
-                    for b in rows:
-                        n, since = b.get("on"), b.get("since") or 0
-                        if not isinstance(n, int) or n not in st.tasks or not isinstance(since, (int, float)):
-                            continue
-                        if since and now_ms - since < (180_000 if push else 60_000):
-                            continue
-                        why = f": {b['waitingFor']}" if b.get("waitingFor") else ""
-                        out.append({"project": name, "ptitle": p.title, "n": n, "code": st.code(n),
-                                    "title": f"{b.get('session')} waits on you{why}", "kind": "blocked", "pri": "P1",
-                                    "t": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime((since or now_ms) / 1000))})
+                for n, since, b in blocked_on(p, now_ms, BLOCKED_PUSH_MS if push else BLOCKED_NEEDS_MS):
+                    why = f": {b['waitingFor']}" if b.get("waitingFor") else ""
+                    out.append({"project": name, "ptitle": p.title, "n": n, "code": st.code(n),
+                                "title": f"{b.get('session')} waits on you{why}", "kind": "blocked", "pri": "P1",
+                                "t": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime((since or now_ms) / 1000))})
                 for i in st.live_tasks():
                     if i.status in CLOSED or i.merged_into or i.archived:
                         continue

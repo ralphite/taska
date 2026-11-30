@@ -1,7 +1,7 @@
 // What you sent that Taska does not have yet: each input on its way, with its files, and its words as the lists show
 // them (where it is on its way, and what can be done: model/outgoingStates).
 
-import type { FileRef, Input, Message, Voice } from './types'
+import type { FileRef, Input, Message, Need, ProjectRow, Voice } from './types'
 import { voiceWords } from './voices'
 import { voiceLacks } from './voiceStates'
 import { filesLine, type UpFields } from './fileStates'
@@ -96,4 +96,23 @@ export interface OutgoingFacts {
 export function outgoingFacts(o: Outgoing, away: number, place: OutPlace): OutgoingFacts | null {
   const show = outgoingIn(o, away, place)
   return show ? { q: o.q, text: outgoingText(o) || outgoingLine(o), show, scope: o.scope, previews: o.files.flatMap((f) => (f.preview ? [f.preview] : [])) } : null
+}
+
+/** What you sent that Taska will count as answered (T901): a question's answer (all of it), or your reply on a proposal
+ * or finished work; not a cancelled note, one cancelled on its way, nor one Taska refused. */
+const counts = (o: Outgoing) => !!o.scope && o.kind !== 'cancelled' && !o.unsent && !(o.state === 'failed' && !o.net) && !o.of?.length
+
+/** The projects' counts and Home's list of what needs you, with what you sent on them laid over (T901, Yadong r1529):
+ * a task you answered is off them at once, as in the project's own list; the same lists when nothing changes. */
+export function listedWithSent<R extends Pick<ProjectRow, 'name' | 'needs'>>(rows: readonly R[] | null, needs: readonly Need[], sent: readonly Outgoing[]): { rows: readonly R[] | null; needs: readonly Need[] } {
+  const done = new Set(sent.filter(counts).map((o) => `${o.slug} ${o.scope}`))
+  if (!done.size) return { rows, needs }
+  const off = needs.filter((x) => x.kind !== 'blocked' && x.kind !== 'rules' && done.has(`${x.project} ${x.code}`))
+  if (!off.length) return { rows, needs }
+  const less = new Map<string, number>()
+  for (const x of off) less.set(x.project, (less.get(x.project) ?? 0) + 1)
+  return {
+    rows: rows && rows.map((p) => (less.has(p.name) ? { ...p, needs: Math.max(0, p.needs - (less.get(p.name) ?? 0)) } : p)),
+    needs: needs.filter((x) => !off.includes(x)),
+  }
 }

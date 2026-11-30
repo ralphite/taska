@@ -2,6 +2,7 @@
 // listed; and the others to move something to.
 
 import { useMemo } from 'react'
+import { listedWithSent } from '../model/outgoing'
 import { iconUrl } from '../model/projects'
 import { projectTones, toneOf } from '../ui/tones'
 import { useStores, useStoreValue } from './context'
@@ -12,10 +13,14 @@ export type { ListedProject }
 
 /** The projects as the sidebar lists them: this one with this page's counts, the others as last listed. */
 export function useSideProjects(slug: string): { list: ListedProject[] | null; tones: Map<string, string>; icons: Map<string, string> } {
-  const stores = useStores('data')
-  const rows = useStoreValue(stores.data, (s) => s.projects)
+  const stores = useStores('data', 'outbox')
+  const listed = useStoreValue(stores.data, (s) => s.projects)
+  const needs = useStoreValue(stores.data, (s) => s.needs)
+  const sent = useStoreValue(stores.outbox, (s) => s.list)
   const at = useStoreValue(stores.data, (s) => s.listedAt)
   const m = useProjectModel(slug)
+  // what you sent counts at once in the others too (T901)
+  const rows = useMemo(() => listedWithSent(listed, needs, sent).rows, [listed, needs, sent])
   return useMemo(() => sideProjects(rows, m, slug, at), [rows, m, slug, at])
 }
 

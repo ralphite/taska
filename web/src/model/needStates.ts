@@ -62,6 +62,8 @@ interface StateDef {
 export const NEED_STATES = {
   // an agent's question you have not answered (your words on the task or a comment on its documents answer it)
   answer: { label: 'A question to answer', listed: true, row: 'answer', mark: true, key: 'answer', card: 'question' },
+  // your answer is on its way (T901): off your list and its counts at once; its card says it waits for Taska
+  answering: { label: 'Your answer on its way', listed: false, row: null, mark: false, key: null, card: 'question' },
   // proposed or in review, and you have not spoken since the agent did
   approve: { label: 'A proposal to approve', listed: true, row: 'approve', mark: false, key: 'decide', card: 'decide' },
   accept: { label: 'Finished work to accept', listed: true, row: 'accept', mark: false, key: 'decide', card: 'decide' },
@@ -130,7 +132,7 @@ export function needOf(it: Task, going?: string | null): Need {
   if (it.wait) {
     const w = it.wait
     const msg = it.thread.find((x) => x.id === w.id) || ({ ...w, t: '', src: null } as Message)
-    return need('answer', msg, of ?? (dec ? ofStatus(dec.from) : null), of ? 'decide' : dec ? 'decided' : null)
+    return need(it.going ? 'answering' : 'answer', msg, of ?? (dec ? ofStatus(dec.from) : null), of ? 'decide' : dec ? 'decided' : null)
   }
   const last = lastAgentMessage(it) || null
   if (of && !it.talked) return need(of === 'proposal' ? 'approve' : 'accept', last)

@@ -10442,5 +10442,83 @@ export const NEXT: NextCase[] = [
   "inputs": [],
   "held": [],
   "next": 3
+ },
+ {
+  "tasks": [
+   {
+    "n": 1,
+    "code": "T1",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 1",
+    "body": "",
+    "pri": "P2",
+    "when": "now",
+    "status": "open",
+    "parent": null,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:07:34-08:00",
+    "t1": "2026-11-06T09:07:34-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   },
+   {
+    "n": 2,
+    "code": "T2",
+    "tags": [],
+    "group": false,
+    "after": [
+     1
+    ],
+    "title": "Task 2",
+    "body": "",
+    "pri": "P0",
+    "when": "now",
+    "status": "open",
+    "parent": null,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:07:35-08:00",
+    "t1": "2026-11-06T09:07:37-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   },
+   {
+    "n": 3,
+    "code": "T3",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 3",
+    "body": "",
+    "pri": "P1",
+    "when": "now",
+    "status": "open",
+    "parent": null,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:07:36-08:00",
+    "t1": "2026-11-06T09:07:36-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   }
+  ],
+  "inputs": [],
+  "held": [],
+  "next": 3
  }
 ]

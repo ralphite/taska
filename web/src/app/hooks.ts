@@ -26,9 +26,11 @@ export function useProjectRoute(): ProjectRoute | null {
 /** The project's model: the server's copy with your pending changes over it (null until its data comes). */
 export function useProjectModel(slug: string): ProjectModel | null {
   const app = useApp()
-  // subscribed to both, so a change to either draws again; the app keeps one model per copy and pending changes
+  // subscribed to all three, so a change to any draws again; the app keeps one model per copy, pending changes and
+  // what is on its way
   const copy = useStoreValue(app.stores.data, (s) => s.copies[slug])
   useStoreValue(app.stores.changes, (s) => s.list)
+  useStoreValue(app.stores.outbox, (s) => s.list)
   return copy ? app.model(slug) : null
 }
 

@@ -29,6 +29,7 @@ const UNSEEN = {
   'view.tasks[].thread[].files[].size': "an agent's file is kept without its size (commands/tasks.py _message_files)",
   'view.tasks[].thread[].typed': TYPED,
   'view.tasks[].stuck': 'only a task in progress that no session has been on for half an hour (T898: services.watch)',
+  'view.tasks[].going': "the page's model marks a task whose answer is on its way there (T901); never sent",
   'view.tasks[].wait.files[].voice': VOICE,
   'view.tasks[].wait.files[].size': "an agent's file is kept without its size",
   'view.inputs[].files[].voice': VOICE,
