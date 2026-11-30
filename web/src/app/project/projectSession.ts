@@ -8,7 +8,7 @@ import { routeSlug } from '../../model/route'
 import type { ViewAnswer } from '../../model/types'
 import type { BoxStore } from '../../stores/box'
 import type { DataStore } from '../../stores/data'
-import type { DocTicksStore } from '../../stores/docTicks'
+import type { FormFillStore } from '../../stores/formFill'
 import type { DraftsStore } from '../../stores/drafts'
 import type { TaskViewStore } from '../../stores/taskView'
 import type { KeptEditsStore } from '../../stores/keptEdits'
@@ -28,7 +28,7 @@ export interface ProjectSessionDeps {
   presence: Presence
   model(slug: string): ProjectModel | null
   /** what starts afresh with each project */
-  fresh: { ui: UiStore; taskView: TaskViewStore; keptEdits: KeptEditsStore; docTicks: DocTicksStore; box: BoxStore; drafts: DraftsStore; pictureSizes: PictureSizes; keptNotes: KeptNotes; notices: Notices }
+  fresh: { ui: UiStore; taskView: TaskViewStore; keptEdits: KeptEditsStore; forms: FormFillStore; box: BoxStore; drafts: DraftsStore; pictureSizes: PictureSizes; keptNotes: KeptNotes; notices: Notices }
   /** Taska's code is newer than this page's */
   server(s: ServerCopy['server']): void
   /** what waits for Taska goes now: when the window is back, when Taska answers again, when the network is back */
@@ -101,7 +101,7 @@ export class ProjectSession {
     f.ui.getState().reset(slug)
     f.taskView.getState().show(slug)
     f.keptEdits.getState().show(slug)
-    f.docTicks.getState().show(slug)
+    f.forms.getState().show(slug)
     void f.pictureSizes.load(slug)
     f.box.getState().show(slug)
     f.keptNotes.reset()

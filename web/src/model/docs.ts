@@ -2,7 +2,6 @@
 // "key#12"), which are resolved, which hold an agent's word you have not seen, the contents of a long one, whether its
 // first paragraph is its title, and what a comment written now goes to.
 
-import { userWord } from './tasks'
 import { codeOf, liveN, type ProjectModel } from './project'
 import type { Block, Comment, Doc, Task } from './types'
 
@@ -89,9 +88,10 @@ export function blockKeys(d: Doc): string[] {
 
 /** The task's latest question points at this document, and you replied on the task instead of picking in it. */
 export function skipped(d: Doc, it: Task | undefined): boolean {
-  const asks = (it?.thread || []).filter((x) => x.kind === 'ask' && new RegExp(`\\bD${d.d}\\b`).test(x.text))
-  const x = asks.at(-1)
-  return !!(it && x && it.thread.slice(it.thread.indexOf(x) + 1).some(userWord))
+  // T910, by the records: its forms not answered, and an ask of the task since it was written, without a form of its
+  // own, answered by your words
+  if (!it || !d.form?.length || d.answer) return false
+  return it.thread.some((x) => x.kind === 'ask' && !x.form?.length && x.t >= d.t0 && x.state === 'answered')
 }
 
 /** The document's text as its editor shows it: its title as the first line (a web page is its HTML). */

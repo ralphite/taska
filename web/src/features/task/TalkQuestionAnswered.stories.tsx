@@ -3,15 +3,25 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Frames } from '../../stories/Frames'
 import { T, task, message } from '../../stories/fixtures'
 import { talkOf } from '../../stories/taskPage'
-import { CHECKS, answered, ask, at, said } from '../../stories/talkQuestionFixtures'
+import { CHECKS, answerWith, answered, ask, at, repliedTo } from '../../stories/talkQuestionFixtures'
+import { many, one, withForms, words } from '../../stories/formFixtures'
+
+const SEVERAL = withForms('Two things before I ship:', [
+  one('fallback', 'Keep the old page as a fallback?', ['Yes', 'No']),
+  one('today', 'Ship it today?', ['Yes', 'No']),
+  many('where', 'Where should I check it first?', ['Phone', 'Desktop', 'Tablet']),
+  words('note', 'Anything else before it goes?'),
+])
 
 export default { title: 'UI/Task pane/Talk/Message/Question/Answered' } satisfies Meta
 type Story = StoryObj
 
 export const Answered = at(answered)
 export const AnsweredPointerOnItModify: Story = { ...at(answered), name: 'Pointer on it: Edit', parameters: { pseudo: { hover: ['.group\\/form'] } } }
-export const ChecklistAnswered: Story = { ...at([ask(CHECKS), said('✓ CSV\n✓ JSON')]), name: 'A checklist answered' }
-export const NoChoicesAnsweredByYourWords: Story = { ...at([ask('Should the old export stay for a while?'), said('A week, then remove it.')]), name: 'No choices, answered by your words' }
+export const ChecklistAnswered: Story = { ...at(answerWith(ask(CHECKS), { formats: [0, 2] })), name: 'A checklist answered' }
+/** T910: several questions answered, each its own value; your words with them show as your message */
+export const SeveralAnsweredWithWords: Story = { ...at(answerWith(ask(SEVERAL), { fallback: 0, today: 1, where: [0, 1], note: 'Keep the old page a week.' }, 'And tell me when it is out.')), name: 'Several questions answered, with your words' }
+export const NoChoicesAnsweredByYourWords: Story = { ...at(repliedTo(ask('Should the old export stay for a while?'), 'A week, then remove it.')), name: 'No choices, answered by your words' }
 export const AnsweredApproveBesideIt: Story = { ...at(answered, { status: 'proposed', by: 'claude-code' }), name: 'Approve beside it' }
 /** the desktop (the phone has no pointer) */
 export const AnsweredPointerOnApprove: Story = {

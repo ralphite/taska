@@ -67,7 +67,7 @@ export class InputSender {
         const files = o.files.filter(isUp)
         const text = o.text // what was typed; a voice note's words are its own (T682), those you left in the box with it
         const words = wordsByFile(o.words, files)
-        if (!text && !files.length) {
+        if (!text && !files.length && !o.answers?.length) {
           this.store.getState().remove(o.q)
           continue
         }
@@ -79,7 +79,7 @@ export class InputSender {
             scope: o.scope,
             q: o.q,
             ...(o.kind ? { kind: o.kind } : {}),
-            ...(o.of?.length ? { of: o.of } : {}),
+            ...(o.answers?.length ? { answers: o.answers } : {}),
             files: files.map(({ f, name, mime, size, at }) => ({ f, name, mime, size, ...(at != null ? { at } : {}) })),
             ...(Object.keys(words).length ? { words } : {}),
           }

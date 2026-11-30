@@ -443,7 +443,7 @@ function writeRules(w: Work, md: string): void {
 // -- one preview per command ----------------------------------------------------------------------------------------
 
 /** Nothing the page shows changes at once: in Deleted, the organizer's, an agent's or Taska's own, or the server's
- * answer brings it (a version, a proposal decided, a comment back, ticks in the text). */
+ * answer brings it (a version, a proposal decided, a comment back). */
 const later = () => {}
 
 const PREVIEW: { [K in Op]: (w: Work, c: CommandOf<K>) => void } = {
@@ -469,7 +469,6 @@ const PREVIEW: { [K in Op]: (w: Work, c: CommandOf<K>) => void } = {
   ack: (w, c) => c.ids.forEach((id) => w.input(id, { acked: true })),
   rescope,
   doc: writeDoc,
-  dticks: later,
   dc: comment,
   ddel: (w, c) => (c.on ?? true) && w.docs.get(c.d)?.kind !== 'rules' && w.doc({ d: c.d, gone: true }),
   dmove: moveDoc,

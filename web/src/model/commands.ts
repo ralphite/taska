@@ -4,7 +4,7 @@
 // api/samples.gen.ts lists what each server handler reads (tools/api_samples.py writes it); api/commands.test.ts holds
 // this list to that one.
 
-import type { Kind, Pri, Status, When } from './types'
+import type { Answered, Kind, Pri, Status, When } from './types'
 
 /** A file a command brings along, uploaded first (POST /api/file): Taska's name for it, and what the page knows. */
 export interface SentFile {
@@ -46,13 +46,6 @@ export interface SectionEdit {
   after?: string
 }
 
-/** A tick of a choice in a document: the list's block (its key and which of the same), its text with the ticks. */
-export interface Tick {
-  key: string
-  occ?: number
-  text: string
-}
-
 /** Every command takes the input it came from (`src`; commands/run.py reads it for each one). */
 interface From {
   src?: string
@@ -76,7 +69,7 @@ export type Command = From &
     | { op: 'hide'; ref: string; id: number; on?: boolean }
     | { op: 'due'; ref: string; today: string }
     // what you said (commands/inputs.py)
-    | { op: 'input'; text?: string; files?: SentFile[]; scope?: string | null; kind?: 'answer' | 'cancelled'; of?: number[]; q?: string; words?: SentWords }
+    | { op: 'input'; text?: string; files?: SentFile[]; scope?: string | null; kind?: 'answer' | 'cancelled'; answers?: Answered[]; q?: string; words?: SentWords }
     | { op: 'send' | 'delete' | 'restore'; id: string }
     | { op: 'correct'; id: string; wrong: string; right: string; v?: number }
     | { op: 'amend'; id: string; mode: 'edit' | 'append'; v?: number; text?: string; files?: SentFile[]; words?: SentWords; places?: Record<string, number> }
@@ -84,7 +77,6 @@ export type Command = From &
     | { op: 'rescope'; id: string; to: string }
     // documents (commands/docs.py)
     | { op: 'doc'; md: string; d?: number; ref?: string; title?: string; fmt?: 'html' }
-    | { op: 'dticks'; d: number; ticks: Tick[] }
     | { op: 'dc'; d: number; key?: string; para?: number | string; pick?: number | string; quote?: string; text?: string; files?: SentFile[]; words?: SentWords; th?: number }
     | { op: 'ddel'; d: number; on?: boolean }
     | { op: 'dmove'; d: number; to: string }
@@ -137,7 +129,6 @@ export const OPS = {
   ack: true,
   rescope: true,
   doc: true,
-  dticks: true,
   dc: true,
   ddel: true,
   dmove: true,

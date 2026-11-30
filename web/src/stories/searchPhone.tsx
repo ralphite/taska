@@ -142,7 +142,7 @@ const Foot = ({ children }: { children: ReactNode }) => (
 function PageBox({ m = SHOP, at }: { m?: ProjectModel; at: string }) {
   const route = parseRoute(`/p/shop/${at}`, '')
   if (route.page !== 'project') throw new Error('not a project')
-  const role = boxRole(m, route, false, 'Shop', null, { reply: null, quote: null, sel: new Set() }, { mine: {}, going: {}, open: new Set() })
+  const role = boxRole(m, route, false, 'Shop', null, { reply: null, quote: null, sel: new Set() }, () => '')
   const shown = shownBox(role, { mode: null, text: '', key: 'here', recordingFor: null })
   return (
     <Foot>

@@ -9,9 +9,9 @@ import { becameOf, madeFrom } from '../../model/became'
 import { laterOn } from '../../model/time'
 import type { Command } from '../../model/commands'
 import { codeOf, docsOf, filesOf, findRef, liveN, sourceCount, type ProjectModel } from '../../model/project'
-import { ticksNotSent } from '../../model/docTicks'
+import { askTarget } from '../../model/forms'
 import { holdsUp, lastAgentMessage, waitsFor, workNews } from '../../model/tasks'
-import { answerPicks, latestMessage } from '../../model/talk'
+import { latestMessage } from '../../model/talk'
 import type { Task } from '../../model/types'
 import { inTab, tabOf } from '../../model/visible'
 import type { Tab } from '../../model/words'
@@ -39,9 +39,9 @@ export function openTaskMenu(app: Pick<App, 'sheets'>, desk: boolean, n: number,
 
 export function TaskPageContainer({ it, m, slug, tab, desk, left = null, bare = false, preview = false, onTalk }: { it: Task; m: ProjectModel; slug: string; tab: Tab; desk: boolean; /** in two columns, its document on the left */ left?: ReactNode; bare?: boolean; /** the search's preview of it: read only, not counted as seen or opened */ preview?: boolean; /** its talk's element, for the pane's button to its end (T716) */ onTalk?(el: HTMLElement | null): void }) {
   const app = useServices('answers', 'box', 'docs', 'fields', 'inputs', 'taskEdits', 'tasks', 'nav', 'runner', 'seen', 'sheets', 'toasts')
-  const stores = useStores('data', 'docTicks', 'grips', 'taskView', 'keptEdits', 'outbox', 'recent', 'ui')
+  const stores = useStores('data', 'forms', 'grips', 'taskView', 'keptEdits', 'outbox', 'recent', 'ui')
   const projects = useStoreValue(stores.data, (s) => s.projects)
-  const ticks = useStoreValue(stores.docTicks, (s) => s)
+  useStoreValue(stores.forms, (s) => s) // the forms being answered: drawn from it
   // the search's preview is always one column, whatever the page's own layout (r1070)
   const duo = useStoreValue(stores.ui, (s) => s.duo) && desk && !preview
   const view = useStoreValue(stores.taskView, (s) => s)
@@ -69,16 +69,12 @@ export function TaskPageContainer({ it, m, slug, tab, desk, left = null, bare = 
     if (!preview) stores.recent.getState().saw({ project: slug, kind: 'tasks', n, code: ref, title: it.title, status: it.status, pri: it.pri })
   }, [stores, preview, slug, n, ref, it.title, it.status, it.pri])
 
-  // the open question's choices: picked here, or before a reload (kept by their words)
-  void view.choice
-  const picked = app.answers.picked(it)
-  const choosing = { picked, pick: (i: number) => app.answers.pick(it, i) }
-
   const shown = inTalk(it.thread, m.byId)
   const mine = outbox.filter((o) => o.slug === slug && o.scope === ref && !shown.has(o.q))
+  // an answer on its way (T910: what it answers, by ask), and where it is as its card says it
   const answering = mine.filter((o) => o.kind === 'answer').flatMap((o) => {
     const card = outgoingIn(o, away, 'card')
-    return card ? [{ text: o.text, card, ...(o.of?.length ? { of: o.of } : {}) }] : []
+    return card ? [{ answers: o.answers ?? [], card }] : []
   }).at(-1)
   const outgoing: Outgoing[] = mine
     .filter((o) => !(o.kind === 'answer' && !o.files.length))
@@ -101,12 +97,12 @@ export function TaskPageContainer({ it, m, slug, tab, desk, left = null, bare = 
     url: world.url,
     opened: view.opened,
     latest: latestMessage(it),
-    choosing,
+    // an ask's form as it shows now: being answered (kept over a reload), answered, or on its way
+    form: (x) => app.answers.askNow(slug, x),
   }
   const facts: TalkFacts = {
     inputs: m.byId,
     peeking: view.peeking,
-    reask: view.reask,
     going: answering ?? null,
     outgoing,
     became: (id) => {
@@ -131,7 +127,7 @@ export function TaskPageContainer({ it, m, slug, tab, desk, left = null, bare = 
       return { ...s, text: news?.text ?? '', age: news?.age ?? '' }
     }),
     docs: docsOf(m, n),
-    docWaiting: Object.fromEntries(docsOf(m, n).map((d) => [d.d, ticksNotSent(ticks, d)])),
+    docWaiting: Object.fromEntries(docsOf(m, n).map((d) => [d.d, app.answers.docNotSent(slug, d)])),
     remodify: view.remodify === n,
     editing: view.editing === n,
     editDraft: kept.edits[n] ?? null,
@@ -163,13 +159,10 @@ export function TaskPageContainer({ it, m, slug, tab, desk, left = null, bare = 
     },
     cancelModify: () => iv().setRemodify(null),
     sendAnswer: () => void app.answers.send(m, slug, it),
-    sendRow: (_k, of, text) => app.answers.sendRow(m, slug, it, of, text),
-    reask: (k, id) => {
-      const x = it.thread.find((y) => y.id === id)
-      if (!x) return
-      iv().startReask(id, { n: k, picked: new Set(answerPicks(it.thread, x, answering?.text ?? null) ?? []) })
-    },
-    cancelReask: () => iv().endAnswer(),
+    sendRow: (_k, answers) => app.answers.sendRow(m, slug, it, answers),
+    fill: (x, id, f) => app.answers.fill(app.answers.askNow(slug, x), askTarget(x.id), id, f),
+    reask: (_k, id) => app.answers.edit(askTarget(id)),
+    cancelReask: (id) => app.answers.cancel(askTarget(id)),
     set: (field, v) => {
       if (field === 'archived') {
         void app.tasks.change(n, 'archived', v)

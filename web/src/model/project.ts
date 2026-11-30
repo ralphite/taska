@@ -3,11 +3,10 @@
 // place.
 
 import { closed } from './tasks'
-import type { Comment, Doc, FileRef, Input, Task, Message, NoNews, ProjectFacts, ServerFacts, ViewAnswer, Voice } from './types'
+import type { Answered, Comment, Doc, FileRef, Input, Task, Message, NoNews, ProjectFacts, ServerFacts, ViewAnswer, Voice } from './types'
 import { BLOCKED_NEEDS_MS, CODE_LETTER, OLD_LETTERS } from './vocab.gen'
 import { draftKey, draftTarget } from './draftTarget'
 import { isVoice, saidText, withVoice } from './voices'
-import { askRowOf, rowAnswer } from './talk'
 import { answersAll, onItsWay, type Outgoing } from './outgoing'
 
 export interface ServerCopy {
@@ -127,13 +126,15 @@ export function sentPatches(byN: ReadonlyMap<number, Task>, list: readonly Outgo
   return [...by].map(([n, sent]) => ({ n, f: { talked: true, ...(byN.get(n)?.wait && sent.some(answersAll) ? { going: true } : {}) } }))
 }
 
-/** Whether your answer to the questions `of` in `it`'s row, with your answers to others in it still on their way
- * (`earlier`), leaves none of them open (T749): that answer is the `last` (T914). */
-export function closesRow(it: Task, of: readonly number[], earlier: readonly Outgoing[]): boolean {
-  if (!it.wait) return false
-  const row = askRowOf(it.thread, it.wait.id) ?? []
-  const got = new Set([...of, ...earlier.filter(onItsWay).flatMap((o) => o.of ?? [])])
-  return [it.wait.id, ...row.filter((q) => !rowAnswer(it.thread, row, q)).map((q) => q.id)].every((id) => got.has(id))
+/** Whether your answer naming these asks of `it`, with your answers on the task still on their way (`earlier`), leaves
+ * one of its asks open (T749): then it is `partial` and the task still waits on you (T914). Words naming no ask, then
+ * or before, answer every open ask (domain/asks.py settle). */
+export function leavesOpen(it: Task, answers: readonly Answered[], earlier: readonly Outgoing[]): boolean {
+  const named = (list: readonly Answered[] | undefined) => (list ?? []).flatMap((a) => (a.msg != null ? [a.msg] : []))
+  const before = earlier.filter(onItsWay)
+  if (!named(answers).length || before.some((o) => !named(o.answers).length)) return false
+  const got = new Set([...named(answers), ...before.flatMap((o) => named(o.answers))])
+  return it.thread.some((x) => x.state === 'open' && !got.has(x.id))
 }
 
 /** Stand-in numbers start here, above any real one, growing with time: a stand-in sorts after its older siblings. */

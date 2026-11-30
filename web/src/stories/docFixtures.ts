@@ -3,6 +3,7 @@
 
 import type { Comment, Doc } from '../model/types'
 import { T } from './fixtures'
+import { many, one, withForms } from './formFixtures'
 
 const at = (min: number) => new Date(Date.parse(T) - min * 60_000).toISOString()
 
@@ -64,26 +65,27 @@ export const LONG = doc({
   resolved: {},
 })
 
-/** A document with choices to tick: several formats, and one week. */
+/** A document with forms to answer (T910): several formats to pick, then the week, with words between. */
+const FORMATS = withForms('', [many('formats', 'Which formats should the export offer?', ['CSV', 'Excel', 'JSON'])])
+const WEEK = withForms('', [one('week', 'When should it ship?', ['This week', 'Next week'])])
 export const CHOICES = doc({
   d: 14,
   title: 'Export formats',
+  md: `# Export formats\n\nThe export writes what the list shows.\n\n${FORMATS.text}\n\nThen the week:\n\n${WEEK.text}`,
+  form: [{ at: 0, questions: FORMATS.form[0].questions }, { at: 1, questions: WEEK.form[0].questions }],
   blocks: [
     { key: 'title', kind: 'heading', text: '# Export formats', comments: [] },
-    { key: 'p1', kind: 'para', text: 'Which formats should the export offer?', comments: [] },
-    { key: 'l1', kind: 'list', text: '- [ ] CSV\n- [ ] Excel\n- [ ] JSON', comments: [] },
-    { key: 'p2', kind: 'para', text: 'When should it ship?', comments: [] },
-    { key: 'l2', kind: 'list', text: '- ( ) This week\n- ( ) Next week', comments: [] },
+    { key: 'p1', kind: 'para', text: 'The export writes what the list shows.', comments: [] },
+    { key: 'f1', kind: 'code', text: FORMATS.text, comments: [] },
+    { key: 'p2', kind: 'para', text: 'Then the week:', comments: [] },
+    { key: 'f2', kind: 'code', text: WEEK.text, comments: [] },
   ],
   detached: [],
   whole: [],
   resolved: {},
 })
-/** Its choices sent: CSV and JSON, this week. */
-export const CHOICES_SENT = doc({
-  ...CHOICES,
-  blocks: CHOICES.blocks.map((b) => (b.key === 'l1' ? { ...b, text: '- [x] CSV\n- [ ] Excel\n- [x] JSON' } : b.key === 'l2' ? { ...b, text: '- (x) This week\n- ( ) Next week' } : b)),
-})
+/** Its forms answered: CSV and JSON, this week. */
+export const CHOICES_SENT = doc({ ...CHOICES, answer: { values: { formats: [0, 2], week: 0 }, reply: 40, t: T } })
 
 const part = (id: string) => `h:[id='${id}']`
 /** A web page an agent wrote, with comments on its parts (one on a part the page no longer has). */

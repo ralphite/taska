@@ -8,6 +8,7 @@ import { deskSlots, type Slot } from '../../model/actions'
 import { TASK_ACTS, actTip } from '../../model/taskActs'
 import { needsYou, shownStatus, talkPlan } from '../../model/needStates'
 import { docNotes } from '../../model/talk'
+import { goingOf } from '../../model/forms'
 import { REACH_WORDS } from '../../model/reach'
 import type { Doc, FileRef, Task } from '../../model/types'
 import { Kbd, SectionHead } from '../../ui/bits'
@@ -292,11 +293,11 @@ export function TaskPage({ it, f, env, facts, on, talkRef, duo = false, left = n
 /** The task's talk: its messages and documents' comments in time, and the card that waits on you where its message
  * is (heading the talk when it has none of its own, after it when nothing was said). */
 export function TaskTalk({ it, f, env, facts, on }: { it: Task; f: TaskFacts; env: TalkEnv; facts: TalkFacts; on: TaskEvents }) {
-  const plan = talkPlan(it, { going: facts.going?.text ?? null })
+  const going = facts.going ? goingOf(facts.going.answers) : null
+  const plan = talkPlan(it, { going })
   const notes = docNotes(f.docs)
   const top = plan.first && (plan.thread.length > 0 || notes.length > 0)
-  const rowGoing = facts.going?.of?.length ? { of: facts.going.of, card: facts.going.card } : null
-  const card = <NeedsCard it={it} env={env} on={on} remodify={f.remodify} going={facts.going?.of?.length ? null : (facts.going?.text ?? null)} rowGoing={rowGoing} />
+  const card = <NeedsCard it={it} env={env} on={on} remodify={f.remodify} going={going} rowGoing={facts.going} />
   return (
     <>
       {plan.thread.length || notes.length ? (

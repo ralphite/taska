@@ -1,5 +1,5 @@
 // The desktop's keys and panes (D20 section 4.3), and documents with comments in place (section 2.5).
-// guards: src/features/ src/pages/ src/ui/ src/app/keys.ts src/app/actions.ts src/app/docs/ src/app/page/ src/model/docs.ts src/model/docTicks.ts src/model/markdown.ts
+// guards: src/features/ src/pages/ src/ui/ src/app/keys.ts src/app/actions.ts src/app/docs/ src/app/page/ src/model/docs.ts src/model/forms.ts src/model/markdown.ts
 import { createHash } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { LOOP, isDesk, open, project } from './seed'

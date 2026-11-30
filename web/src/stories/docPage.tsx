@@ -13,8 +13,8 @@ import { Lasso } from '../features/docs/Lasso'
 import { WebThread, type DocEnv } from '../features/docs/Thread'
 import { WebPage } from '../features/docs/WebPage'
 import { editFacts, factsOf, webFacts } from '../features/docs/docFacts'
-import { tickText, tickedBlock, type TickState } from '../model/docTicks'
-import { blockKeys } from '../model/docs'
+import { answeredCount, fillingOf, formNow, formSig, questionsOf, withFill, type Filling } from '../model/forms'
+import { plural } from '../model/words'
 import { findRef } from '../model/project'
 import { clock } from '../model/time'
 import type { Doc, Task } from '../model/types'
@@ -32,7 +32,7 @@ const LEVELS = [0.3, 0.75, 0.5, 0.95, 0.4, 0.65, 0.2, 0.85, 0.55, 0.35, 0.9, 0.6
 export const recMeter = (desk: boolean) => <RecBar time={clock(2000)} levels={LEVELS.slice(-(desk ? PLACE_LEVELS.desk : PLACE_LEVELS.phone))} />
 
 /** A document's handlers, each in the Actions panel (stories that draw a document's part alone). */
-export const docOn: DocEvents = acts('Document', ['copyDoc', 'ref', 'picture', 'play', 'words', 'view', 'edit', 'move', 'takeOff', 'remove', 'menu', 'resolve', 'reply', 'goTask', 'toggle', 'away', 'pick', 'say', 'sayCancel', 'sayCheck', 'saySend', 'type', 'moveDoc', 'deleteDoc', 'circle', 'editDoc', 'tick', 'modifyTicks', 'sendTicks'] as const)
+export const docOn: DocEvents = acts('Document', ['copyDoc', 'ref', 'picture', 'play', 'words', 'view', 'edit', 'move', 'takeOff', 'remove', 'menu', 'resolve', 'reply', 'goTask', 'toggle', 'away', 'pick', 'say', 'sayCancel', 'sayCheck', 'saySend', 'type', 'moveDoc', 'deleteDoc', 'circle', 'editDoc', 'fill', 'editForm', 'cancelForm', 'sendForm'] as const)
 
 /** How you have the document open, and what is going on around it. */
 export interface DocHere {
@@ -51,7 +51,9 @@ export interface DocHere {
   speaking?: { key: string | null; bar: boolean }
   /** a web page's part spoken about */
   spoken?: { key: string; text: string }
-  ticks?: Partial<TickState>
+  /** its forms filled in here and not sent (T910); `again`: answered, opened to answer again (Edit) */
+  filled?: Filling
+  again?: boolean
   /** comments in the box not sent yet */
   notSent?: NotSent[]
   /** when you last saw each thread ("since": anything after is new) */
@@ -82,7 +84,7 @@ export const envOf = (m: ReturnType<typeof modelOf>, desk: boolean): DocEnv => {
 
 export const docAt = (d: Doc, desk: boolean, h: DocHere = {}) => <LiveDoc d={d} desk={desk} h={h} />
 
-const docActs = acts('Document', ['ref', 'edit', 'move', 'takeOff', 'remove', 'menu', 'resolve', 'goTask', 'saySend', 'sayCheck', 'moveDoc', 'deleteDoc', 'copyDoc', 'editDoc', 'sendTicks'] as const, {
+const docActs = acts('Document', ['ref', 'edit', 'move', 'takeOff', 'remove', 'menu', 'resolve', 'goTask', 'saySend', 'sayCheck', 'moveDoc', 'deleteDoc', 'copyDoc', 'editDoc', 'sendForm'] as const, {
   goTask: 'Task page',
   edit: 'Input box › Commenting on a document › Sent and not sent',
   move: 'Move and pick',
@@ -104,7 +106,10 @@ function LiveDoc({ d, desk, h }: { d: Doc; desk: boolean; h: DocHere }) {
   const [v, setV] = useState({ threads: new Set(h.threads), sel: new Set(h.sel), quote: h.quote ?? null, reply: h.reply ?? null, circle: !!h.circle, typing: !!h.typing })
   const [inspect, setInspect] = useState(!!h.inspect)
   const [full, setFull] = useState(!!h.full)
-  const [ticks, setTicks] = useState<TickState>({ mine: {}, going: {}, open: new Set(), ...h.ticks })
+  // its forms as you answer them, as the page keeps them (stores/formFill)
+  const qs = questionsOf(d.form)
+  const [filled, setFilled] = useState<Filling | null>(h.filled ? { ...fillingOf(qs), ...h.filled } : null)
+  const [again, setAgain] = useState(!!h.again)
   const [asked, setAsked] = useState(h.asked ?? {})
   const [speaking, setSpeaking] = useState(h.speaking ?? (h.spoken ? { key: h.spoken.key, bar: false, quote: h.spoken.text } : h.selected?.recording ? { key: h.selected.key, bar: true, quote: h.selected.words } : null))
   const seen = h.seen ?? { since: T }
@@ -136,7 +141,9 @@ function LiveDoc({ d, desk, h }: { d: Doc; desk: boolean; h: DocHere }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- what is selected when it is drawn, once
   }, [])
   const env = { ...env0, play: media.play }
-  const facts = factsOf(m, d, v, seen, desk, asked, speaking, ticks, h.notSent ?? [])
+  const form = qs.length ? formNow(qs, d.answer, filled ? { sig: formSig(qs), filling: filled } : undefined, again, null) : null
+  const waiting = filled && form?.filling && answeredCount(qs, form.filling) ? `${plural(answeredCount(qs, form.filling), 'answer')} not sent` : ''
+  const facts = factsOf(m, d, v, seen, desk, asked, speaking, form, waiting, h.notSent ?? [])
   const web = d.fmt === 'html'
   // the page's docs.pick, toggle, away, reply and type
   const pick = (key: string, quote: string | null, by: 'button' | 'tap') => {
@@ -173,16 +180,10 @@ function LiveDoc({ d, desk, h }: { d: Doc; desk: boolean; h: DocHere }) {
     saySend: stopSaying(docActs.saySend),
     type: () => setV({ ...v, typing: true }),
     circle: () => setV({ ...v, circle: !v.circle, ...(!v.circle ? { quote: null } : {}) }),
-    tick: (tk, i) => {
-      const b = d.blocks[blockKeys(d).indexOf(tk)]
-      const next = b ? tickedBlock(tickText(ticks, d.d, tk, b.text), i) : null
-      if (!b || next == null) return
-      const of = { ...ticks.mine[d.d] }
-      if (next === b.text) delete of[tk]
-      else of[tk] = next
-      setTicks({ ...ticks, mine: { ...ticks.mine, [d.d]: of } })
-    },
-    modifyTicks: (tk) => setTicks({ ...ticks, open: new Set([...ticks.open, `${d.d} ${tk}`]) }),
+    fill: (id, f) => form?.filling && setFilled(withFill(form.filling, id, f)),
+    editForm: () => setAgain(true),
+    cancelForm: () => (setAgain(false), setFilled(null)),
+    sendForm: () => (setFilled(null), docActs.sendForm()),
     // the desktop's Delete asks again; pressed again it deletes (Taska)
     deleteDoc: () => (asked[deleting] ? docActs.deleteDoc() : setAsked({ ...asked, [deleting]: 1 })),
   }

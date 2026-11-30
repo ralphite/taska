@@ -9,7 +9,7 @@ import { sentPatches } from './project'
 import type { Need, Task } from './types'
 
 const out = (scope: string, f: Partial<Outgoing> = {}): Outgoing => ({ q: 'q' + scope, slug: 'p', text: 'Yes', scope, files: [], t: 1, state: 'waiting', tries: 0, ...f })
-const ask = message({ id: 2, kind: 'ask', text: 'Keep the old export?' })
+const ask = message({ id: 2, kind: 'ask', text: 'Keep the old export?', state: 'open' })
 const asked = task({ n: 1, thread: [ask], wait: { id: 2, kind: 'ask', text: ask.text, by: ask.by, files: [] } })
 const proposed = task({ n: 2, status: 'proposed', thread: [message({ id: 1, kind: 'propose', text: 'Add a CSV export' })] })
 const byN = new Map<number, Task>([[1, asked], [2, proposed]])
@@ -31,10 +31,10 @@ describe('in the project', () => {
     expect(needsYou(laid([out('T1', { kind: 'cancelled' })]).get(1) as Task)).toBe(true)
     expect(needsYou(laid([out('T1', { unsent: true })]).get(1) as Task)).toBe(true)
   })
-  test('an answer to another question in a row leaves the one still waiting', () => {
-    expect(needsYou(laid([out('T1', { kind: 'answer', of: [9] })]).get(1) as Task)).toBe(true)
-    // the last one still open is marked so when it is sent (model/project closesRow, T914)
-    expect(needsYou(laid([out('T1', { kind: 'answer', of: [2], last: true })]).get(1) as Task)).toBe(false)
+  test('an answer to another question in a row leaves the one still waiting; one naming none answers them all', () => {
+    expect(needsYou(laid([out('T1', { kind: 'answer', answers: [{ msg: 9, words: 'x' }], partial: true })]).get(1) as Task)).toBe(true)
+    expect(needsYou(laid([out('T1', { kind: 'answer', answers: [{ msg: 2, words: 'x' }] })]).get(1) as Task)).toBe(false)
+    expect(needsYou(laid([out('T1', { kind: 'answer', answers: [{ d: 3, values: { a: 0 } }] })]).get(1) as Task)).toBe(false)
   })
 })
 

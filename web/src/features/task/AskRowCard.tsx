@@ -1,90 +1,77 @@
 // T749 (D132): an agent's questions in a row, one card where the last of them is. A question a page, 1 · 2 · 3 above
-// it (a tick once answered, a tap goes back to it); a pick turns to the next question still to answer; Send sends what
-// is answered so far as one reply, a line a question ("- question → ✓ choice"), naming them, and the others keep
-// waiting. All answered: the card greys, Edit answers again. The prototype was Prototype/Several questions (T749).
+// it (a tick once answered, a tap goes back to it); answering a page's one-pick questions turns to the next question
+// still to answer; Send sends what is answered so far as one reply, naming the asks it answers (T910: with their
+// values), and the others keep waiting. All answered: the card greys, Edit answers again. Each ask's form is answered
+// as anywhere else (env.form: kept over a reload); an ask with no form, by words written here.
 
 import { useEffect, useState } from 'react'
 import { lastAgentMessage } from '../../model/tasks'
-import { complete, formOf, pickedOf, questionOf, toggled } from '../../model/askForm'
-import { choiceLabels } from '../../model/markdown'
+import { answeredCount, valuesOf, type Fill } from '../../model/forms'
 import { NEED_STATES, needOf } from '../../model/needStates'
 import type { OutShow } from '../../model/outgoingStates'
-import { rowAnswer } from '../../model/talk'
-import type { Task, Message } from '../../model/types'
+import type { Answered, Task, Message } from '../../model/types'
 import { Kbd } from '../../ui/bits'
 import { Icon } from '../../ui/Icon'
-import { Rich } from '../../ui/Markdown'
 import { DECIDED_ON, FIELD, MODIFY_LINK, NEED, PRIMARY_BASE, SECOND, chosenTone } from '../../ui/tones'
 import { KeepBtn, msgName, type CardEvents } from './NeedsCard'
 import { NeedFrame } from '../../ui/NeedFrame'
+import { AskWords } from './AskWords'
 import type { TalkEnv } from './talkEnv'
-
-/** what a question asks: its first line */
-const asked = (x: Message) => x.text.split('\n')[0].trim()
-
-interface Mine {
-  picked: ReadonlySet<number>
-  words: string
-}
-
-/** your one reply to the questions sent: a line each, the question and what you chose or wrote */
-const replyOf = (qs: readonly Message[], mine: readonly Mine[]) =>
-  qs
-    .map((x, i) => {
-      const ls = choiceLabels(x.text).map((l) => l.trim())
-      const said = ls.length ? [...mine[i].picked].sort((a, b) => a - b).map((k) => `✓ ${ls[k]}`).join(' ') : mine[i].words.trim().replace(/\s*\n\s*/g, ' ')
-      return `- ${asked(x)} → ${said}`
-    })
-    .join('\n')
 
 export function AskRowCard({ it, row, env, on, going = null }: {
   it: Task
   row: readonly Message[]
   env: TalkEnv
   on: CardEvents
-  /** your answer to some of them on its way: which, and where it is */
-  going?: { of: readonly number[]; card: OutShow } | null
+  /** your answer to some of them on its way: what it answers, and where it is */
+  going?: { answers: readonly Answered[]; card: OutShow } | null
 }) {
-  const answers = row.map((x) => rowAnswer(it.thread, row, x))
-  const labels = row.map((x) => choiceLabels(x.text).map((l) => l.trim()))
-  const has = (i: number) => !!answers[i] || !!going?.of.includes(row[i].id)
+  const now = row.map((x) => env.form(x))
+  const formed = (i: number) => !!row[i].form?.length
+  const goes = (i: number) => !!going?.answers.some((a) => a.msg === row[i].id)
+  // answered: Taska has it, or it is on its way
+  const has = (i: number) => row[i].state === 'answered' || goes(i)
+  // a page answered again (Edit): its form is a form again; an ask with words, its words a field again
   const [editing, setEditing] = useState(false)
-  // what you picked and wrote here, a question each; answered ones start as you answered them
-  const start = (): Mine[] => row.map((_, i) => ({ picked: new Set(labels[i].flatMap((l, k) => (answers[i]?.picked.includes(l) ? [k] : []))), words: answers[i]?.words ?? '' }))
-  const [mine, setMine] = useState<Mine[]>(start)
-  const [page, setPage] = useState(() => Math.max(0, row.findIndex((_, i) => !has(i))))
-  const at = Math.min(page, row.length - 1)
-  const sent = (i: number) => has(i) && !editing
+  const [words, setWords] = useState<string[]>(() => row.map((x) => x.answer?.words ?? ''))
+  const sent = (i: number) => has(i) && !(formed(i) ? now[i].filling : editing)
   const done = row.every((_, i) => sent(i))
-  const filled = (i: number) => (labels[i].length ? mine[i].picked.size > 0 : mine[i].words.trim() !== '')
+  const filled = (i: number) => (formed(i) ? !!now[i].filling && answeredCount(now[i].qs, now[i].filling) > 0 : words[i].trim() !== '')
   const toSend = row.flatMap((_, i) => (!sent(i) && filled(i) ? [i] : []))
   const open = row.filter((_, i) => !sent(i)).length
+  const [page, setPage] = useState(() => Math.max(0, row.findIndex((_, i) => !has(i))))
+  const at = Math.min(page, row.length - 1)
   const x = row[at]
-  const words = !labels[at].length
-  const set = (i: number, m: Partial<Mine>) => setMine((all) => all.map((y, k) => (k === i ? { ...y, ...m } : y)))
   const go = (to: number) => setPage(Math.max(0, Math.min(row.length - 1, to)))
   const send = () => {
     if (!toSend.length) return
-    const qs = toSend.map((i) => row[i])
-    on.sendRow(it.n, qs.map((q) => q.id), replyOf(qs, toSend.map((i) => mine[i])) + (editing ? '\n\nChanged my answers' : ''))
+    const answers: Answered[] = toSend.map((i) => {
+      const f = now[i].filling
+      return formed(i) && f ? { msg: row[i].id, values: valuesOf(now[i].qs, f) } : { msg: row[i].id, words: words[i].trim() }
+    })
+    on.sendRow(it.n, answers)
     setEditing(false)
     const left = row.findIndex((_, i) => !has(i) && !toSend.includes(i))
     if (left >= 0) setPage(left)
   }
-  const pick = (k: number) => {
-    // only its own question's picks change (T910); the one picked, tapped again, is unpicked (T835)
-    const form = formOf(x.text)
-    const many = !!form[questionOf(form, k)]?.multi
-    const again = mine[at].picked.has(k)
-    const next = toggled(form, mine[at].picked, k)
-    set(at, { picked: next })
-    // one choice, and every question of this page answered: on to the next question still to answer (D132)
-    if (!many && !again && complete(form, next)) {
+  // a question of this page answered: only its own state changes; every one-pick question of the page answered, on
+  // to the next question still to answer (D132)
+  const fill = (q: Message, id: string, f: Fill) => {
+    on.fill(q, id, f)
+    const n = now[at]
+    if (f.kind !== 'one' || f.pick == null || !n.filling) return
+    const next = { ...n.filling, [id]: f }
+    const allPicked = n.qs.every((y) => {
+      const g = next[y.id]
+      return g?.kind === 'one' && g.pick != null
+    })
+    if (allPicked) {
       const after = row.findIndex((_, i) => i > at && !sent(i) && !filled(i))
       if (after >= 0) setTimeout(() => setPage(after), 250)
     }
   }
-  // the keys as on one question: a number picks, ← → turn the page, ⌘↵ sends
+  const pageOn = { ...on, fill }
+  // the keys as on one question: ← → turn the page, ⌘↵ sends (a number picks, as on one question: app/actions)
   useEffect(() => {
     if (!env.desk || done) return
     const key = (e: KeyboardEvent) => {
@@ -95,7 +82,6 @@ export function AskRowCard({ it, row, env, on, going = null }: {
       if (e.key === 'ArrowRight' && !e.metaKey && !e.altKey) go(at + 1)
       else if (e.key === 'ArrowLeft' && !e.metaKey && !e.altKey) go(at - 1)
       else if (e.key === 'Enter' && e.metaKey) send()
-      else if (!sent(at) && !e.metaKey && !e.ctrlKey && /^[1-9]$/.test(e.key) && Number(e.key) <= labels[at].length) pick(Number(e.key) - 1)
       else return
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -130,26 +116,15 @@ export function AskRowCard({ it, row, env, on, going = null }: {
     </div>
   )
   const here = sent(at)
-  const shown = going?.of.includes(x.id) && !answers[at]
   const body = (
     <>
       {pages}
-      <Rich
-        text={x.text}
-        world={env.world}
-        cls={`[&>p]:text-[16px] [&>p]:font-medium ${here ? 'text-zinc-600 dark:text-zinc-300' : 'text-zinc-900 dark:text-zinc-100'}`}
-        choosing={here || words ? null : { picked: mine[at].picked, pick }}
-        done={here && !words ? (shown ? mine[at].picked : pickedOf(formOf(x.text), (answers[at]?.picked ?? []).map((l) => '✓ ' + l).join('\n'))) : null}
-        onRef={on.ref}
-        onPicture={on.picture}
-      />
-      {words ? (
-        here ? (
-          <p className="rounded-xl border border-zinc-200 px-3 py-2.5 whitespace-pre-wrap text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">{(shown ? mine[at].words : answers[at]?.words) || '—'}</p>
-        ) : (
-          <textarea rows={3} data-ask-row={it.n} className={FIELD} placeholder="Your answer" value={mine[at].words} onChange={(e) => set(at, { words: e.target.value })} />
-        )
-      ) : null}
+      <AskWords x={x} env={env} on={pageOn} now={now[at]} cls={`[&>p]:text-[16px] [&>p]:font-medium ${here ? 'text-zinc-600 dark:text-zinc-300' : 'text-zinc-900 dark:text-zinc-100'}`} />
+      {formed(at) ? null : here ? (
+        <p className="rounded-xl border border-zinc-200 px-3 py-2.5 whitespace-pre-wrap text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">{x.answer?.words || going?.answers.find((a) => a.msg === x.id)?.words || '—'}</p>
+      ) : (
+        <textarea rows={3} data-ask-row={it.n} className={FIELD} placeholder="Your answer" value={words[at]} onChange={(e) => setWords((all) => all.map((w, k) => (k === at ? e.target.value : w)))} />
+      )}
     </>
   )
   // beside Approve or Accept the phone has no room for ‹ ›: the pages above turn it (T749 QA)
@@ -159,6 +134,16 @@ export function AskRowCard({ it, row, env, on, going = null }: {
     </button>
   )
   const n = toSend.length
+  const reopen = () => {
+    for (const q of row) if (q.form?.length) on.reask(it.n, q.id)
+    setWords(row.map((q) => q.answer?.words ?? ''))
+    setEditing(true)
+  }
+  const cancel = () => {
+    for (const q of row) if (q.form?.length && now[row.indexOf(q)].filling && q.state === 'answered') on.cancelReask(q.id)
+    setEditing(false)
+  }
+  const reopened = editing || row.some((q, i) => formed(i) && q.state === 'answered' && !!now[i].filling)
   return (
     <NeedFrame
       icon="ask"
@@ -170,17 +155,11 @@ export function AskRowCard({ it, row, env, on, going = null }: {
       now={env.now}
       act={
         done && !going ? (
-          <button
-            onClick={() => {
-              setMine(start())
-              setEditing(true)
-            }}
-            className={MODIFY_LINK}
-          >
+          <button onClick={reopen} className={MODIFY_LINK}>
             Edit
           </button>
-        ) : editing ? (
-          <button onClick={() => setEditing(false)} className={MODIFY_LINK.replace(/lg:opacity-0\S*|lg:group-hover\S*/g, '')}>
+        ) : reopened ? (
+          <button onClick={cancel} className={MODIFY_LINK.replace(/lg:opacity-0\S*|lg:group-hover\S*/g, '')}>
             Cancel
           </button>
         ) : null

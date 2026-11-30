@@ -6,7 +6,7 @@ import { codeOf, liveN, type ProjectModel } from '../../model/project'
 import { clock, when } from '../../model/time'
 import type { Doc } from '../../model/types'
 import type { DocViewState } from '../../stores/docView'
-import { TICKED_LINE, tickText, ticksNotSent, type TickState } from '../../model/docTicks'
+import type { FormNow } from '../../model/forms'
 import type { DocFacts, ShownThread } from './DocView'
 import type { PageThread } from './WebPage'
 import type { NotSent } from '../../model/voiceComments'
@@ -19,7 +19,7 @@ const doneOf = (d: Doc, tk: string) => {
 
 export type DocLook = Pick<DocViewState, 'threads' | 'sel' | 'quote' | 'reply' | 'circle' | 'typing'>
 
-export function factsOf(m: ProjectModel, d: Doc, v: DocLook, seen: Readonly<Record<string, string>>, desk: boolean, asked: Readonly<Record<string, number>>, speaking: { key: string | null; bar: boolean; quote?: string } | null, ticks: TickState, notSent: readonly NotSent[] = []): DocFacts {
+export function factsOf(m: ProjectModel, d: Doc, v: DocLook, seen: Readonly<Record<string, string>>, desk: boolean, asked: Readonly<Record<string, number>>, speaking: { key: string | null; bar: boolean; quote?: string } | null, form: FormNow | null, formWaiting: string, notSent: readonly NotSent[] = []): DocFacts {
   const shown = (t: ReturnType<typeof threadsOf>[number], key: string): ShownThread => ({ t, isNew: threadNew(seen, d, key, t.comments), ...doneOf(d, t.tk) })
   const isOpen = (tk: string, key: string) => v.threads.has(tk) || v.threads.has(key)
   const tks = blockKeys(d)
@@ -28,6 +28,9 @@ export function factsOf(m: ProjectModel, d: Doc, v: DocLook, seen: Readonly<Reco
   const it = m.byN.get(liveN(m, d.n))
   const skip = skipped(d, it)
   const web = d.fmt === 'html'
+  // which fenced block each code paragraph is: a form Taska read (T910) is drawn in its place
+  let fences = 0
+  const fenceOf = d.blocks.map((b) => (b.kind === 'code' ? fences++ : -1))
   const rows = d.blocks.map((b, i) => {
     const threads = threadsOf(b.comments)
     // voice comments on it not sent yet: a count of their own, opening their Not sent cards
@@ -35,12 +38,11 @@ export function factsOf(m: ProjectModel, d: Doc, v: DocLook, seen: Readonly<Reco
     const newKey = `${b.key}#new`
     // the thread opened over the text; a paragraph opened as a whole (just commented on) opens its latest thread
     const open = desk ? ([...threads.map((t) => t.tk), newKey].find((tk) => v.threads.has(tk)) ?? (v.threads.has(b.key) ? (threads.at(-1)?.tk ?? (drafts.length ? newKey : null)) : null)) : null
-    const now = tickText(ticks, d.d, tks[i], b.text) // ticked here and not sent yet
     return {
       b,
       tk: tks[i],
-      text: i === 0 && first != null ? first : now,
-      sent: now === b.text && TICKED_LINE.test(b.text) && !ticks.open.has(`${d.d} ${tks[i]}`),
+      text: i === 0 && first != null ? first : b.text,
+      form: (d.form ?? []).find((f) => f.at === fenceOf[i]) ?? null,
       title: i === 0 && isTitled,
       counts: [...threads.map((t) => ({ tk: t.tk, n: t.comments.length, done: resolved(d, t.tk), quote: t.quote })), ...(drafts.length ? [{ tk: newKey, n: drafts.length, done: false, quote: '', draft: true }] : [])],
       drafts,
@@ -70,7 +72,8 @@ export function factsOf(m: ProjectModel, d: Doc, v: DocLook, seen: Readonly<Reco
     whole: { n: (d.whole || []).length, open: desk && v.threads.has('doc') && d.whole.length ? { t: { tk: 'doc', comments: d.whole, quote: '' }, isNew: threadNew(seen, d, 'doc', d.whole), ...doneOf(d, 'doc') } : null },
     wholeThreads: desk ? [] : wholeThreads.map((t) => shown(t, 'doc')),
     detached: desk ? [] : d.detached.map((t) => ({ key: t.key, quote: t.quote, threads: threadsOf(t.comments).map((x) => shown(x, t.key)) })),
-    waiting: ticksNotSent(ticks, d),
+    form,
+    waiting: formWaiting,
     circle: v.circle,
     replying: v.reply,
     asking: Object.keys(asked).find((k) => k.startsWith(`unfile ${d.d} `))?.slice(`unfile ${d.d} `.length) ?? null,

@@ -5,7 +5,7 @@
 import { becameOf, type Became } from './became'
 import { INPUT_STATES, actsIn, becameText, showsIn, type InputAct } from './inputStates'
 import { allComments, docTarget, type DocTarget } from './docs'
-import { ticksNotSent, type TickState } from './docTicks'
+import type { Doc } from './types'
 import { draftName, draftTarget } from './draftTarget'
 import { oneLine } from './tasks'
 import { plainQuote } from './markdown'
@@ -23,8 +23,8 @@ export type BoxRight =
   /** an x: stop what the box is in (`act: 'stop'`), let go of what is picked in the document, or let go of the
    * comments written in the box (`act: 'discard'`, Undo brings them back) */
   | { kind: 'x'; label: string; act: 'stop' | 'unpick' | 'discard' }
-  /** choices ticked in the document: Send choices, and an x that clears them */
-  | { kind: 'ticks' }
+  /** the document's form filled in and not sent: Send answers, and an x that clears them (T910) */
+  | { kind: 'answers' }
   /** the phone's document: reply to its task instead */
   | { kind: 'to-task'; code: string }
 
@@ -62,7 +62,7 @@ export interface BoxRole {
   /** the document whose box it is */
   doc: number | null
   line: BoxLine | null
-  /** choices ticked in the document that wait while something else is picked: their own line, over it (D83 #4) */
+  /** the document's answers not sent, waiting while something else is picked: their own line, over it (D83 #4) */
   waiting?: BoxLine
   placeholder: string
   send: string
@@ -74,7 +74,7 @@ const stop = (label: string): BoxRight => ({ kind: 'x', label, act: 'stop' })
 
 /** What the box writes to now: the open task, a document's comment or reply, what it is in (an edit, a correction,
  * the preferences), or a new input. */
-export function boxRole(m: ProjectModel | null, route: ProjectPlace, desk: boolean, title: string, mode: BoxMode, pick: Parameters<typeof docTarget>[1], ticks: TickState): BoxRole {
+export function boxRole(m: ProjectModel | null, route: ProjectPlace, desk: boolean, title: string, mode: BoxMode, pick: Parameters<typeof docTarget>[1], notSent: (d: Doc) => string): BoxRole {
   // the task open, or the one whose document is open (nothing picked in it, the box replies on the task)
   const place = route.place
   const dn = placeDoc(route, m)
@@ -99,8 +99,8 @@ export function boxRole(m: ProjectModel | null, route: ProjectPlace, desk: boole
     return { ...none, scope: null, doc: null, line, placeholder: 'Write…', send: 'Save' }
   }
   const dt = docOf && !mode ? docTarget(docOf, pick) : null
-  const waiting = docOf && !mode ? ticksNotSent(ticks, docOf) : ''
-  const ticksLine = (d: number): BoxLine => ({ icon: 'check', label: waiting, detail: `· D${d}`, wideOnly: true, tight: true, right: { kind: 'ticks' } })
+  const waiting = docOf && !mode ? notSent(docOf) : ''
+  const answersLine = (d: number): BoxLine => ({ icon: 'check', label: waiting, detail: `· D${d}`, wideOnly: true, tight: true, right: { kind: 'answers' } })
   if (docOf && dt) {
     const line: BoxLine = {
       icon: dt.reply ? 'reply' : 'comment',
@@ -108,11 +108,11 @@ export function boxRole(m: ProjectModel | null, route: ProjectPlace, desk: boole
       detail: (dt.many || 0) > 1 ? `· ${dt.many} paragraphs` : dt.quote ? `“${plainQuote(dt.quote).slice(0, 120)}”` : '',
       right: { kind: 'x', label: 'Cancel · Esc', act: 'unpick' },
     }
-    return { aim: { d: docOf.d, target: dt }, scope: null, doc: docOf.d, line, ...(waiting ? { waiting: ticksLine(docOf.d) } : {}), placeholder: 'Write…', send: dt.reply ? 'Reply' : 'Comment' }
+    return { aim: { d: docOf.d, target: dt }, scope: null, doc: docOf.d, line, ...(waiting ? { waiting: answersLine(docOf.d) } : {}), placeholder: 'Write…', send: dt.reply ? 'Reply' : 'Comment' }
   }
   if (docOf && waiting) {
-    // choices ticked in the document wait; they go only with this line's Send choices
-    const line = ticksLine(docOf.d)
+    // the document's answers wait; they go only with this line's Send answers
+    const line = answersLine(docOf.d)
     const host = m ? liveN(m, docOf.n) : null
     const reply = desk && host != null && m ? codeOf(m, host) : null
     return reply

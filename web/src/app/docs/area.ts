@@ -5,7 +5,6 @@
 import type { Core } from '../core'
 import type { InputsArea } from '../inputs/area'
 import type { Dictation } from '../voice/dictation'
-import { DocChoices } from './choices'
 import { DocComments } from './comments'
 import { Docs } from './docs'
 import { DocEditor } from './editor'
@@ -31,8 +30,7 @@ export function makeDocs(c: Core, i: Pick<InputsArea, 'box' | 'inputs'>, dictati
   })
   const rules = new Rules({ route: s.route, model: c.model, runner, view: s.docView, nav: c.nav, sheets, toasts, kv: c.kv })
   const docComments = new DocComments({ route: s.route, model: c.model, runner, view: s.docView, box: i.box, boxStore: s.box, fields, sheets, toasts, desk: c.desk })
-  const docChoices = new DocChoices({ route: s.route, model: c.model, runner, ticks: s.docTicks, view: s.docView, box: i.box, inputs: i.inputs, toasts, desk: c.desk })
   const sharedRules = new SharedRules({ api: c.api, delivery: c.delivery, store: s.settings, data: s.data, route: s.route, view: s.docView, fields, sheets, toasts, kv: c.kv, slug: c.slug })
-  return { docs, docEditor, rules, docComments, docChoices, sharedRules }
+  return { docs, docEditor, rules, docComments, sharedRules }
 }
 export type DocsArea = ReturnType<typeof makeDocs>

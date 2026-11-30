@@ -6,15 +6,16 @@ import { useProjectModel, type ProjectRoute } from '../hooks'
 import { boxRole } from '../../model/boxFoot'
 
 export function useBoxHere(route: ProjectRoute) {
-  const app = useServices('box')
-  const stores = useStores('box', 'docTicks', 'docView')
+  const app = useServices('answers', 'box')
+  const stores = useStores('box', 'forms', 'outbox', 'docView')
   const desk = useLayout() === 'desk'
   const m = useProjectModel(route.slug)
   const title = m?.facts.title || route.slug
   const mode = useStoreValue(stores.box, (s) => s.mode)
   const pick = useStoreValue(stores.docView, (s) => s)
-  const ticks = useStoreValue(stores.docTicks, (s) => s)
-  const role = boxRole(m, route, desk, title, mode, pick, ticks)
+  useStoreValue(stores.forms, (s) => s) // what is filled in, and what is on its way, change what waits
+  useStoreValue(stores.outbox, (s) => s.list)
+  const role = boxRole(m, route, desk, title, mode, pick, (d) => app.answers.docNotSent(route.slug, d))
   const key = app.box.key(role.scope, mode, role.doc)
   return { m, desk, title, mode, pick, role, key }
 }

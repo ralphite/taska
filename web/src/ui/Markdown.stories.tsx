@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { formOf, pickedOf, toggled } from '../model/askForm'
 import { useState } from 'react'
+import { fillingOf, questionsOf, valuesOf, withFill, type Filling } from '../model/forms'
+import type { InlineWorld } from './markdown/inline'
+import type { FormBlock } from '../model/types'
+import { Form } from './Form'
+import { one, many, withForms } from '../stories/formFixtures'
 import { act } from '../stories/acts'
 import { useMedia } from '../stories/liveParts'
 import { Frames, States } from '../stories/Frames'
@@ -14,23 +18,25 @@ type Story = StoryObj
 
 const m = modelOf([task({ n: 12 }), task({ n: 3, tags: ['bug'], code: 'T003' })])
 const world = talkEnv(m, true).world
-/** words as a message draws them: its choices pick (one, or any), a code opens what it names (the Actions panel), a
- * picture opens in the page's viewer */
-function LiveRich({ text, extra }: { text: string; extra: Partial<Parameters<typeof Rich>[0]> }) {
-  const [picked, setPicked] = useState<ReadonlySet<number>>(extra.choosing?.picked ?? new Set())
+/** words as a message draws them: its forms drawn in their places, answered here (T910: each question its own state;
+ * `answered`: as sent), a code opens what it names (the Actions panel), a picture opens in the page's viewer */
+function LiveRich({ text, form = [], answered = null, start = {}, w = world }: { text: string; form?: FormBlock[]; answered?: Filling | null; start?: Filling; w?: InlineWorld }) {
+  const qs = questionsOf(form)
+  const [filling, setFilling] = useState<Filling>({ ...fillingOf(qs), ...start })
   const media = useMedia(world.url)
-  // as the page picks: each question its own picks (model/askForm, T910)
-  const pick = (i: number) => setPicked(toggled(formOf(text), picked, i))
+  const forms = form.length
+    ? { blocks: form, draw: (b: FormBlock, from: number) => <Form questions={b.questions} filling={answered ? null : filling} done={answered ? valuesOf(qs, answered) : null} world={w} onFill={(id, f) => setFilling((x) => withFill(x, id, f))} keyFrom={from} /> }
+    : null
   return (
     <div className="p-3 text-[15px] text-zinc-800 dark:text-zinc-200">
-      <Rich text={text} world={world} onRef={act('Words: open the code')} onPicture={(f, all) => media.on.view(f, all)} {...extra} choosing={extra.choosing ? { picked, pick } : null} />
+      <Rich text={text} world={w} forms={forms} onRef={act('Words: open the code')} onPicture={(f, all) => media.on.view(f, all)} />
       {media.node}
     </div>
   )
 }
-const rich = (text: string, extra: Partial<Parameters<typeof Rich>[0]> = {}) => <LiveRich text={text} extra={extra} />
+const rich = (text: string, extra: { world?: InlineWorld } = {}) => <LiveRich text={text} w={extra.world} />
 
-const QUESTION = 'Which format should the export use?\n\n- ( ) CSV\n- ( ) Excel\n- ( ) **Both**, one file each'
+const QUESTION = withForms('Two ways to write it:', [one('format', 'Which format should the export use?', ['CSV', 'Excel', '**Both**, one file each'])])
 
 /** Text as Taska shows it: words, lists, quotes, code, tables, codes that open what they name, choices. */
 export const Blocks: Story = {
@@ -60,28 +66,30 @@ export const Blocks: Story = {
 
 /** A question's choices: shown only, open to pick (one picked), answered (yours ticked). */
 export const Choices: Story = {
-  name: 'Choices to tick',
+  name: 'Forms in the words',
   render: () => (
     <Frames phoneWidth={393} deskWidth={640}>
       {() => (
         <States
           tasks={[
-            ['shown only', rich(QUESTION)],
-            ['open, nothing picked', rich(QUESTION, { choosing: { picked: new Set(), pick: () => {} } })],
-            ['open, one picked', rich(QUESTION, { choosing: { picked: new Set([1]), pick: () => {} } })],
-            ['pick any', rich('Which should it keep?\n\n- [ ] The filter\n- [ ] The sort\n- [ ] The columns', { choosing: { picked: new Set([0, 2]), pick: () => {} } })],
-            ['answered', rich(QUESTION, { done: pickedOf(formOf(QUESTION), '✓ Excel') })],
+            ['a form, nothing picked', <LiveRich {...QUESTION} />],
+            ['one picked', <LiveRich {...QUESTION} start={{ format: { kind: 'one', pick: 1 } }} />],
+            ['two forms with words between', <LiveRich {...TWO} />],
+            ['answered', <LiveRich {...QUESTION} answered={{ format: { kind: 'one', pick: 1 } }} />],
+            ['a form drawn as its code where no form is given', rich(QUESTION.text)],
           ]}
         />
       )}
     </Frames>
   ),
 }
-// ---- more states (T639): pictures and diagrams on their way or failed, choices picked any way
+
+const TWO = withForms('First the file:', [one('format', 'Which format?', ['CSV', 'Excel'])], [many('keep', 'Then: what should it keep?', ['The filter', 'The sort', 'The columns'])])
+
+// ---- more states (T639): pictures and diagrams on their way or failed, forms answered any way
 const drawing = { ...world, diagram: () => new Promise<string>(() => {}) }
 const gone = { ...world, url: () => '/no-such-file.png' }
 const slow = { ...world, url: () => 'http://10.255.255.1/slow.png' }
-/** a picture still loading, one that could not load, one from a web address, a diagram still being drawn */
 export const OnTheirWay: Story = {
   name: 'Pictures and diagrams on their way or failed',
   render: () => (
@@ -101,15 +109,15 @@ export const OnTheirWay: Story = {
 }
 /** pick-any answered (square boxes, several ticked), and an open choice under the pointer */
 export const ChoicesMore: Story = {
-  name: 'Choices, more',
+  name: 'Forms, more',
   parameters: { pseudo: { hover: ['[data-look="pointer"] [data-choice="1"]'] } },
   render: () => (
     <Frames phoneWidth={393} deskWidth={640}>
       {() => (
         <States
           tasks={[
-            ['pick any, answered', rich('Which should it keep?\n\n- [ ] The filter\n- [ ] The sort\n- [ ] The columns', { done: new Set([0, 2]) })],
-            ['open, a choice under the pointer', <div data-look="pointer">{rich(QUESTION, { choosing: { picked: new Set(), pick: () => {} } })}</div>],
+            ['pick any, answered', <LiveRich {...TWO} answered={{ format: { kind: 'one', pick: 0 }, keep: { kind: 'many', picks: [0, 2] } }} />],
+            ['open, an option under the pointer', <div data-look="pointer"><LiveRich {...QUESTION} /></div>],
           ]}
         />
       )}

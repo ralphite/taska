@@ -250,7 +250,7 @@ function Phone({ mic }: { mic: boolean }) {
   // where the box writes, as the page works it out: a new input on a list, a reply in a task, a comment in its document
   const at = place === 'doc' ? '/p/shop/D1' : place === 'comments' || place === 'detail' ? '/p/shop/T001' : '/p/shop/'
   const route = parseRoute(at, '')
-  const role = route.page === 'project' ? boxRole(M, route, false, 'Shop', null, { reply: null, quote: null, sel: new Set(sel ? [sel] : []) }, { mine: {}, going: {}, open: new Set() }) : null
+  const role = route.page === 'project' ? boxRole(M, route, false, 'Shop', null, { reply: null, quote: null, sel: new Set(sel ? [sel] : []) }, () => '') : null
   const shown = role ? shownBox(role, { mode: null, text, key: '', recordingFor: null }) : null
   const where: BoxLine = shown?.line ?? (inTask ? { icon: 'reply', label: 'Reply to T001' } : { icon: 'newinput', label: 'New input to Shop' })
   const send = () => {
@@ -280,7 +280,7 @@ function Phone({ mic }: { mic: boolean }) {
   const env = talkEnv(M, false)
   const facts = taskFacts(M, F1, { docs: [D1] })
   const taskOn = { ...noTaskEvents, doc: () => go('doc') }
-  const docOn: DocEvents = { copyDoc: noDoc, ref: noDoc, picture: noDoc, play: noDoc, words: noDoc, view: noDoc, edit: noDoc, move: noDoc, takeOff: noDoc, remove: noDoc, menu: noDoc, resolve: noDoc, reply: noDoc, goTask: () => go('detail'), toggle: noDoc, away: noDoc, pick: (key) => setSel((s) => (s === key ? null : key)), say: noDoc, sayCancel: noDoc, sayCheck: noDoc, saySend: noDoc, type: noDoc, moveDoc: noDoc, deleteDoc: noDoc, circle: noDoc, editDoc: noDoc, tick: noDoc, modifyTicks: noDoc, sendTicks: noDoc }
+  const docOn: DocEvents = { copyDoc: noDoc, ref: noDoc, picture: noDoc, play: noDoc, words: noDoc, view: noDoc, edit: noDoc, move: noDoc, takeOff: noDoc, remove: noDoc, menu: noDoc, resolve: noDoc, reply: noDoc, goTask: () => go('detail'), toggle: noDoc, away: noDoc, pick: (key) => setSel((s) => (s === key ? null : key)), say: noDoc, sayCancel: noDoc, sayCheck: noDoc, saySend: noDoc, type: noDoc, moveDoc: noDoc, deleteDoc: noDoc, circle: noDoc, editDoc: noDoc, fill: noDoc, editForm: noDoc, cancelForm: noDoc, sendForm: noDoc }
   const docEnv = { world: { find: (c: string) => findRef(M, c), url: (f: string) => '#' + f, size: () => undefined }, now: Date.parse(T), desk: false, tidy: true, play: () => ({ playing: false, t: null }), url: (f: string) => '#' + f }
   let top: ReactNode
   let body: ReactNode
@@ -307,7 +307,7 @@ function Phone({ mic }: { mic: boolean }) {
     const look = { threads: new Set<string>(), sel: new Set(sel ? [sel] : []), quote: null, reply: null, circle: false, typing: !!sel }
     body = (
       <div className="px-4 pt-2 pb-6">
-        <DocView facts={factsOf(M, D1, look, { since: T }, false, {}, null, { mine: {}, going: {}, open: new Set() })} env={docEnv} on={docOn} />
+        <DocView facts={factsOf(M, D1, look, { since: T }, false, {}, null, null, '')} env={docEnv} on={docOn} />
       </div>
     )
   } else if (place === 'inputs') {

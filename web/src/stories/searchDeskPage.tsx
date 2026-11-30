@@ -53,7 +53,7 @@ export function previewOf(x: Found): ReactNode {
 export function PageBox({ m, n, desk = true }: { m: ProjectModel; n: number | null; desk?: boolean }) {
   const route = parseRoute(`/p/shop/${n == null ? '' : codeOf(m, n)}`, '')
   if (route.page !== 'project') throw new Error('not a project')
-  const role = boxRole(m, route, false, m.facts.title, null, { reply: null, quote: null, sel: new Set() }, { mine: {}, going: {}, open: new Set() })
+  const role = boxRole(m, route, false, m.facts.title, null, { reply: null, quote: null, sel: new Set() }, () => '')
   const shown = shownBox(role, { mode: null, text: '', key: 'here', recordingFor: null })
   return (
     <footer className={`relative z-20 shrink-0 border-t border-zinc-200 bg-zinc-50 pt-3 dark:border-transparent dark:bg-transparent dark:pt-1 ${desk ? 'px-8 pb-5' : 'px-3 pb-5'}`}>

@@ -1,6 +1,6 @@
 // Replies leave questions skipped; a reply on a proposal approves it (T818); replying to finished work sends it back to
 // the agent (T607).
-// guards: src/features/task/ src/features/docs/ src/ui/Markdown.tsx src/app/actions.ts src/app/docs/ src/model/docTicks.ts server/
+// guards: src/features/task/ src/features/docs/ src/ui/Markdown.tsx src/app/actions.ts src/app/docs/ src/app/tasks/answers.ts src/model/forms.ts server/
 import { expect, test } from '@playwright/test'
 import { open, project } from './seed'
 import { box } from './ui'
@@ -15,8 +15,9 @@ new P2 now A proposal
 `,
     approve: ['T1'],
     then: `T1 ask Which one?
-  - ( ) Red
-  - ( ) Blue
+  \`\`\`form
+  {"form": [{"id": "colour", "type": "one", "ask": "Colour?", "options": ["Red", "Blue"]}]}
+  \`\`\`
 `,
   })
   for (const n of [1, 2]) await p.op({ op: 'input', text: 'Let us talk first', scope: n })
@@ -39,8 +40,9 @@ test('choices in a document you were sent to, answered by a reply on the task, s
     then: `T1 doc Colour plan
   Colour plan
 
-  - ( ) Red
-  - ( ) Blue
+  \`\`\`form
+  {"form": [{"id": "colour", "type": "one", "ask": "Colour?", "options": ["Red", "Blue"]}]}
+  \`\`\`
 T1 ask Pick one in D1 (the colour plan).
 `,
   })

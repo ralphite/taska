@@ -1,7 +1,7 @@
 // What you sent that Taska does not have yet: each input on its way, with its files, and its words as the lists show
 // them (where it is on its way, and what can be done: model/outgoingStates).
 
-import type { FileRef, Input, Message, Need, ProjectRow, Voice } from './types'
+import type { Answered, FileRef, Input, Message, Need, ProjectRow, Voice } from './types'
 import { voiceWords } from './voices'
 import { voiceLacks } from './voiceStates'
 import { filesLine, type UpFields } from './fileStates'
@@ -31,10 +31,11 @@ export interface Outgoing {
   scope: string | null
   /** cancelled: a recording cancelled with Esc, kept in the inputs without being sent (T627) */
   kind?: 'answer' | 'cancelled'
-  /** an answer to some of the questions in a row: theirs (T749); the others keep waiting */
-  of?: number[]
-  /** with `of`: when it was sent it answered the last of them still open (T914): the task no longer waits on you */
-  last?: boolean
+  /** an answer (T910): the asks and documents' forms it answers, with their values; one naming no ask (words alone, a
+   * document's forms) answers every open ask */
+  answers?: Answered[]
+  /** it answers some of the task's open asks and the others keep waiting (T749): the task still waits on you (T914) */
+  partial?: boolean
   files: OutFile[]
   /** each voice note's words as they were in the box when you sent it, by file (T682): what was typed is `text` */
   words?: Record<string, string>
@@ -105,8 +106,8 @@ export function outgoingFacts(o: Outgoing, away: number, place: OutPlace): Outgo
 export const onItsWay = (o: Outgoing) => !!o.scope && o.kind !== 'cancelled' && !o.unsent && !(o.state === 'failed' && !o.net)
 
 /** What you sent that takes its task off your list (T914: the project's list and Home's both read it here): your
- * word on it, answering all its questions waiting, or the last of them still open (`last`). */
-export const answersAll = (o: Outgoing) => onItsWay(o) && (!o.of?.length || !!o.last)
+ * word on it, or answers that leave none of its asks open (not `partial`, model/project leavesOpen). */
+export const answersAll = (o: Outgoing) => onItsWay(o) && !o.partial
 
 /** The projects' counts and Home's list of what needs you, with what you sent on them laid over (T901, Yadong r1529):
  * a task you answered is off them at once, as in the project's own list; the same lists when nothing changes. */

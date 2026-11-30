@@ -8,6 +8,7 @@ import { useFiles, useProjectModel, type ProjectRoute } from '../../app/hooks'
 import { usePaneRef } from '../../app/panes'
 import { seenNow } from '../../model/docs'
 import type { Doc } from '../../model/types'
+import { docTarget } from '../../model/forms'
 import type { DocViewState } from '../../stores/docView'
 import { WebPage } from './WebPage'
 import { Lasso } from './Lasso'
@@ -33,14 +34,18 @@ const SIDE_NAME = { docs: 'Documents', log: 'Activity', deleted: 'Deleted' } as 
 
 /** The document's view, with what it does (the rules' too: RulesContainer). */
 export function useDoc(slug: string, dn: number) {
-  const app = useServices('box', 'docChoices', 'docComments', 'docEditor', 'docVoice', 'docs', 'nav', 'seen', 'sheets', 'voice')
-  const stores = useStores('box', 'docTicks', 'docView', 'drafts', 'recent', 'recording', 'sheet', 'ui')
+  const app = useServices('answers', 'box', 'docComments', 'docEditor', 'docVoice', 'docs', 'nav', 'seen', 'sheets', 'voice')
+  const stores = useStores('box', 'forms', 'outbox', 'docView', 'drafts', 'recent', 'recording', 'sheet', 'ui')
   const desk = useLayout() === 'desk'
   const m = useProjectModel(slug)
   const v = useStoreValue(stores.docView, (s) => s)
   const asked = useStoreValue(stores.sheet, (s) => s.asked)
-  const ticks = useStoreValue(stores.docTicks, (s) => s)
+  const filled = useStoreValue(stores.forms, (s) => s)
+  const going = useStoreValue(stores.outbox, (s) => s.list)
   const d = m?.docs.find((x) => x.d === dn)
+  // its forms as they show now (T910): what you filled in, what you sent, what is on its way
+  const form = useMemo(() => (d?.form?.length ? app.answers.docNow(slug, d) : null), [app, slug, d, filled, going]) // eslint-disable-line react-hooks/exhaustive-deps
+  const formWaiting = useMemo(() => (d ? app.answers.docNotSent(slug, d) : ''), [app, slug, d, filled, going]) // eslint-disable-line react-hooks/exhaustive-deps
   const world = useDocWorld(m, slug, d)
   const seen = app.seen.of(slug)
   // the paragraph whose own mic records a comment about it
@@ -52,7 +57,7 @@ export function useDoc(slug: string, dn: number) {
   const draftFiles = useStoreValue(stores.box, (s) => s.files[docDraft(dn)])
   const marks = useStoreValue(stores.box, (s) => s.marks)
   const waiting = useMemo(() => notSent(draft, draftFiles || [], marks, dn), [draft, draftFiles, marks, dn])
-  const facts = useMemo(() => (m && d ? factsOf(m, d, v, seen, desk, asked, speaking, ticks, waiting) : null), [m, d, v, seen, desk, asked, speaking, ticks, waiting])
+  const facts = useMemo(() => (m && d ? factsOf(m, d, v, seen, desk, asked, speaking, form, formWaiting, waiting) : null), [m, d, v, seen, desk, asked, speaking, form, formWaiting, waiting])
   useEffect(() => {
     // what the document shows now counts as seen
     if (d) for (const [k, t] of seenNow(seen, d)) app.seen.markKey(slug, k, t)
@@ -97,10 +102,11 @@ export function useDoc(slug: string, dn: number) {
     copyDoc: () => app.docs.copy(dn),
     circle: () => stores.docView.getState().setCircle(!v.circle),
     editDoc: () => app.docEditor.edit(dn),
-    tick: (tk, i) => app.docChoices.tick(dn, tk, i),
-    modifyTicks: (tk) => app.docChoices.modifyTicks(dn, tk),
-    // the box line's Send choices, from the document's own line (the phone's): the draft the box would write now
-    sendTicks: () => void app.docChoices.sendTicks(slug, dn, app.box.key(null, undefined, dn)),
+    fill: (id, f) => form && app.answers.fill(form, docTarget(dn), id, f),
+    editForm: () => app.answers.edit(docTarget(dn)),
+    cancelForm: () => app.answers.cancel(docTarget(dn)),
+    // the box line's Send answers, from the document's own line (the phone's): the draft the box would write now
+    sendForm: () => app.answers.sendDoc(m, slug, dn, app.box.key(null, undefined, dn)),
   }
   const page = d?.fmt === 'html' && m ? <WebPageContainer slug={slug} cap={m.facts.filesCap} d={d} v={v} seen={seen} env={env} on={on} waiting={waiting} /> : null
   const aimed = useCallback(() => stores.docView.getState().setAim(null), [stores])

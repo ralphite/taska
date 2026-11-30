@@ -30,7 +30,6 @@ export function changeWords(cmds: readonly unknown[]): string {
     rescope: `filing input ${inputCode(String(x.id))} under ${String(x.to)}`,
     dc: `your comment on D${String(x.d)}`,
     dcedit: `editing your comment on D${String(x.d)}`,
-    dticks: `your choices in D${String(x.d)}`,
     correct: `fixing “${String(x.wrong)}” in ${inputCode(String(x.id))}`,
     amend: `${x.mode === 'edit' ? 'your edit of' : 'what you added to'} ${inputCode(String(x.id))}`,
   }

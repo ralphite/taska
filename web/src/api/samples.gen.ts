@@ -49,7 +49,7 @@ export const SAMPLES = {
   ]
  },
  "view": {
-  "cursor": "1a1b1cd8bb8.39.55.2",
+  "cursor": "1a1b1cd8bac.41.57.2",
   "full": true,
   "tasks": [
    {
@@ -68,7 +68,8 @@ export const SAMPLES = {
     "parent": null,
     "next": "",
     "srcs": [
-     "r1"
+     "r1",
+     "r7"
     ],
     "mergedInto": null,
     "archived": false,
@@ -91,11 +92,33 @@ export const SAMPLES = {
       "id": 6,
       "by": "claude-code",
       "kind": "ask",
-      "text": "Which format should the export use?\n- ( ) CSV\n- ( ) Excel",
+      "text": "Which format should the export use?\n```form\n{\"form\": [{\"id\": \"format\", \"type\": \"one\", \"ask\": \"Format?\", \"options\": [\"CSV\", \"Excel\"]}]}\n```",
       "t": "2026-11-06T09:00:00-08:00",
       "src": null,
       "files": [],
-      "ses": "sample"
+      "ses": "sample",
+      "form": [
+       {
+        "at": 0,
+        "questions": [
+         {
+          "id": "format",
+          "type": "one",
+          "ask": "Format?",
+          "options": [
+           "CSV",
+           "Excel"
+          ]
+         }
+        ]
+       }
+      ],
+      "state": "answered",
+      "answer": {
+       "values": {},
+       "t": "2026-11-06T09:00:00-08:00",
+       "reply": 21
+      }
      },
      {
       "id": 18,
@@ -127,7 +150,25 @@ export const SAMPLES = {
       "edited": "2026-11-06T09:00:00-08:00"
      },
      {
-      "id": 47,
+      "id": 40,
+      "by": "you",
+      "kind": "say",
+      "text": "Answered in D1:\n- Read the filter first? \u2192 Yes\n\nRead it first",
+      "t": "2026-11-06T09:00:00-08:00",
+      "src": "r7",
+      "files": [],
+      "answers": [
+       {
+        "d": 1,
+        "values": {
+         "order": 0
+        }
+       }
+      ],
+      "note": "Read it first"
+     },
+     {
+      "id": 49,
       "by": "claude-code",
       "kind": "progress",
       "text": "Sorting by date too.",
@@ -137,7 +178,7 @@ export const SAMPLES = {
       "ses": "sample"
      },
      {
-      "id": 48,
+      "id": 50,
       "by": "you",
       "kind": "say",
       "text": "Added to r1:\nNewest first.",
@@ -161,7 +202,7 @@ export const SAMPLES = {
      "t": "2026-11-06T09:00:00-08:00"
     },
     "readBy": {
-     "claude-code": 1793984400376
+     "claude-code": 1793984400374
     }
    },
    {
@@ -254,7 +295,7 @@ export const SAMPLES = {
       "id": 20,
       "by": "claude-code",
       "kind": "ask",
-      "text": "Which columns?\n- [ ] Date\n- [ ] Total",
+      "text": "Which columns?\n```form\n{\"form\": [{\"id\": \"cols\", \"type\": \"many\", \"ask\": \"Columns?\", \"options\": [\"Date\", \"Total\"]}, {\"id\": \"why\", \"type\": \"text\", \"ask\": \"Anything else?\"}]}\n```",
       "t": "2026-11-06T09:00:00-08:00",
       "src": null,
       "files": [
@@ -264,7 +305,39 @@ export const SAMPLES = {
         "mime": "image/png"
        }
       ],
-      "ses": "sample"
+      "ses": "sample",
+      "form": [
+       {
+        "at": 0,
+        "questions": [
+         {
+          "id": "cols",
+          "type": "many",
+          "ask": "Columns?",
+          "options": [
+           "Date",
+           "Total"
+          ]
+         },
+         {
+          "id": "why",
+          "type": "text",
+          "ask": "Anything else?"
+         }
+        ]
+       }
+      ],
+      "state": "answered",
+      "answer": {
+       "values": {
+        "cols": [
+         0
+        ],
+        "why": "Totals per day"
+       },
+       "t": "2026-11-06T09:00:00-08:00",
+       "reply": 38
+      }
      },
      {
       "id": 37,
@@ -280,25 +353,78 @@ export const SAMPLES = {
         "mime": "image/png"
        }
       ],
-      "ses": "sample"
+      "ses": "sample",
+      "state": "answered",
+      "answer": {
+       "values": {},
+       "t": "2026-11-06T09:00:00-08:00",
+       "words": "Sum them per day",
+       "reply": 38
+      }
      },
      {
       "id": 38,
       "by": "you",
       "kind": "say",
-      "text": "- Which columns? \u2192 \u2713 Date",
+      "text": "Columns? \u2192 Date\nAnything else? \u2192 Totals per day\n- Anything else? \u2192 Sum them per day",
       "t": "2026-11-06T09:00:00-08:00",
       "src": "r6",
       "files": [],
-      "of": [
-       20
-      ]
+      "answers": [
+       {
+        "msg": 20,
+        "values": {
+         "cols": [
+          0
+         ],
+         "why": "Totals per day"
+        }
+       },
+       {
+        "msg": 37,
+        "words": "Sum them per day"
+       }
+      ],
+      "note": ""
+     },
+     {
+      "id": 41,
+      "by": "claude-code",
+      "kind": "ask",
+      "text": "Last one:\n```form\n{\"form\": [{\"id\": \"sep\", \"type\": \"one\", \"ask\": \"Separator?\", \"options\": [\",\", \";\"]}]}\n```",
+      "t": "2026-11-06T09:00:00-08:00",
+      "src": null,
+      "files": [
+       {
+        "f": "f3-shot2.png",
+        "name": "shot2.png",
+        "mime": "image/png"
+       }
+      ],
+      "ses": "sample",
+      "form": [
+       {
+        "at": 0,
+        "questions": [
+         {
+          "id": "sep",
+          "type": "one",
+          "ask": "Separator?",
+          "options": [
+           ",",
+           ";"
+          ]
+         }
+        ]
+       }
+      ],
+      "state": "open"
      }
     ],
     "wait": {
-     "id": 37,
+     "id": 41,
      "kind": "ask",
-     "text": "Anything else?",
+     "text": "Last one:\n```form\n{\"form\": [{\"id\": \"sep\", \"type\": \"one\", \"ask\": \"Separator?\", \"options\": [\",\", \";\"]}]}\n```",
      "by": "claude-code",
      "ses": "sample",
      "files": [
@@ -307,9 +433,25 @@ export const SAMPLES = {
        "name": "shot2.png",
        "mime": "image/png"
       }
+     ],
+     "form": [
+      {
+       "at": 0,
+       "questions": [
+        {
+         "id": "sep",
+         "type": "one",
+         "ask": "Separator?",
+         "options": [
+          ",",
+          ";"
+         ]
+        }
+       ]
+      }
      ]
     },
-    "talked": true,
+    "talked": false,
     "agent": {
      "by": "claude-code",
      "t": "2026-11-06T09:00:00-08:00",
@@ -395,7 +537,7 @@ export const SAMPLES = {
     "by": "org",
     "thread": [
      {
-      "id": 48,
+      "id": 50,
       "by": "you",
       "kind": "say",
       "text": "r1 updated:\nAnd the sort, please.\n\nBy date. Newest first.",
@@ -583,7 +725,7 @@ export const SAMPLES = {
     "id": "r6",
     "t": "2026-11-06T09:00:00-08:00",
     "by": "you",
-    "text": "- Which columns? \u2192 \u2713 Date",
+    "text": "Columns? \u2192 Date\nAnything else? \u2192 Totals per day\n- Anything else? \u2192 Sum them per day",
     "scope": 4,
     "files": [],
     "acked": true,
@@ -595,6 +737,23 @@ export const SAMPLES = {
     "v": 0,
     "kind": "answer",
     "q": "page-6"
+   },
+   {
+    "id": "r7",
+    "t": "2026-11-06T09:00:00-08:00",
+    "by": "you",
+    "text": "Answered in D1:\n- Read the filter first? \u2192 Yes\n\nRead it first",
+    "scope": 1,
+    "files": [],
+    "acked": true,
+    "touched": [
+     1
+    ],
+    "org": null,
+    "seq": 40,
+    "v": 0,
+    "kind": "answer",
+    "q": "page-7"
    }
   ],
   "docs": [
@@ -602,7 +761,7 @@ export const SAMPLES = {
     "d": 1,
     "n": 1,
     "title": "Plan",
-    "md": "# Plan\n\nFirst read the filter, then write the rows.\n\n```mermaid\ngraph TD; A-->\n```",
+    "md": "# Plan\n\nFirst read the filter, then write the rows.\n\n```mermaid\ngraph TD; A-->\n```\n\n```form\n{\"form\": [{\"id\": \"order\", \"type\": \"one\", \"ask\": \"Read the filter first?\", \"options\": [\"Yes\", \"No\"]}]}\n```",
     "t0": "2026-11-06T09:00:00-08:00",
     "t1": "2026-11-06T09:00:00-08:00",
     "by": "claude-code",
@@ -655,6 +814,12 @@ export const SAMPLES = {
       "kind": "code",
       "text": "```mermaid\ngraph TD; A-->\n```",
       "comments": []
+     },
+     {
+      "key": "429668965b",
+      "kind": "code",
+      "text": "```form\n{\"form\": [{\"id\": \"order\", \"type\": \"one\", \"ask\": \"Read the filter first?\", \"options\": [\"Yes\", \"No\"]}]}\n```",
+      "comments": []
      }
     ],
     "detached": [],
@@ -678,7 +843,30 @@ export const SAMPLES = {
      }
     ],
     "unanswered": 2,
-    "resolved": {}
+    "resolved": {},
+    "form": [
+     {
+      "at": 1,
+      "questions": [
+       {
+        "id": "order",
+        "type": "one",
+        "ask": "Read the filter first?",
+        "options": [
+         "Yes",
+         "No"
+        ]
+       }
+      ]
+     }
+    ],
+    "answer": {
+     "values": {
+      "order": 0
+     },
+     "t": "2026-11-06T09:00:00-08:00",
+     "reply": 40
+    }
    },
    {
     "d": 2,
@@ -707,7 +895,8 @@ export const SAMPLES = {
     "detached": [],
     "whole": [],
     "unanswered": 0,
-    "resolved": {}
+    "resolved": {},
+    "form": []
    },
    {
     "kind": "rules",
@@ -764,7 +953,8 @@ export const SAMPLES = {
     "detached": [],
     "whole": [],
     "unanswered": 0,
-    "resolved": {}
+    "resolved": {},
+    "form": []
    },
    {
     "size": 1000105,
@@ -781,7 +971,8 @@ export const SAMPLES = {
     "detached": [],
     "whole": [],
     "unanswered": 0,
-    "resolved": {}
+    "resolved": {},
+    "form": []
    }
   ],
   "voices": [
@@ -810,17 +1001,17 @@ export const SAMPLES = {
    "agents": [
     {
      "name": "claude-code",
-     "t": 1793984400413,
+     "t": 1793984400410,
      "waiting": false,
      "session": "sample",
      "sessions": [
       {
        "name": "sample",
-       "t": 1793984400413
+       "t": 1793984400410
       },
       {
        "name": "helper",
-       "t": 1793984400322,
+       "t": 1793984400307,
        "sid": "aaaaaaaa-1111-2222-3333-444444444444",
        "on": {
         "n": 3,
@@ -906,24 +1097,24 @@ export const SAMPLES = {
    ],
    "phone": false,
    "base": "http://127.0.0.1:7340/p/shop",
-   "key": "nnbj-2tdb",
+   "key": "e97p-kg2b",
    "remote": "",
    "lan": "",
-   "filesCap": "ca62928768fb6552b51026c0"
+   "filesCap": "639f1456f6006d75387a3341"
   },
   "server": {
-   "page": "da39a3ee5e",
+   "page": "index-ByZP-Yeh.js",
    "update": false,
-   "dev": false
+   "dev": true
   }
  },
  "changes": {
-  "cursor": "1a1b1cd8bb8.39.55.2",
+  "cursor": "1a1b1cd8bac.41.57.2",
   "same": true,
   "server": {
-   "page": "da39a3ee5e",
+   "page": "index-ByZP-Yeh.js",
    "update": false,
-   "dev": false
+   "dev": true
   }
  },
  "commands": {
@@ -932,7 +1123,7 @@ export const SAMPLES = {
    "ok T01 pri=P0"
   ],
   "changes": {
-   "cursor": "1a1b1cd8bb8.40.56.2",
+   "cursor": "1a1b1cd8bac.42.58.2",
    "full": false,
    "tasks": [
     {
@@ -951,7 +1142,8 @@ export const SAMPLES = {
      "parent": null,
      "next": "",
      "srcs": [
-      "r1"
+      "r1",
+      "r7"
      ],
      "mergedInto": null,
      "archived": false,
@@ -974,11 +1166,33 @@ export const SAMPLES = {
        "id": 6,
        "by": "claude-code",
        "kind": "ask",
-       "text": "Which format should the export use?\n- ( ) CSV\n- ( ) Excel",
+       "text": "Which format should the export use?\n```form\n{\"form\": [{\"id\": \"format\", \"type\": \"one\", \"ask\": \"Format?\", \"options\": [\"CSV\", \"Excel\"]}]}\n```",
        "t": "2026-11-06T09:00:00-08:00",
        "src": null,
        "files": [],
-       "ses": "sample"
+       "ses": "sample",
+       "form": [
+        {
+         "at": 0,
+         "questions": [
+          {
+           "id": "format",
+           "type": "one",
+           "ask": "Format?",
+           "options": [
+            "CSV",
+            "Excel"
+           ]
+          }
+         ]
+        }
+       ],
+       "state": "answered",
+       "answer": {
+        "values": {},
+        "t": "2026-11-06T09:00:00-08:00",
+        "reply": 21
+       }
       },
       {
        "id": 18,
@@ -1010,7 +1224,25 @@ export const SAMPLES = {
        "edited": "2026-11-06T09:00:00-08:00"
       },
       {
-       "id": 47,
+       "id": 40,
+       "by": "you",
+       "kind": "say",
+       "text": "Answered in D1:\n- Read the filter first? \u2192 Yes\n\nRead it first",
+       "t": "2026-11-06T09:00:00-08:00",
+       "src": "r7",
+       "files": [],
+       "answers": [
+        {
+         "d": 1,
+         "values": {
+          "order": 0
+         }
+        }
+       ],
+       "note": "Read it first"
+      },
+      {
+       "id": 49,
        "by": "claude-code",
        "kind": "progress",
        "text": "Sorting by date too.",
@@ -1020,7 +1252,7 @@ export const SAMPLES = {
        "ses": "sample"
       },
       {
-       "id": 48,
+       "id": 50,
        "by": "you",
        "kind": "say",
        "text": "Added to r1:\nNewest first.",
@@ -1044,7 +1276,7 @@ export const SAMPLES = {
       "t": "2026-11-06T09:00:00-08:00"
      },
      "readBy": {
-      "claude-code": 1793984400376
+      "claude-code": 1793984400374
      }
     }
    ],
@@ -1075,17 +1307,17 @@ export const SAMPLES = {
     "agents": [
      {
       "name": "claude-code",
-      "t": 1793984400413,
+      "t": 1793984400410,
       "waiting": false,
       "session": "sample",
       "sessions": [
        {
         "name": "sample",
-        "t": 1793984400413
+        "t": 1793984400410
        },
        {
         "name": "helper",
-        "t": 1793984400322,
+        "t": 1793984400307,
         "sid": "aaaaaaaa-1111-2222-3333-444444444444",
         "on": {
          "n": 3,
@@ -1101,7 +1333,7 @@ export const SAMPLES = {
     "next": 1,
     "undo": [
      {
-      "seq": 52,
+      "seq": 54,
       "n": 1,
       "f": {
        "pri": "P0"
@@ -1182,15 +1414,15 @@ export const SAMPLES = {
     ],
     "phone": false,
     "base": "http://127.0.0.1:7340/p/shop",
-    "key": "nnbj-2tdb",
+    "key": "e97p-kg2b",
     "remote": "",
     "lan": "",
-    "filesCap": "ca62928768fb6552b51026c0"
+    "filesCap": "639f1456f6006d75387a3341"
    },
    "server": {
-    "page": "da39a3ee5e",
+    "page": "index-ByZP-Yeh.js",
     "update": false,
-    "dev": false
+    "dev": true
    }
   }
  },
@@ -1206,7 +1438,7 @@ export const SAMPLES = {
  },
  "activity": [
   {
-   "seq": 56,
+   "seq": 58,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "set",
@@ -1228,7 +1460,7 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 55,
+   "seq": 57,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "say",
@@ -1240,7 +1472,7 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 54,
+   "seq": 56,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "moved",
@@ -1249,14 +1481,14 @@ export const SAMPLES = {
    "as": "r1"
   },
   {
-   "seq": 53,
+   "seq": 55,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "undo",
    "src": "r2"
   },
   {
-   "seq": 52,
+   "seq": 54,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "set",
@@ -1273,7 +1505,7 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 51,
+   "seq": 53,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "org",
    "kind": "org",
@@ -1282,7 +1514,7 @@ export const SAMPLES = {
    "msg": "Created T10 \u00b7 Left for agent"
   },
   {
-   "seq": 50,
+   "seq": 52,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "org",
    "kind": "add",
@@ -1297,7 +1529,7 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 49,
+   "seq": 51,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "idel",
@@ -1309,7 +1541,7 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 48,
+   "seq": 50,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "amend",
@@ -1318,7 +1550,7 @@ export const SAMPLES = {
    "text": "And the sort, please. By date. Newest first."
   },
   {
-   "seq": 47,
+   "seq": 49,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "claude-code",
    "kind": "say",
@@ -1331,7 +1563,7 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 46,
+   "seq": 48,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "org",
    "kind": "org",
@@ -1340,7 +1572,7 @@ export const SAMPLES = {
    "msg": "Created T9 \u00b7 Left for agent"
   },
   {
-   "seq": 45,
+   "seq": 47,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "org",
    "kind": "add",
@@ -1355,7 +1587,7 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 44,
+   "seq": 46,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "add",
@@ -1371,7 +1603,7 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 43,
+   "seq": 45,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "hide",
@@ -1382,14 +1614,14 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 42,
+   "seq": 44,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "undo",
    "src": "r3"
   },
   {
-   "seq": 41,
+   "seq": 43,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "del",
@@ -1403,13 +1635,38 @@ export const SAMPLES = {
    }
   },
   {
-   "seq": 40,
+   "seq": 42,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "amend",
    "src": "r1",
    "mode": "append",
    "text": "And the sort, please. By date."
+  },
+  {
+   "seq": 41,
+   "t": "2026-11-06T09:00:00-08:00",
+   "who": "claude-code",
+   "kind": "say",
+   "n": 4,
+   "as": "ask",
+   "text": "Last one: ```form {\"form\": [{\"id\": \"sep\", \"type\": \"one\", \"a\u2026",
+   "ses": "sample",
+   "codes": {
+    "4": "T04"
+   }
+  },
+  {
+   "seq": 40,
+   "t": "2026-11-06T09:00:00-08:00",
+   "who": "you",
+   "kind": "in",
+   "id": "r7",
+   "to": 1,
+   "text": "Answered in D1:",
+   "codes": {
+    "1": "T01"
+   }
   },
   {
    "seq": 39,
@@ -1435,7 +1692,7 @@ export const SAMPLES = {
    "kind": "in",
    "id": "r6",
    "to": 4,
-   "text": "- Which columns? \u2192 \u2713 Date",
+   "text": "Columns? \u2192 Date",
    "codes": {
     "4": "T04"
    }
@@ -1653,7 +1910,7 @@ export const SAMPLES = {
    "kind": "say",
    "n": 4,
    "as": "ask",
-   "text": "Which columns? - [ ] Date - [ ] Total",
+   "text": "Which columns? ```form {\"form\": [{\"id\": \"cols\", \"type\": \"ma\u2026",
    "ses": "sample",
    "codes": {
     "4": "T04"
@@ -1817,7 +2074,7 @@ export const SAMPLES = {
    "kind": "say",
    "n": 1,
    "as": "ask",
-   "text": "Which format should the export use? - ( ) CSV - ( ) Excel",
+   "text": "Which format should the export use? ```form {\"form\": [{\"id\"\u2026",
    "ses": "sample",
    "codes": {
     "1": "T01"
@@ -1911,12 +2168,12 @@ export const SAMPLES = {
  },
  "newSharedRules": {
   "ok": true,
-  "slug": "~zxk2r",
+  "slug": "~hc3a9",
   "name": "Coding"
  },
  "sharedRules": [
   {
-   "slug": "~69kx4",
+   "slug": "~4x6j5",
    "name": "/bug",
    "md": "\u67e5\u539f\u56e0\u3001\u4fee\u597d\uff0c\u5728\u771f\u5b9e\u9875\u9762\u4e0a\u9a8c\u8bc1\u540e\u518d\u62a5\u3002\n\n- \u7528\u6237\u7528 /bug \u65f6\u662f\u5728\u62a5\u4e00\u4e2a\u574f\u4e86\u7684\u5730\u65b9\uff1a\u627e\u5230\u539f\u56e0\u5e76\u4fee\u597d\uff0c\u4e0d\u7528\u5148\u95ee\u3002\n- \u5148\u590d\u73b0\uff0c\u627e\u5230\u6839\u672c\u539f\u56e0\uff1b\u540c\u6837\u505a\u6cd5\u7684\u5730\u65b9\u4e00\u8d77\u67e5\u3001\u4e00\u8d77\u6539\uff0c\u5b8c\u6210\u65f6\u8bf4\u67e5\u4e86\u54ea\u4e9b\u3002\n- \u52a0\u80fd\u9501\u4f4f\u8fd9\u4e2a\u95ee\u9898\u7684\u6d4b\u8bd5\uff0c\u8dd1\u68c0\u67e5\u540e\u4e0a\u7ebf\u3002\n- \u5728\u7ebf\u4e0a\u670d\u52a1\u548c\u73b0\u6709\u6570\u636e\u4e0a\u786e\u8ba4\u786e\u5b9e\u597d\u4e86\u624d\u62a5\u5b8c\u6210\uff1b\u6d4f\u89c8\u5668\u6d4b\u8bd5\u6309\u9879\u76ee\u89c4\u5219\u4ea4\u7ed9\u6d4b\u8bd5\u5b50\u4f1a\u8bdd\u3002\n- \u62a5\u544a\u5199\uff1a\u539f\u56e0\u3001\u6539\u4e86\u4ec0\u4e48\u3001\u600e\u4e48\u9a8c\u8bc1\u7684\u3001\u8fd8\u6709\u54ea\u4e9b\u6ca1\u9a8c\u8bc1\u3002\n- \u4fee\u6cd5\u9700\u8981\u771f\u7684\u8bbe\u8ba1\u9009\u62e9\u65f6\uff0c\u624d\u505c\u4e0b\u6765\u95ee\u3002\n- \u6574\u7406\u5668\uff1a/bug \u7684\u8f93\u5165\u5efa\u6210\u5e26 #bug \u6807\u7b7e\u7684\u4efb\u52a1\uff0c\u6216\u5f52\u5230\u5df2\u6709\u7684\u540c\u4e00\u4e2a\u95ee\u9898\u4e0a\u3002",
    "parts": [],
@@ -1926,7 +2183,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~pghcq",
+   "slug": "~xwm35",
    "name": "/doc",
    "md": "\u7ed3\u679c\u5199\u6210\u6587\u6863\uff0c\u6d88\u606f\u91cc\u53ea\u653e\u94fe\u63a5\u3002\n\n- \u7528\u6237\u7528 /doc \u65f6\uff0c\u628a\u56de\u7b54\u6216\u6210\u679c\u5199\u8fdb Taska \u6587\u6863\uff1a\u6709\u76f8\u5173\u7684\u90a3\u4efd\u5c31\u66f4\u65b0\uff0c\u6ca1\u6709\u5c31\u65b0\u5efa\u3002\n- \u4efb\u52a1\u7684\u6d88\u606f\u91cc\u53ea\u653e\u4e00\u4e24\u53e5\u7ed3\u8bba\u548c\u6587\u6863\u94fe\u63a5\uff0c\u4e0d\u628a\u5168\u6587\u8d34\u8fdb\u6d88\u606f\u3002\n- \u6587\u6863\u6709\u6807\u9898\u548c\u5c0f\u8282\uff0c\u76f4\u63a5\u5199\u7ed3\u8bba\u548c\u5185\u5bb9\uff0c\u4e0d\u5199\u8fc7\u7a0b\u3002\n- \u548c\u522b\u7684\u8bf4\u6cd5\u4e00\u8d77\u7528\u65f6\uff08\u6bd4\u5982\u201c/doc \u7814\u7a76\u4e00\u4e0b\u2026\u2026\u201d\uff09\uff0c\u7167\u90a3\u4e2a\u8981\u6c42\u505a\uff0c\u7ed3\u679c\u653e\u8fdb\u6587\u6863\u3002\n- \u6574\u7406\u5668\uff1a/doc \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4ea4\u7ed9 agent \u65f6\u5199\u660e\u7ed3\u679c\u8981\u653e\u8fdb\u6587\u6863\u3002",
    "parts": [],
@@ -1936,7 +2193,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~nc592",
+   "slug": "~cd3ap",
    "name": "/plan",
    "md": "\u5148\u51fa\u65b9\u6848\uff0c\u4f60\u5b9a\u4e86\u518d\u52a8\u624b\u3002\n\n- \u7528\u6237\u7528 /plan \u65f6\uff0c\u5148\u53ea\u5199\u65b9\u6848\uff1a\u4e0d\u6539\u4ee3\u7801\u3001\u4e0d\u6539\u6570\u636e\u3001\u4e0d\u4e0a\u7ebf\u3002\n- \u65b9\u6848\u7528\u4e2d\u6587\u3001\u8bb2\u9ad8\u5c42\uff1a\u76ee\u6807\u3001\u505a\u6cd5\uff08\u4ea7\u54c1\u8bbe\u8ba1\u3001\u67b6\u6784\u3001\u5173\u952e\u9009\u62e9\u548c\u7406\u7531\uff09\u3001\u600e\u6837\u7b97\u505a\u5b8c\u3002\u7ec6\u8282\u7559\u5230\u5b9e\u73b0\u65f6\u81ea\u5df1\u5b9a\u3002\n- \u8981\u7528\u6237\u5b9a\u7684\u53ea\u5217\u771f\u6b63\u7684\u9009\u62e9\uff0c\u7528 ask\uff0c\u6bcf\u4e2a\u9009\u9879\u5199\u6e05\u695a\u8c01\u505a\u3001\u505a\u4ec0\u4e48\uff1b\u80fd\u81ea\u5df1\u5b9a\u7684\u76f4\u63a5\u5b9a\uff0c\u5728\u65b9\u6848\u91cc\u5199\u660e\u3002\n- \u65b9\u6848\u5341\u884c\u5199\u4e0d\u5b8c\u5c31\u5199\u6210\u6587\u6863\uff0c\u4efb\u52a1\u91cc\u653e\u7ed3\u8bba\u548c\u94fe\u63a5\u3002\n- \u7528\u6237\u5b9a\u4e86\u4e4b\u540e\u7167\u5b9a\u7684\u505a\uff0c\u4e0d\u518d\u53e6\u95ee\u7ec6\u8282\u3002\n- \u6574\u7406\u5668\uff1a/plan \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4f5c\u4e3a\u201c\u5148\u51fa\u65b9\u6848\u201d\u7684\u8bf7\u6c42\u4ea4\u7ed9 agent\u3002",
    "parts": [],
@@ -1946,7 +2203,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~m8ktt",
+   "slug": "~b7xvm",
    "name": "/proto",
    "md": "\u5148\u5728 Storybook \u505a\u4e2a\u80fd\u70b9\u7684\u539f\u578b\u7ed9\u4f60\u770b\uff0c\u4f60\u9009\u597d\u518d\u505a\u3002\n\n- \u7528\u6237\u7528 /proto \u65f6\uff0c\u5148\u5728 Storybook \u91cc\u505a\u539f\u578b\uff1a\u7528\u4ea7\u54c1\u5df2\u6709\u7684\u7ec4\u4ef6\u548c\u9875\u9762\u62fc\uff0c\u6570\u636e\u548c\u771f\u5b9e\u7684\u4e00\u6837\uff1b\u4e0d\u6539\u4ea7\u54c1\u884c\u4e3a\u3001\u4e0d\u4e0a\u7ebf\u3002\n- \u53ea\u6539\u88ab\u8981\u6c42\u7684\u90a3\u4e00\u5757\uff0c\u5176\u4f59\u548c\u73b0\u5728\u4e00\u6a21\u4e00\u6837\u3002\u5148\u653e\u6b63\u5e38\u6d41\u7a0b\uff0c\u518d\u653e\u5176\u4ed6\u5173\u952e\u72b6\u6001\uff1b\u7535\u8111\u548c\u624b\u673a\u90fd\u8981\u80fd\u770b\u3002\n- \u6709\u51e0\u79cd\u505a\u6cd5\u65f6\u6bcf\u79cd\u4e00\u4e2a\u6545\u4e8b\uff0c\u53ea\u5728\u771f\u6b63\u7684\u53d6\u820d\u4e0a\u4e0d\u540c\uff0c\u6bcf\u79cd\u90fd\u662f\u80fd\u60f3\u5230\u7684\u6700\u597d\u505a\u6cd5\u3002\n- \u5728\u4efb\u52a1\u91cc\u653e Storybook \u94fe\u63a5\u548c\u622a\u56fe\uff0c\u7528 ask \u95ee\u80fd\u4e0d\u80fd\u8fd9\u6837\u505a\uff1b\u7528\u6237\u9009\u597d\u540e\u518d\u6539\u6210\u771f\u7684\u5b9e\u73b0\u5e76\u4e0a\u7ebf\u3002\n- \u6574\u7406\u5668\uff1a/proto \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4f5c\u4e3a\u201c\u5148\u505a\u539f\u578b\u201d\u7684\u8bf7\u6c42\u4ea4\u7ed9 agent\u3002",
    "parts": [],
@@ -1956,7 +2213,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~4fm26",
+   "slug": "~8bmxs",
    "name": "/qa",
    "md": "\u56de\u7b54\u95ee\u9898\uff0c\u53ea\u7b54\u4e0d\u505a\u3002\n\n- \u7528\u6237\u7528 /qa \u65f6\u662f\u5728\u95ee\u95ee\u9898\uff0c\u4e0d\u662f\u5728\u4e0b\u6307\u4ee4\uff1a\u53ea\u56de\u7b54\u3002\u4e0d\u6539\u4ee3\u7801\u3001\u4e0d\u6539\u6587\u6863\u3001\u4e0d\u6539\u52a8\u4efb\u52a1\uff08\u95ee\u7684\u4e0d\u662f\u54ea\u4e2a\u5177\u4f53\u4efb\u52a1\u65f6\uff0c\u53ea\u5efa\u4e00\u4e2a\u653e\u56de\u7b54\u7684 task\uff09\uff0c\u4e5f\u4e0d\u628a\u95ee\u9898\u5f53\u6210\u8981\u505a\u7684\u4e8b\u3002\n- \u95ee\u7684\u662f\u67d0\u4e2a\u6587\u6863\u6216\u4efb\u52a1\u65f6\uff0c\u5148\u8bfb\u5b83\uff08\u6587\u6863\u5168\u6587\u3001\u4efb\u52a1\u7684\u8ba8\u8bba\u3001\u76f8\u5173\u4ee3\u7801\uff09\uff0c\u518d\u56de\u7b54\u3002\u7b54\u6848\u5199\u5728\u95ee\u7684\u5730\u65b9\uff1a\u5728\u4efb\u52a1\u4e0a\u7528 say\uff0c\u5728\u6587\u6863\u4e0a\u7528 reply\u3002\n- \u5148\u7ed9\u76f4\u63a5\u7684\u7ed3\u8bba\uff0c\u518d\u7ed9\u4f9d\u636e\uff1a\u5f15\u7528\u6587\u6863\u6bb5\u843d\u3001\u4ee3\u7801\u4f4d\u7f6e\u6216\u6570\u636e\u3002\u4e0d\u786e\u5b9a\u7684\u5c31\u8bf4\u4e0d\u786e\u5b9a\uff0c\u4e0d\u8981\u731c\u3002\n- \u4e00\u6b21\u95ee\u4e86\u51e0\u4e2a\u95ee\u9898\uff0c\u9010\u6761\u56de\u7b54\u3002\n- \u56de\u7b54\u65f6\u53d1\u73b0\u503c\u5f97\u505a\u7684\u4e8b\uff0c\u53ea\u5728\u6700\u540e\u63d0\u4e00\u53e5\uff0c\u4e0d\u81ea\u5df1\u53bb\u505a\uff0c\u7531\u7528\u6237\u51b3\u5b9a\u3002\n- \u6574\u7406\u5668\uff1a/qa \u95ee\u7684\u662f\u67d0\u4e2a\u4efb\u52a1\u6216\u6587\u6863\u65f6\uff0c\u5f52\u5230\u90a3\u91cc\u4f5c\u4e3a\u95ee\u9898\u4ea4\u7ed9 agent\uff1b\u95ee\u7684\u4e0d\u662f\u54ea\u4e2a\u5177\u4f53\u4efb\u52a1\u65f6\uff0c\u65b0\u5efa\u4e00\u4e2a task\uff08\u6807\u9898\u5c31\u662f\u95ee\u9898\uff09\uff0c\u5728\u90a3\u91cc\u56de\u7b54\u3002",
    "parts": [],
@@ -1966,7 +2223,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~rnqup",
+   "slug": "~jdf5e",
    "name": "/quick",
    "md": "\u5c0f\u6539\u52a8\u76f4\u63a5\u6539\u5b8c\u4e0a\u7ebf\uff0c\u4e0d\u51fa\u65b9\u6848\u3001\u4e0d\u95ee\u3002\n\n- \u7528\u6237\u7528 /quick \u65f6\uff0c\u7167\u5b57\u9762\u610f\u601d\u76f4\u63a5\u505a\uff1a\u6539\u3001\u8dd1\u7c7b\u578b\u68c0\u67e5\u3001lint \u548c\u5355\u5143\u6d4b\u8bd5\u3001\u4e0a\u7ebf\uff0c\u7136\u540e\u62a5\u544a\u3002\n- \u4e0d\u51fa\u65b9\u6848\u3001\u4e0d\u53d1 ask\u3001\u4e0d\u8dd1\u91cd\u6d4b\u8bd5\u3002\n- \u53ea\u6539\u8bf4\u5230\u7684\u90a3\u4e00\u5904\uff0c\u522b\u5904\u4fdd\u6301\u4e0d\u53d8\u3002\n- \u505a\u7740\u53d1\u73b0\u5176\u5b9e\u4e0d\u5c0f\uff08\u8981\u771f\u7684\u8bbe\u8ba1\u9009\u62e9\u3001\u53ef\u80fd\u4e22\u6570\u636e\u3001\u52a8\u5230\u6838\u5fc3\u6d41\u7a0b\uff09\uff0c\u505c\u4e0b\u6765\u8bf4\u660e\u539f\u56e0\uff0c\u5f53\u666e\u901a\u4efb\u52a1\u5904\u7406\u3002\n- \u6574\u7406\u5668\uff1a/quick \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4ea4\u7ed9 agent \u76f4\u63a5\u505a\u3002",
    "parts": [],
@@ -1976,7 +2233,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~v3f2v",
+   "slug": "~t4k6p",
    "name": "/research",
    "md": "\u591a\u4e2a\u6765\u6e90\u6df1\u5165\u7814\u7a76\uff0c\u5e26\u51fa\u5904\u3002\n\n- \u7528\u6237\u7528 /research \u65f6\u662f\u8981\u4e00\u4efd\u7814\u7a76\u7ed3\u8bba\uff1a\u4ece\u591a\u4e2a\u6765\u6e90\u67e5\uff0c\u4e0d\u6539\u4ee3\u7801\u3001\u4e0d\u6539\u6570\u636e\u3002\n- \u6765\u6e90\u591a\u3001\u8981\u6bd4\u8f83\u7684\uff08\u4ea7\u54c1\u5bf9\u6bd4\u3001\u4e00\u4e2a\u9886\u57df\u7684\u73b0\u72b6\u3001\u6587\u732e\uff09\u7528 ChatGPT \u6216 Gemini \u7684\u6df1\u5ea6\u7814\u7a76\uff1b\u4e5f\u81ea\u5df1\u67e5\u7f51\u9875\u548c\u672c\u5730\u8d44\u6599\u3002\n- \u6bcf\u4e2a\u7ed3\u8bba\u5e26\u51fa\u5904\u94fe\u63a5\uff1b\u5206\u6e05\u81ea\u5df1\u6838\u5b9e\u7684\u3001\u6765\u6e90\u8bf4\u7684\u548c\u63a8\u6d4b\u7684\u3002\n- \u7ed3\u679c\u5199\u6210\u6587\u6863\uff0c\u4efb\u52a1\u91cc\u653e\u7ed3\u8bba\u6458\u8981\u548c\u6587\u6863\u94fe\u63a5\u3002\n- \u4e0d\u82b1\u989d\u5916\u7684\u94b1\uff08credits\u3001\u4ed8\u8d39\u989d\u5ea6\uff09\u3002\n- \u6574\u7406\u5668\uff1a/research \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4f5c\u4e3a\u7814\u7a76\u8bf7\u6c42\u4ea4\u7ed9 agent\u3002",
    "parts": [],
@@ -1986,7 +2243,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~dkwyw",
+   "slug": "~nms8z",
    "name": "/why",
    "md": "\u67e5\u6e05\u695a\u600e\u4e48\u56de\u4e8b\uff0c\u8bb2\u539f\u56e0\u3001\u63d0\u529e\u6cd5\uff0c\u4e0d\u6539\u4ee3\u7801\u3002\n\n- \u7528\u6237\u7528 /why \u65f6\u662f\u5728\u95ee\u539f\u56e0\uff1a\u67e5\u6e05\u695a\u3001\u8bb2\u660e\u767d\u3001\u63d0\u529e\u6cd5\u3002\u4e0d\u6539\u4ee3\u7801\u3001\u4e0d\u6539\u6570\u636e\u3001\u4e0d\u4e0a\u7ebf\u3002\n- \u5148\u770b\u8bc1\u636e\uff1a\u65e5\u5fd7\u3001\u6570\u636e\u3001\u4ee3\u7801\uff0c\u80fd\u590d\u73b0\u5c31\u590d\u73b0\u3002\u7ed3\u8bba\u5199\u660e\u4f9d\u636e\uff0c\u5206\u6e05\u67e5\u5b9e\u7684\u548c\u63a8\u6d4b\u7684\u3002\n- \u5148\u7ed9\u76f4\u63a5\u7684\u7ed3\u8bba\uff0c\u518d\u7ed9\u4f9d\u636e\u3002\n- \u6700\u540e\u5217\u529e\u6cd5\uff0c\u6bcf\u4e2a\u4e00\u53e5\u8bdd\u5199\u505a\u4ec0\u4e48\u3001\u6709\u4ec0\u4e48\u4ee3\u4ef7\uff0c\u7528 ask \u8ba9\u7528\u6237\u9009\uff1b\u7528\u6237\u9009\u4e86\u518d\u505a\u3002\u6ca1\u6709\u503c\u5f97\u505a\u7684\u5c31\u76f4\u8bf4\u3002\n- \u6574\u7406\u5668\uff1a/why \u7684\u8f93\u5165\u5f52\u5230\u5b83\u95ee\u7684\u90a3\u4e2a\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4f5c\u4e3a\u95ee\u9898\u4ea4\u7ed9 agent\u3002",
    "parts": [],
@@ -1996,7 +2253,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~zxk2r",
+   "slug": "~hc3a9",
    "name": "Coding",
    "md": "## Tests (when to run them)\n\n- Run them.",
    "parts": [
@@ -2029,7 +2286,7 @@ export const SAMPLES = {
    "docs": 0,
    "agents": [],
    "work": false,
-   "t": 1796031990404,
+   "t": 1796034045767,
    "needs": 0
   },
   {
@@ -2042,7 +2299,7 @@ export const SAMPLES = {
    "docs": 1,
    "agents": [],
    "work": true,
-   "t": 1796031990586,
+   "t": 1796034045976,
    "needs": 0
   },
   {
@@ -2051,22 +2308,22 @@ export const SAMPLES = {
    "icon": "f4-logo.png",
    "open": 5,
    "closed": 0,
-   "inputs": 5,
+   "inputs": 6,
    "docs": 3,
    "agents": [
     {
      "name": "claude-code",
-     "t": 1793984400413,
+     "t": 1793984400410,
      "waiting": false,
      "session": "sample",
      "sessions": [
       {
        "name": "sample",
-       "t": 1793984400413
+       "t": 1793984400410
       },
       {
        "name": "helper",
-       "t": 1793984400322,
+       "t": 1793984400307,
        "sid": "aaaaaaaa-1111-2222-3333-444444444444",
        "on": {
         "n": 3,
@@ -2078,7 +2335,7 @@ export const SAMPLES = {
     }
    ],
    "work": true,
-   "t": 1796031990617,
+   "t": 1796034046048,
    "needs": 3
   }
  ],
@@ -2143,7 +2400,8 @@ export const SAMPLES = {
      "parent": null,
      "next": "",
      "srcs": [
-      "r1"
+      "r1",
+      "r7"
      ],
      "mergedInto": null,
      "archived": false,
@@ -2166,11 +2424,33 @@ export const SAMPLES = {
        "id": 6,
        "by": "claude-code",
        "kind": "ask",
-       "text": "Which format should the export use?\n- ( ) CSV\n- ( ) Excel",
+       "text": "Which format should the export use?\n```form\n{\"form\": [{\"id\": \"format\", \"type\": \"one\", \"ask\": \"Format?\", \"options\": [\"CSV\", \"Excel\"]}]}\n```",
        "t": "2026-11-06T09:00:00-08:00",
        "src": null,
        "files": [],
-       "ses": "sample"
+       "ses": "sample",
+       "form": [
+        {
+         "at": 0,
+         "questions": [
+          {
+           "id": "format",
+           "type": "one",
+           "ask": "Format?",
+           "options": [
+            "CSV",
+            "Excel"
+           ]
+          }
+         ]
+        }
+       ],
+       "state": "answered",
+       "answer": {
+        "values": {},
+        "t": "2026-11-06T09:00:00-08:00",
+        "reply": 21
+       }
       },
       {
        "id": 18,
@@ -2202,7 +2482,25 @@ export const SAMPLES = {
        "edited": "2026-11-06T09:00:00-08:00"
       },
       {
-       "id": 47,
+       "id": 40,
+       "by": "you",
+       "kind": "say",
+       "text": "Answered in D1:\n- Read the filter first? \u2192 Yes\n\nRead it first",
+       "t": "2026-11-06T09:00:00-08:00",
+       "src": "r7",
+       "files": [],
+       "answers": [
+        {
+         "d": 1,
+         "values": {
+          "order": 0
+         }
+        }
+       ],
+       "note": "Read it first"
+      },
+      {
+       "id": 49,
        "by": "claude-code",
        "kind": "progress",
        "text": "Sorting by date too.",
@@ -2212,7 +2510,7 @@ export const SAMPLES = {
        "ses": "sample"
       },
       {
-       "id": 48,
+       "id": 50,
        "by": "you",
        "kind": "say",
        "text": "Added to r1:\nNewest first.",
@@ -2236,7 +2534,7 @@ export const SAMPLES = {
       "t": "2026-11-06T09:00:00-08:00"
      },
      "readBy": {
-      "claude-code": 1793984400376
+      "claude-code": 1793984400374
      }
     },
     "parentCode": null,
@@ -2271,7 +2569,7 @@ export const SAMPLES = {
      "by": "claude-code",
      "thread": [
       {
-       "id": 55,
+       "id": 57,
        "by": "you",
        "kind": "progress",
        "text": "Moved to Garden as T2",
@@ -2393,7 +2691,7 @@ export const SAMPLES = {
      "by": "org",
      "thread": [
       {
-       "id": 48,
+       "id": 50,
        "by": "you",
        "kind": "say",
        "text": "r1 updated:\nAnd the sort, please.\n\nBy date. Newest first.",
@@ -2632,7 +2930,7 @@ export const SAMPLES = {
   "tidy": true
  },
  "pushKey": {
-  "key": "BKT3pHBTFbKrl_FNUsuxYNoK4hqqk6OT_W67iAy9uXq1H8ZQOWYL9Vbqc6aCoC_qHZkPcMitVWx2mGX4OFMD35g",
+  "key": "BFBYd9s-gp_Pcgk6XHNXUSqVEKccYI68KZ880l1KDSVBpKCzG8aqLlHtjm3vN2J8ISvko5JTZexi-8fzyl22Rb8",
   "on": false
  },
  "setPush": {
@@ -2688,7 +2986,7 @@ export const SAMPLES = {
  },
  "newKey": {
   "ok": true,
-  "key": "k2xz-gspm"
+  "key": "pdaa-4svf"
  },
  "login": {
   "ok": true
@@ -2814,11 +3112,6 @@ export const SERVER_READS = {
   "src",
   "title"
  ],
- "dticks": [
-  "d",
-  "src",
-  "ticks"
- ],
  "due": [
   "ref",
   "src",
@@ -2847,9 +3140,9 @@ export const SERVER_READS = {
   "src"
  ],
  "input": [
+  "answers",
   "files",
   "kind",
-  "of",
   "q",
   "scope",
   "src",

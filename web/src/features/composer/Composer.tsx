@@ -14,18 +14,18 @@ import { SkillMenu, type AddRow } from './SkillMenu'
 import { HIT, MUTED } from '../../ui/tones'
 
 /** What the line's buttons do: stop what the box is in, let go of what is picked in the document, send or clear the
- * choices ticked, reply to the document's task instead. */
+ * document's answers, reply to the document's task instead. */
 export interface LineEvents {
   stop(): void
   unpick(): void
-  sendTicks(): void
-  clearTicks(): void
+  sendAnswers(): void
+  clearAnswers(): void
   toTask(): void
   /** let go of the comments written in the box */
   discard(): void
 }
 
-const NO_LINE_EVENTS: LineEvents = { stop() {}, unpick() {}, sendTicks() {}, clearTicks() {}, toTask() {}, discard() {} }
+const NO_LINE_EVENTS: LineEvents = { stop() {}, unpick() {}, sendAnswers() {}, clearAnswers() {}, toTask() {}, discard() {} }
 
 const xButton = (label: string, run: () => void, esc = true) => (
   <button
@@ -40,16 +40,16 @@ const xButton = (label: string, run: () => void, esc = true) => (
 
 function LineRight({ right, on }: { right: BoxRight; on: LineEvents }) {
   if (right.kind === 'x') return xButton(right.label, right.act === 'stop' ? on.stop : right.act === 'discard' ? on.discard : on.unpick, right.act !== 'discard')
-  if (right.kind === 'ticks')
+  if (right.kind === 'answers')
     return (
       <>
         <button
-          onClick={on.sendTicks}
+          onClick={on.sendAnswers}
           className={`${HIT} -my-1 flex h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-[13px] font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-400/10`}
         >
-          Send choices
+          Send answers
         </button>
-        {xButton('Clear choices', on.clearTicks, false)}
+        {xButton('Clear answers', on.clearAnswers, false)}
       </>
     )
   return (

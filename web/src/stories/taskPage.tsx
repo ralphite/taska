@@ -14,7 +14,8 @@ import type { TalkFacts } from '../features/task/Talk'
 import type { TalkEnv } from '../features/task/talkEnv'
 import type { Doc, Input, Task, VoiceStep } from '../model/types'
 import { latestMessage } from '../model/talk'
-import { formOf, toggled } from '../model/askForm'
+import { useLiveForms } from './formFixtures'
+import { askTarget, goingOf } from '../model/forms'
 import { PaneFrame } from '../ui/PaneFrame'
 import { task, message } from './fixtures'
 import { taskFacts, noTaskEvents, talkEnv, talkFacts } from './taskFixtures'
@@ -43,6 +44,8 @@ export interface PageOpts {
   inputs?: Input[]
   f?: Partial<TaskFacts>
   t?: Partial<TalkFacts>
+  /** the ask opened to answer again (its Edit, T910) */
+  again?: number
   /** the desktop's two columns: the task on the left, its talk on the right */
   duo?: boolean
   /** shown full width (O) */
@@ -107,8 +110,8 @@ function LiveTask({ it, desk, o, talkOnly = false }: { it: Task; desk: boolean; 
   const t0 = talkFacts(m, o.t)
   const e0 = talkEnv(m, desk, { latest: latestMessage(it), ...o.env })
   const [remodify, setRemodify] = useState(start.remodify)
-  const [reask, setReask] = useState(t0.reask)
-  const [picked, setPicked] = useState<ReadonlySet<number>>(e0.choosing?.picked ?? new Set())
+  // its asks' forms as you answer them (T910), one opened to answer again
+  const live = useLiveForms({}, o.again)
   const [opened, setOpened] = useState<ReadonlySet<number>>(e0.opened)
   const [peeking, setPeeking] = useState<ReadonlySet<number>>(t0.peeking)
   const [editing, setEditing] = useState(start.editing)
@@ -124,8 +127,14 @@ function LiveTask({ it, desk, o, talkOnly = false }: { it: Task; desk: boolean; 
   // phone has none
   const tip = desk && createPortal(<Tooltip card={(ref) => refCard(m, ref)} steps={() => Promise.resolve(o.steps ?? [])} />, document.body)
   const facts = { ...start, remodify, editing, addingSub }
-  const env = { ...e0, play: o.env?.play && !media.touched ? o.env.play : media.play, opened, choosing: e0.choosing && { picked, pick: (i: number) => setPicked(toggled(formOf((reask != null ? it.thread.find((x) => x.id === reask) : it.wait)?.text ?? ''), picked, i)) } }
-  const tf = { ...t0, reask, peeking }
+  // an answer on its way shows as it went
+  const going = t0.going ? goingOf(t0.going.answers) : null
+  const form = (x: Parameters<typeof live.form>[0]) => {
+    const g = going?.get(askTarget(x.id))
+    return g ? { ...live.form(x), filling: null, done: g, going: true } : live.form(x)
+  }
+  const env = { ...e0, play: o.env?.play && !media.touched ? o.env.play : media.play, opened, form }
+  const tf = { ...t0, peeking }
   const openMenu = (arm: TaskMenuFacts['arm'], from: Element | null) => menu.open({ arm, asking: false }, from, desk ? { narrow: !!arm } : {})
   const on: TaskEvents = {
     ...noTaskEvents,
@@ -133,8 +142,9 @@ function LiveTask({ it, desk, o, talkOnly = false }: { it: Task; desk: boolean; 
     cancelModify: () => setRemodify(false),
     decide: (k, status) => (setRemodify(false), noTaskEvents.decide(k, status)),
     notYet: (k) => (setRemodify(false), noTaskEvents.notYet(k)),
-    reask: (k, id) => (setReask(id), noTaskEvents.reask(k, id)),
-    cancelReask: () => setReask(null),
+    fill: live.fill,
+    reask: (k, id) => (live.reask(k, id), noTaskEvents.reask(k, id)),
+    cancelReask: live.cancelReask,
     more: (id) => setOpened(toggle(opened, id)),
     peek: (id) => setPeeking(toggle(peeking, id)),
     subNew: () => setAddingSub(true),

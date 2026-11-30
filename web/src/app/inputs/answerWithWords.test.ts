@@ -25,23 +25,23 @@ function page() {
   })
   store.getState().show('p')
   let ended = 0
-  const answer = { text: '✓ Staging first', done: () => ended++ }
+  const answer = { answers: [{ msg: 4, values: { where: 0 } }], done: () => ended++ }
   return { box, store, drafts, pushed, answer, ended: () => ended }
 }
 
 describe('an answer with words (T145, T802)', () => {
-  it('the choices picked and what you wrote in the box go as one answer, whichever you send with', () => {
+  it('what is answered and what you wrote in the box go as one answer, whichever you send with', () => {
     const a = page()
     a.drafts.getState().set('p', replyDraft('T5'), 'and keep the old one a week')
     expect(a.box.send('p', model, 'T5', replyDraft('T5'), a.answer)).toBe(true)
-    expect(a.pushed).toEqual([expect.objectContaining({ text: '✓ Staging first\n\nand keep the old one a week', scope: 'T5', kind: 'answer' })])
+    expect(a.pushed).toEqual([expect.objectContaining({ text: 'and keep the old one a week', answers: a.answer.answers, scope: 'T5', kind: 'answer' })])
     expect(a.drafts.getState().of('p')[replyDraft('T5')] || '').toBe('')
     expect(a.ended()).toBe(1)
   })
-  it('the choices alone go when nothing is written', () => {
+  it('the answer alone goes when nothing is written', () => {
     const a = page()
     a.box.send('p', model, 'T5', replyDraft('T5'), a.answer)
-    expect(a.pushed).toEqual([expect.objectContaining({ text: '✓ Staging first', kind: 'answer' })])
+    expect(a.pushed).toEqual([expect.objectContaining({ text: '', answers: a.answer.answers, kind: 'answer' })])
   })
   it('words with nothing picked go as a reply, as before', () => {
     const a = page()
@@ -57,7 +57,7 @@ describe('an answer with words (T145, T802)', () => {
     a.store.getState().addFile(key, { key: 'v1', f: 'f9.webm', name: 'voice 0-16.webm', mime: 'audio/webm', size: 9, ms: 16000 })
     const sender = new DraftSender({ box: a.box, boxStore: a.store, inputs: {} as never, docVoice: () => ({}) as never, model: () => model, picks: () => a.answer })
     sender.send('p', key)
-    expect(a.pushed).toEqual([expect.objectContaining({ text: '✓ Staging first', scope: 'T5', kind: 'answer', files: [expect.objectContaining({ f: 'f9.webm' })] })])
+    expect(a.pushed).toEqual([expect.objectContaining({ answers: a.answer.answers, scope: 'T5', kind: 'answer', files: [expect.objectContaining({ f: 'f9.webm' })] })])
     expect(a.ended()).toBe(1)
   })
 })

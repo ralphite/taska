@@ -5,20 +5,20 @@
 import type { ReactNode } from 'react'
 import { lastAgentMessage } from '../../model/tasks'
 import { askRowOf } from '../../model/talk'
-import { hasChoices } from '../../model/markdown'
+import { answeredCount } from '../../model/forms'
 import { TASK_ACTS, pastOf, type TaskActId } from '../../model/taskActs'
 import { chosenAct, DECISION, NEED_STATES, needOf, type Need } from '../../model/needStates'
-import type { Task, Message } from '../../model/types'
+import type { Answered, Task, Message, Values } from '../../model/types'
 import { hasIcon } from '../../model/words'
 import { Kbd, Who } from '../../ui/bits'
 import { Icon } from '../../ui/Icon'
 import type { IconName } from '../../ui/icon-paths'
-import { Rich } from '../../ui/Markdown'
 import { DECIDED_OFF, DECIDED_ON, MODIFY_LINK, NEED, PRIMARY_BASE, SECOND, actIcon, chosenTone } from '../../ui/tones'
 import { NeedFrame } from '../../ui/NeedFrame'
 import { Thumbs } from '../../ui/Files'
 import { MsgText } from './MsgText'
 import { AskRowCard } from './AskRowCard'
+import { AskWords } from './AskWords'
 import type { OutShow } from '../../model/outgoingStates'
 import type { TalkEnv, TalkEvents } from './talkEnv'
 
@@ -31,11 +31,11 @@ export interface CardEvents extends TalkEvents {
   modify(n: number): void
   cancelModify(): void
   sendAnswer(n: number): void
-  /** your answers to some of the questions in a row (`of`), as one reply (T749) */
-  sendRow(n: number, of: number[], text: string): void
+  /** your answers to some of the questions in a row, as one reply (T749) */
+  sendRow(n: number, answers: Answered[]): void
   /** answer a question again; cancel leaves the answer as it was */
   reask(n: number, id: number): void
-  cancelReask(): void
+  cancelReask(id: number): void
 }
 
 /** Who asks: the agent by its app's icon where it has one, then its session (T711). */
@@ -130,10 +130,10 @@ export function NeedsCard({ it, env, on, remodify, going = null, rowGoing = null
   on: CardEvents
   /** your decision on it is open to choose again */
   remodify: boolean
-  /** an answer to its question on its way: its words */
-  going?: string | null
-  /** an answer to some of its questions in a row on its way: which, and where it is */
-  rowGoing?: { of: readonly number[]; card: OutShow } | null
+  /** answers on their way, by what they answer */
+  going?: ReadonlyMap<string, Values> | null
+  /** an answer to some of its questions in a row on its way: what it answers, and where it is */
+  rowGoing?: { answers: readonly Answered[]; card: OutShow } | null
 }) {
   const n = it.n
   // what it needs from you, and so which card (model/needStates)
@@ -149,12 +149,12 @@ export function NeedsCard({ it, env, on, remodify, going = null, rowGoing = null
   const row = kind === 'question' ? askRowOf(it.thread, it.wait?.id) : null
   if (row) return <AskRowCard it={it} row={row} env={env} on={on} going={rowGoing} />
   if (kind === 'question' && it.wait) {
-    const w = it.wait
-    const choices = hasChoices(w.text)
-    const asking = env.choosing
+    const w = it.thread.find((x) => x.id === it.wait?.id) ?? ({ ...it.wait, t: '', src: null } as Message)
+    const choices = !!w.form?.length
+    const now = env.form(w)
     const body = (
       <>
-        <Rich text={w.text} world={env.world} cls={`${QUESTION} text-zinc-900 dark:text-zinc-100`} choosing={asking} onRef={on.ref} onPicture={on.picture} />
+        <AskWords x={w} env={env} on={on} now={now} keys cls={`${QUESTION} text-zinc-900 dark:text-zinc-100`} />
         {w.files?.length ? (
           <div className="flex gap-2 overflow-x-auto lg:scrollbar-thin">
             <Thumbs files={w.files} url={env.url} size="h-48 w-24" play={env.play} tidy={env.tidy} on={on} />
@@ -170,7 +170,7 @@ export function NeedsCard({ it, env, on, remodify, going = null, rowGoing = null
       keep || choices ? (
         <>
           <KeepBtn it={it} need={need} on={on} />
-          {choices ? <SendAnswerBtn n={n} picked={!!asking?.picked.size} cls="flex-[1.4] lg:flex-none" keyHint on={on} /> : null}
+          {choices ? <SendAnswerBtn n={n} picked={!!now.filling && answeredCount(now.qs, now.filling) > 0} cls="flex-[1.4] lg:flex-none" keyHint on={on} /> : null}
         </>
       ) : null,
       choices ? '' : '↓ Answer below',
@@ -261,18 +261,18 @@ export function NeedsCard({ it, env, on, remodify, going = null, rowGoing = null
 
 /** An answered question, in the card it was asked in, its layout as it was (r1003): your picks ticked, Send answer
  * where it was said as Sent (Replied when you wrote instead), greyed and not to be clicked, and Edit (under the
- * pointer on the desktop) to pick again (r1007). */
-export function Answered({ it, x, done, env, on, reasking, going = null }: {
+ * pointer on the desktop) to pick again (r1007). Opened again (Edit), it is a form to fill again. */
+export function AnsweredCard({ it, x, env, on, going = null }: {
   it: Task
   x: Message
-  done: ReadonlySet<number>
   env: TalkEnv
   on: CardEvents
-  /** being answered again: a form again */
-  reasking: boolean
   /** an answer on its way: where it is */
   going?: OutShow | null
 }) {
+  const now = env.form(x)
+  const reasking = !!now.filling
+  const sent = Object.keys(now.done ?? {}).length > 0
   // the latest question you answered holds the task's Approve or Accept, or what you chose there
   const need = needOf(it)
   const last = NEED_STATES[need.state].card === 'onQuestion' && lastAgentMessage(it)?.id === x.id
@@ -286,15 +286,15 @@ export function Answered({ it, x, done, env, on, reasking, going = null }: {
         quiet
         // Cancel in the head, as when a decision is changed: the buttons keep one line on the phone
         act={
-          <button onClick={on.cancelReask} className={MODIFY_LINK.replace(/lg:opacity-0\S*|lg:group-hover\S*/g, '')}>
+          <button onClick={() => on.cancelReask(x.id)} className={MODIFY_LINK.replace(/lg:opacity-0\S*|lg:group-hover\S*/g, '')}>
             Cancel
           </button>
         }
-        body={<Rich text={x.text} world={env.world} cls={`${QUESTION} text-zinc-900 dark:text-zinc-100`} choosing={env.choosing} onRef={on.ref} onPicture={on.picture} />}
+        body={<AskWords x={x} env={env} on={on} now={now} keys cls={`${QUESTION} text-zinc-900 dark:text-zinc-100`} />}
         foot={
           <>
             {last ? <KeepBtn it={it} need={need} on={on} /> : null}
-            <SendAnswerBtn n={it.n} picked={!!env.choosing?.picked.size} cls="flex-[1.4] lg:flex-none" keyHint on={on} />
+            <SendAnswerBtn n={it.n} picked={!!now.filling && answeredCount(now.qs, now.filling) > 0} cls="flex-[1.4] lg:flex-none" keyHint on={on} />
           </>
         }
       />
@@ -316,7 +316,7 @@ export function Answered({ it, x, done, env, on, reasking, going = null }: {
           </button>
         )
       }
-      body={<Rich text={x.text} world={env.world} cls={`${QUESTION} text-zinc-600 dark:text-zinc-300`} done={done} onRef={on.ref} onPicture={on.picture} />}
+      body={<AskWords x={x} env={env} on={on} now={now} cls={`${QUESTION} text-zinc-600 dark:text-zinc-300`} />}
       foot={
         <>
           {last ? <KeepBtn it={it} need={need} on={on} /> : null}
@@ -331,8 +331,8 @@ export function Answered({ it, x, done, env, on, reasking, going = null }: {
             </button>
           ) : (
             <button disabled aria-pressed className={`${DECIDED_ON(chosenTone('answer'))} flex-[1.4] lg:flex-none`}>
-              <Icon n={done.size ? 'check' : 'reply'} c="size-4" sw="2.25" />
-              {done.size ? 'Sent' : 'Replied'}
+              <Icon n={sent ? 'check' : 'reply'} c="size-4" sw="2.25" />
+              {sent ? 'Sent' : 'Replied'}
               <span className="invisible">
                 <Kbd k="⌘↵" />
               </span>

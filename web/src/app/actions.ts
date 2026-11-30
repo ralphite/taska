@@ -5,7 +5,6 @@
 
 import { closed } from '../model/tasks'
 import { visible } from '../model/visible'
-import { askRowOf } from '../model/talk'
 import { armHint, armedSet, doneTo, dropTo, pageStatuses, whyNot } from '../model/actions'
 import { TASK_ACTS, type TaskActId } from '../model/taskActs'
 import { yourStep } from '../model/needStates'
@@ -405,12 +404,9 @@ export class Actions {
     return true
   }
 
-  /** A choice of the question that waits on you (1-9). */
+  /** An option of the question that waits on you (1-9), by its number among its form's options. */
   pickChoice(h: Here, i: number): boolean {
-    const it = h.it
-    if (!it || it.wait?.kind !== 'ask' || askRowOf(it.thread, it.wait.id) || i >= this.w.answers.labels(it).length) return false
-    this.w.answers.pick(it, i)
-    return true
+    return !!h.it && this.w.answers.pickNumber(h.r.slug, h.it, i)
   }
 }
 

@@ -11,10 +11,10 @@
 // have not replied on, on a task that is not finished, archived or merged. Pure.
 
 import { closed, lastAgentMessage, oneLine } from './tasks'
-import { hasChoices } from './markdown'
-import { answerOf, askRowOf, rowAnswer } from './talk'
+import { withoutForms } from './markdown'
+import { answerOf, askRowOf } from './talk'
 import { TASK_ACTS, pastOf, type TaskActId } from './taskActs'
-import type { Task, Message } from './types'
+import type { Task, Message, Values } from './types'
 import { PLACE_WORD, STATUS_WORD } from './words'
 
 /** Where what a task needs from you shows. */
@@ -111,21 +111,22 @@ function stillDecided(it: Task): Decided | null {
 /** Questions in a row, every one answered (T749). */
 const rowAnswered = (it: Task, x: Message | undefined) => {
   const row = x ? askRowOf(it.thread, x.id) : null
-  return !!row && row.every((q) => rowAnswer(it.thread, row, q))
+  return !!row && row.every((q) => q.state === 'answered')
 }
 
-/** The agent's latest word is a question with choices you answered, or the last of questions in a row all answered
- * (`going`: an answer to it on its way). */
-function answeredLast(it: Task, going?: string | null) {
+/** An ask with a form (T910). */
+const formAsk = (x: Message | undefined) => !!x && x.kind === 'ask' && !!x.form?.length
+
+/** The agent's latest word is a question with a form you answered, or the last of questions in a row all answered
+ * (`going`: answers on their way, by what they answer). */
+function answeredLast(it: Task, going?: ReadonlyMap<string, Values> | null) {
   const x = lastAgentMessage(it)
   if (rowAnswered(it, x)) return true
-  return !!x && x.kind === 'ask' && hasChoices(x.text) && !!answerOf(it.thread, x, going)?.length
+  return formAsk(x) && !!x && Object.keys(answerOf(x, going)?.values ?? {}).length > 0
 }
 
-const choicesAsk = (x: Message | undefined) => !!x && x.kind === 'ask' && hasChoices(x.text)
-
-/** What `it` needs from you (`going`: an answer to its latest question on its way): the one place it is worked out. */
-export function needOf(it: Task, going?: string | null): Need {
+/** What `it` needs from you (`going`: answers on their way, by what they answer): the one place it is worked out. */
+export function needOf(it: Task, going?: ReadonlyMap<string, Values> | null): Need {
   const of = ofStatus(it.status)
   const dec = stillDecided(it)
   const need = (state: NeedState, msg: Message | null, o: NeedOf | null = of, keep: Need['keep'] = null): Need => ({ state, of: o, msg, keep, dec })
@@ -141,7 +142,7 @@ export function needOf(it: Task, going?: string | null): Need {
   if (dec) {
     const x = it.thread.find((y) => y.id === dec.msg)
     const o = ofStatus(dec.from)
-    if (!choicesAsk(x) && !rowAnswered(it, x)) return need('decided', x ?? null, o)
+    if (!formAsk(x) && !rowAnswered(it, x)) return need('decided', x ?? null, o)
     if (answeredLast(it)) return need('decidedOnAnswer', null, o, 'decided')
   }
   return need('none', null, null)
@@ -169,7 +170,7 @@ export function needRow(it: Task): { act: NeedAct; word: string; line: string } 
   const n = needOf(it)
   const act = NEED_STATES[n.state].row
   if (!act) return null
-  const line = n.state === 'answer' ? it.wait?.text : n.state === 'approve' ? n.msg?.text || it.body : n.msg?.text
+  const line = n.state === 'answer' ? withoutForms(it.wait?.text ?? '', it.wait?.form) : n.state === 'approve' ? n.msg?.text || it.body : n.msg?.text
   return { act, word: TASK_ACTS[act].label, line: oneLine(line) }
 }
 
@@ -180,7 +181,7 @@ export type YourStep = { set: readonly [field: 'status', value: string, act: Tas
 export function yourStep(it: Task): YourStep {
   const n = needOf(it)
   const key = NEED_STATES[n.state].key
-  if (key === 'answer') return { answer: it.wait && it.wait.kind === 'ask' && hasChoices(it.wait.text) ? 'choices' : 'words' }
+  if (key === 'answer') return { answer: it.wait?.form?.length ? 'choices' : 'words' }
   if (key === 'decide' && n.of) {
     const { yes } = DECISION[n.of]
     return { set: ['status', yes.to, yes.act, yes.said] }
@@ -189,7 +190,7 @@ export function yourStep(it: Task): YourStep {
 }
 
 /** Where the card goes in the task's talk, and which messages show (`going`: an answer on its way). */
-export function talkPlan(it: Task, opts: { going?: string | null } = {}) {
+export function talkPlan(it: Task, opts: { going?: ReadonlyMap<string, Values> | null } = {}) {
   const n = needOf(it, opts.going)
   const card = NEED_STATES[n.state].card
   // questions in a row are one card, where the last of them is (T749)

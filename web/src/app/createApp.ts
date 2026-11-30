@@ -23,7 +23,6 @@ import { Actions } from './actions'
 import type { ChangeRunner } from './changeRunner'
 import { makeCore, type Stores } from './core'
 import { makeDocs } from './docs/area'
-import type { DocChoices } from './docs/choices'
 import type { DocComments } from './docs/comments'
 import type { Docs } from './docs/docs'
 import type { DocEditor } from './docs/editor'
@@ -127,7 +126,6 @@ export interface App {
   sharedRules: SharedRules
   docComments: DocComments
   /** a document's choices, ticked and sent */
-  docChoices: DocChoices
   /** the document itself: edited, saved or kept as a draft, made, deleted, moved */
   docEditor: DocEditor
   settings: Settings
@@ -226,7 +224,6 @@ export function createApp(env: AppEnv): App {
     restores: project.restores,
     docs: docsOpen,
     docComments: docs.docComments,
-    docChoices: docs.docChoices,
     docEditor,
     rules,
     sharedRules,

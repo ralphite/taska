@@ -54,8 +54,57 @@ export interface Message {
   edited?: string
   change?: boolean
   hidden?: boolean
-  /** your answer to these of the questions in a row; the others still wait (T749) */
-  of?: number[]
+  /** an ask's forms, as Taska read them when it was written (T910: the page never reads them from the words) */
+  form?: FormBlock[]
+  /** an ask is a record: open until you answer it or the session that asked takes it back */
+  state?: AskState
+  /** an ask answered: what you answered */
+  answer?: AskAnswer
+  /** a reply of yours: the asks and documents' forms it answers */
+  answers?: Answered[]
+  /** a reply of yours that answers: your own words with it (its words say what it answers, then these) */
+  note?: string
+}
+
+/** T910 (D166): one question of a form: pick one, pick any, or words. */
+export interface Question {
+  id: string
+  type: 'one' | 'many' | 'text'
+  ask: string
+  options?: string[]
+}
+
+/** A form block of a text: which of its ``` blocks it is (from 0, counting every one), and its questions. */
+export interface FormBlock {
+  at: number
+  questions: Question[]
+}
+
+/** An answer to one question: one option's number, the options' numbers, or the words written. */
+export type AnswerValue = number | number[] | string
+export type Values = Record<string, AnswerValue>
+
+export type AskState = 'open' | 'answered' | 'withdrawn'
+
+/** What you answered to a document's forms, or to an ask: a value per question. */
+export interface AnswerRecord {
+  values: Values
+  /** the reply that brought it */
+  reply?: number
+  t: string
+}
+
+/** What you answered to an ask: its values, or your words to an ask with no form. */
+export interface AskAnswer extends AnswerRecord {
+  words?: string
+}
+
+/** What a reply answers: an ask (msg) or a document's forms (d). */
+export interface Answered {
+  msg?: number
+  d?: number
+  values?: Values
+  words?: string
 }
 
 export interface Wait {
@@ -65,6 +114,7 @@ export interface Wait {
   by: string
   ses?: string | null
   files: FileRef[]
+  form?: FormBlock[]
 }
 
 export interface Task {
@@ -193,6 +243,9 @@ export interface Doc {
   kind?: 'rules'
   proposals?: RuleProposal[]
   history?: RuleVersion[]
+  /** its forms (T910), as Taska read them; and your answers to them, the latest per question */
+  form?: FormBlock[]
+  answer?: AnswerRecord
 }
 
 /** Shared rules (T779): kept once for every project, put into a project's rules by a line `{{name}}`. Its address

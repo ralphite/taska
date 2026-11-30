@@ -1,7 +1,9 @@
 // Text as the page shows it everywhere (messages, descriptions, inputs, comments, documents): Taska's Markdown, read
 // into blocks. Paragraphs keep their line breaks; lists nest by their indent (two spaces a level); a table needs its
-// alignment row; ``` fences code. In a question, "- ( ) option" lines are choices to pick one of and "- [ ] option"
-// lines choices to pick any of. Pure: the words of a block stay Markdown, for the inline reading (ui/markdown).
+// alignment row; ``` fences code (each fenced block counted from 0: a form, T910, is drawn in place of the one Taska
+// says it is). Pure: the words of a block stay Markdown, for the inline reading (ui/markdown).
+
+import type { FormBlock } from './types'
 
 export type Align = 'text-left' | 'text-center' | 'text-right'
 
@@ -16,19 +18,12 @@ export type MdBlock =
   | { kind: 'quote'; text: string }
   | { kind: 'list'; list: ListNode }
   | { kind: 'table'; head: string[]; align: Align[]; rows: string[][] }
-  /** `lang`: the word after the opening fence, lower case ('' for none); "mermaid" is drawn as a diagram */
-  | { kind: 'code'; text: string; lang: string }
-  /** a run of choices; `base` is the first one's number among all the choices of the text */
-  | { kind: 'choices'; multi: boolean; labels: string[]; base: number }
+  /** `lang`: the word after the opening fence, lower case ('' for none); "mermaid" is drawn as a diagram; `fence`:
+   * which fenced block of the text it is, from 0 */
+  | { kind: 'code'; text: string; lang: string; fence: number }
 
 export const TABLE_SEP = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
-export const CHOICE = /^\s*[-*+]\s+(\(|\[)[ xX]?(\)|\])\s+/
 const LIST_LINE = /^\s*([-*+]|\d+[.)])\s/
-
-export const hasChoices = (text: unknown) =>
-  String(text || '')
-    .split('\n')
-    .some((l) => CHOICE.test(l))
 
 /** The lines of a text in runs of one kind: a paragraph, a list, a quote; headings, code and tables alone. */
 function runs(text: string): { kind: string; lines: string[] }[] {
@@ -107,30 +102,20 @@ function tableOf(lines: string[]): MdBlock {
   return { kind: 'table', head, align, rows }
 }
 
-/** A list run's tasks, each with the lines that go on it, as one line. */
-const tasksOf = (lines: string[]) =>
-  lines.reduce<string[]>((acc, l) => {
-    if (/^\s*[-*+]\s/.test(l)) acc.push(l)
-    else acc[acc.length - 1] += ' ' + l.trim()
-    return acc
-  }, [])
-
-/** A fenced code block: its words without the fences, and the language its opening fence names. */
-export function codeBlock(fenced: string): MdBlock {
+/** A fenced code block: its words without the fences, the language its opening fence names, and which fenced block
+ * of its text it is. */
+export function codeBlock(fenced: string, fence = 0): Extract<MdBlock, { kind: 'code' }> {
   const lang = (/^\s*```[ \t]*([^\s`]*)/.exec(fenced)?.[1] || '').toLowerCase()
-  return { kind: 'code', text: fenced.replace(/^\s*```[^\n]*\n?/, '').replace(/\n?\s*```\s*$/, ''), lang }
+  return { kind: 'code', text: fenced.replace(/^\s*```[^\n]*\n?/, '').replace(/\n?\s*```\s*$/, ''), lang, fence }
 }
 
-/**
- * The blocks of a text. `asking`: it is a question that can be answered (or was): its choices count also when its
- * list has other points before them.
- */
-export function blocks(text: string, asking = false): MdBlock[] {
+/** The blocks of a text. */
+export function blocks(text: string): MdBlock[] {
   const out: MdBlock[] = []
-  let choices = 0
+  let fences = 0
   for (const r of runs(text)) {
     if (r.kind === 'code') {
-      out.push(codeBlock(r.lines.join('\n')))
+      out.push(codeBlock(r.lines.join('\n'), fences++))
       continue
     }
     if (r.kind === 'heading') {
@@ -150,43 +135,22 @@ export function blocks(text: string, asking = false): MdBlock[] {
       out.push({ kind: 'para', text: r.lines.join('\n') })
       continue
     }
-    const tasks = r.kind === 'ul' ? tasksOf(r.lines) : []
-    if (tasks.length && (tasks.every((l) => CHOICE.test(l)) || (asking && tasks.some((l) => CHOICE.test(l))))) {
-      // the list in runs: its plain points as a list, its choices as choices
-      // (a pick-one run next to a pick-any run is two questions: each run its own choices, T910)
-      const parts: { c: string; ls: string[] }[] = []
-      for (const l of tasks) {
-        const c = l.match(CHOICE)?.[1] ?? ''
-        if (parts.at(-1)?.c !== c) parts.push({ c, ls: [] })
-        parts.at(-1)?.ls.push(l)
-      }
-      for (const p of parts) {
-        if (!p.c) {
-          const list = listOf(p.ls.join('\n'))
-          if (list) out.push({ kind: 'list', list })
-          continue
-        }
-        const labels = p.ls.map((l) => l.replace(CHOICE, ''))
-        out.push({ kind: 'choices', multi: p.ls[0].match(CHOICE)?.[1] === '[', labels, base: choices })
-        choices += labels.length
-      }
-      continue
-    }
     const list = listOf(r.lines.join('\n'))
     if (list) out.push({ kind: 'list', list })
   }
   return out
 }
 
-/** Every choice of a text, in order: what an answer's ticks are matched against. */
-export const choiceLabels = (text: string) => blocks(text, true).flatMap((b) => (b.kind === 'choices' ? b.labels : []))
-
-/** The picks of an answer ("✓ option" lines). */
-export const ticks = (text: string) =>
-  text
-    .split('\n')
-    .map((l) => l.match(/^\s*✓\s*(.+)$/)?.[1]?.trim())
-    .filter(Boolean) as string[]
+/** A text's words with its forms (T910) said as their questions, a line each (for a line about it, where no form is
+ * drawn): `form`, what Taska read of them. */
+export function withoutForms(text: string, form: readonly FormBlock[] | undefined): string {
+  if (!form?.length) return text
+  const at = new Map(form.map((f) => [f.at, f.questions.map((q) => q.ask).join('\n')]))
+  let fences = 0
+  return runs(text)
+    .map((r) => (r.kind === 'code' ? (at.get(fences++) ?? r.lines.join('\n')) : r.lines.join('\n')))
+    .join('\n\n')
+}
 
 /** A quote from a document read as words: no ** or `, no table pipes or rules. */
 export const plainQuote = (s: unknown) =>

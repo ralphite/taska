@@ -1,30 +1,29 @@
 // Text as Taska shows it: its blocks (model/markdown) drawn as paragraphs, headings, quotes, lists, tables (cards on a
-// narrow screen), code (a Mermaid block as its diagram) and choices. In an open question the choices are buttons; answered, they keep their place and
-// shape, quieter, yours ticked. A code in the words opens what it names, a picture opens the viewer. Props only.
+// narrow screen), code (a Mermaid block as its diagram) and forms: a fenced block Taska read as a form (T910) is drawn
+// as the form its writer gives (`forms`), in its place. A code in the words opens what it names, a picture opens the
+// viewer. Props only.
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { blocks, type ListNode, type MdBlock } from '../model/markdown'
-import { Kbd } from './bits'
+import { optionsOf } from '../model/forms'
+import type { FormBlock } from '../model/types'
 import { FullView } from './FullView'
-import { Icon } from './Icon'
 import { clean, inlineHtml, picturesIn, type InlineWorld } from './markdown/inline'
 import { mermaidError, readableSvg } from './markdown/mermaid'
 
-export interface Choosing {
-  /** the choices picked so far, by their number */
-  picked: ReadonlySet<number>
-  /** choice i (its number among all the choices) tapped */
-  pick(i: number): void
+/** The forms of a text (what Taska read of them), and how each is drawn in its place: `keyFrom`, the number keys'
+ * count of the options before it in the text. */
+export interface FormSlot {
+  blocks: readonly FormBlock[]
+  draw(b: FormBlock, keyFrom: number): ReactNode
 }
 
 export interface RichProps {
   text: string
   world: InlineWorld
   cls?: string
-  /** an open question: its choices can be picked */
-  choosing?: Choosing | null
-  /** an answered question: the choices that were picked, by their numbers (model/askForm) */
-  done?: ReadonlySet<number> | null
+  /** its forms, drawn in their places; none: a form's block shows as the code it is */
+  forms?: FormSlot | null
   onRef?(code: string): void
   onPicture?(fid: string, all: string[]): void
 }
@@ -90,46 +89,6 @@ export function Table({ b, world, flat = false }: { b: Extract<MdBlock, { kind: 
         </table>
       </div>
     </>
-  )
-}
-
-function Choices({ b, world, choosing, done }: { b: Extract<MdBlock, { kind: 'choices' }>; world: InlineWorld; choosing?: Choosing | null; done?: ReadonlySet<number> | null }) {
-  // the circle (or the box) and the key at the choice's first line, so a long choice's are plainly its own (T642 R9)
-  const box = `grid size-5 shrink-0 place-items-center border-2 ${b.multi ? 'rounded-md' : 'rounded-full'}`
-  const check = <Icon n="check" c="size-3.5 invisible group-aria-pressed:visible" sw="3" />
-  return (
-    <div className="space-y-1.5" role="group">
-      {b.labels.map((l, k) => {
-        const i = b.base + k
-        const on = done ? done.has(i) : !!choosing?.picked.has(i)
-        const words = <span className="min-w-0 flex-1" dangerouslySetInnerHTML={html(l, world, false)} />
-        // not to be picked (answered, or only shown): quiet, never like a form to fill
-        if (!choosing)
-          return (
-            <div
-              key={k}
-              aria-pressed={on}
-              className="group flex min-h-11 w-full items-start gap-3 rounded-xl border border-zinc-200 px-3 py-2.5 text-[15px] leading-snug text-zinc-500 aria-pressed:border-zinc-400 aria-pressed:text-zinc-800 dark:border-zinc-800 dark:text-zinc-400 dark:aria-pressed:border-zinc-600 dark:aria-pressed:text-zinc-200"
-            >
-              <span className={`${box} border-zinc-300 group-aria-pressed:border-zinc-500 group-aria-pressed:bg-zinc-500 group-aria-pressed:text-white dark:border-zinc-700 dark:group-aria-pressed:border-zinc-500 dark:group-aria-pressed:bg-zinc-500 dark:group-aria-pressed:text-zinc-900`}>{check}</span>
-              {words}
-            </div>
-          )
-        return (
-          <button
-            key={k}
-            data-choice={i}
-            onClick={() => choosing.pick(i)}
-            aria-pressed={on}
-            className="group flex min-h-11 w-full items-start gap-3 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-left text-[15px] leading-snug hover:border-zinc-300 hover:bg-zinc-50 aria-pressed:border-blue-500 aria-pressed:bg-blue-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/70 dark:aria-pressed:border-blue-400 dark:aria-pressed:bg-blue-400/10"
-          >
-            <span className={`${box} border-zinc-300 group-aria-pressed:border-blue-600 group-aria-pressed:bg-blue-600 group-aria-pressed:text-white dark:border-zinc-600 dark:group-aria-pressed:border-blue-400 dark:group-aria-pressed:bg-blue-400 dark:group-aria-pressed:text-zinc-900`}>{check}</span>
-            {words}
-            {i < 9 ? <Kbd k={String(i + 1)} /> : null}
-          </button>
-        )
-      })}
-    </div>
   )
 }
 
@@ -202,7 +161,19 @@ export function Diagram({ src, draw, wide = false }: { src: string; draw: NonNul
   )
 }
 
-export function Block({ b, world, choosing, done }: { b: MdBlock; world: InlineWorld; choosing?: Choosing | null; done?: ReadonlySet<number> | null }) {
+/** Where each form of a text is drawn: by the fenced block it is, with the options before it counted. */
+function formsAt(forms: FormSlot | null | undefined): Map<number, ReactNode> {
+  const out = new Map<number, ReactNode>()
+  let keyFrom = 0
+  for (const f of forms?.blocks ?? []) {
+    out.set(f.at, forms?.draw(f, keyFrom))
+    keyFrom += f.questions.reduce((n, q) => n + optionsOf(q).length, 0)
+  }
+  return out
+}
+
+export function Block({ b, world, form }: { b: MdBlock; world: InlineWorld; form?: ReactNode }) {
+  if (b.kind === 'code' && form !== undefined) return <>{form}</>
   switch (b.kind) {
     case 'para':
       return <p className="leading-[1.75] whitespace-pre-wrap" dangerouslySetInnerHTML={html(b.text, world)} />
@@ -235,8 +206,6 @@ export function Block({ b, world, choosing, done }: { b: MdBlock; world: InlineW
           <Table b={b} world={world} />
         </FullView>
       )
-    case 'choices':
-      return <Choices b={b} world={world} choosing={choosing} done={done} />
   }
 }
 
@@ -288,11 +257,12 @@ export function RichFrame({ text, cls, onRef, onPicture, children, ...rest }: { 
   )
 }
 
-export function Rich({ text, world, cls = '', choosing = null, done = null, onRef, onPicture }: RichProps) {
+export function Rich({ text, world, cls = '', forms = null, onRef, onPicture }: RichProps) {
+  const at = formsAt(forms)
   return (
     <RichFrame text={text} cls={`space-y-2 break-words [&_p]:leading-relaxed ${cls}`} onRef={onRef} onPicture={onPicture}>
-      {blocks(text, !!choosing || !!done).map((b, i) => (
-        <Block key={i} b={b} world={world} choosing={choosing} done={done} />
+      {blocks(text).map((b, i) => (
+        <Block key={i} b={b} world={world} form={b.kind === 'code' && at.has(b.fence) ? at.get(b.fence) : undefined} />
       ))}
     </RichFrame>
   )

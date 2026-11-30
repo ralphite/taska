@@ -5,12 +5,12 @@
 import { Fragment, type ReactNode } from 'react'
 import { oneLine } from '../../model/tasks'
 import { voiceMark } from '../../model/inputs'
-import { hasChoices } from '../../model/markdown'
+import { goingOf } from '../../model/forms'
 import type { Became, TaskRef } from '../../model/became'
 import { MADE_WORD, becameText, showsIn } from '../../model/inputStates'
-import { answerPicks, askRows, readMark, versions, withdrawn, type DocNote, type Version } from '../../model/talk'
+import { answerOf, askRows, onlyAnswers, readMark, versions, type DocNote, type Version } from '../../model/talk'
 import { when } from '../../model/time'
-import type { Doc, FileRef, Input, Task, Message } from '../../model/types'
+import type { Answered, Doc, FileRef, Input, Task, Message } from '../../model/types'
 import { KIND_WORD, hasIcon, inputCode, whoName } from '../../model/words'
 import { AgentName, Who } from '../../ui/bits'
 import { Icon } from '../../ui/Icon'
@@ -20,7 +20,7 @@ import { FileRows, VoiceBubble, isAudio } from '../../ui/Files'
 import { OUT_ACT_WORD, type OutShow, type OutTone } from '../../model/outgoingStates'
 import { MsgText } from './MsgText'
 import { DocComment } from './TalkDocComment'
-import { Answered, type CardEvents } from './NeedsCard'
+import { AnsweredCard, type CardEvents } from './NeedsCard'
 import { AskRowCard } from './AskRowCard'
 import type { TalkEnv } from './talkEnv'
 
@@ -61,11 +61,8 @@ export interface TalkFacts {
   inputs: ReadonlyMap<string, Input>
   /** hidden messages shown for now */
   peeking: ReadonlySet<number>
-  /** the question being answered again */
-  reask: number | null
-  /** an answer on its way: its words, and where it is as its question's card says it; `of`: the questions in a row
-   * it answers (T749) */
-  going: { text: string; card: OutShow; of?: readonly number[] } | null
+  /** an answer on its way: what it answers (T910), and where it is as its question's card says it */
+  going: { answers: readonly Answered[]; card: OutShow } | null
   /** what you sent to this task and Taska has not yet */
   outgoing: Outgoing[]
   /** what became of an input your messages came from (model/became) */
@@ -86,13 +83,9 @@ function KindTag({ x }: { x: Message }) {
   )
 }
 
-/** A question that sends you to a document's choices, answered by a reply with nothing picked there. */
-const pickInDoc = (x: Message, docs: readonly Doc[]) =>
-  x.kind === 'ask' &&
-  [...x.text.matchAll(/\bD(\d+)\b/g)].some(([, n]) => {
-    const md = docs.find((d) => d.d === Number(n))?.md || ''
-    return /^\s*[-*+]\s+[([][ ]?[)\]]\s+/m.test(md) && !/^\s*[-*+]\s+[([][xX][)\]]/m.test(md)
-  })
+/** An ask without a form of its own, answered by your words while a form of the task's documents written before it
+ * is still not answered: you skipped that form (T910: by the records, no guess from the words). */
+const skippedDoc = (x: Message, docs: readonly Doc[]) => x.kind === 'ask' && !x.form?.length && docs.some((d) => d.form?.length && !d.answer && d.t0 <= x.t)
 
 function FromInput({ r, n, code, on }: { r: Input | undefined; n: number; code(n: number | null): string; on: TalkLineEvents }) {
   if (!r) return null
@@ -117,7 +110,7 @@ function FromInput({ r, n, code, on }: { r: Input | undefined; n: number; code(n
 
 /** A message in the talk, drawn as what it is: yours, an agent taking back its question, a question taken back, one
  * hidden, a question answered (its card), or an agent's. */
-function MsgView({ it, x, env, on, facts, docs, code, done, ver, gone, read }: {
+function MsgView({ it, x, env, on, facts, docs, code, answered, ver, read }: {
   it: Task
   x: Message
   env: TalkEnv
@@ -125,29 +118,19 @@ function MsgView({ it, x, env, on, facts, docs, code, done, ver, gone, read }: {
   facts: TalkFacts
   docs: readonly Doc[]
   code(n: number | null): string
-  done: ReadonlySet<number> | null
+  /** an ask answered (Taska has it, or it is on its way) */
+  answered: boolean
   ver?: Version
-  gone: boolean
   read: { by: string[]; t: number } | null
 }) {
   if (x.by === 'you') return <YourMessage x={x} env={env} on={on} facts={facts} ver={ver} read={read} />
   if (x.kind === 'withdraw') return <TookBack x={x} env={env} on={on} />
-  if (gone) return <Withdrawn x={x} env={env} />
+  if (x.state === 'withdrawn') return <Withdrawn x={x} env={env} />
   if (x.hidden && !facts.peeking.has(x.id)) return <Hidden x={x} env={env} on={on} />
-  // an answered question is its own card, the one it was asked in
-  if (done && hasChoices(x.text) && x.kind === 'ask')
-    return (
-      <Answered
-        it={it}
-        x={x}
-        done={done}
-        env={env}
-        on={on}
-        reasking={facts.reask === x.id}
-        going={facts.going && it.thread.filter((m) => m.kind === 'ask').at(-1)?.id === x.id ? facts.going.card : null}
-      />
-    )
-  return <AgentMessage it={it} x={x} env={env} on={on} facts={facts} docs={docs} code={code} done={done} />
+  // an answered form is its own card, the one it was asked in
+  if (answered && x.form?.length)
+    return <AnsweredCard it={it} x={x} env={env} on={on} going={facts.going?.answers.some((a) => a.msg === x.id) ? facts.going.card : null} />
+  return <AgentMessage it={it} x={x} env={env} on={on} facts={facts} docs={docs} code={code} answered={answered} />
 }
 
 /** Your words: in blue on the right, with what became of the input they came from. */
@@ -155,8 +138,7 @@ function YourMessage({ x, env, on, facts, ver, read }: { x: Message; env: TalkEn
   const src = x.src ? facts.inputs.get(x.src) : undefined
   const y = ver ? { ...x, text: ver.text } : x
   const strip = (files: FileRef[] | undefined) => (files?.length ? <FileRows files={files} url={env.url} play={env.play} tidy={env.tidy} on={on} cls="items-end max-w-full [&>div]:max-w-full" /> : null)
-  if (y.text && y.text.trim().split('\n').every((l) => /^\s*✓/.test(l)) && !src?.files?.length) return null // an answer's ticks show on its card
-  if (x.of?.length && !src?.files?.length) return null // so do your answers to questions in a row (T749)
+  if (onlyAnswers(x) && !src?.files?.length) return null // what it answers shows on their cards (T910)
   // what became of the input it came from, as the talk shows it (model/inputStates): moved, what it made, its words
   // still to come
   const b = src ? facts.became(src.id) : null
@@ -335,7 +317,7 @@ function Hidden({ x, env, on }: { x: Message; env: TalkEnv; on: TalkLineEvents }
 }
 
 /** An agent's (or the organizer's) message: a card under its name. */
-function AgentMessage({ it, x, env, on, facts, docs, code, done }: { it: Task; x: Message; env: TalkEnv; on: TalkLineEvents; facts: TalkFacts; docs: readonly Doc[]; code(n: number | null): string; done: ReadonlySet<number> | null }) {
+function AgentMessage({ it, x, env, on, facts, docs, code, answered }: { it: Task; x: Message; env: TalkEnv; on: TalkLineEvents; facts: TalkFacts; docs: readonly Doc[]; code(n: number | null): string; answered: boolean }) {
   return (
     <div className="group/msg flex flex-col items-start gap-1.5">
       <AgentHead
@@ -347,11 +329,11 @@ function AgentMessage({ it, x, env, on, facts, docs, code, done }: { it: Task; x
         }
       >
         {x.by === 'org' && x.src ? <FromInput r={facts.inputs.get(x.src)} n={it.n} code={code} on={on} /> : null}
-        {done ? (
-          // answered by your words: as the cards say it (Replied; Skipped where the choices were in a document)
+        {answered ? (
+          // answered by your words: as the cards say it (Replied; Skipped where a document's form waited)
           <span className="flex items-center gap-0.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
             <Icon n="reply" c="size-3" sw="2.5" />
-            {pickInDoc(x, docs) ? 'Skipped · you replied' : 'Replied'}
+            {skippedDoc(x, docs) ? 'Skipped · you replied' : 'Replied'}
           </span>
         ) : (
           <KindTag x={x} />
@@ -366,7 +348,7 @@ function AgentMessage({ it, x, env, on, facts, docs, code, done }: { it: Task; x
         </span>
       </AgentHead>
       <div className="w-full rounded-2xl rounded-tl-md border border-zinc-200 bg-zinc-50 px-4 py-3 text-[15px] leading-relaxed text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
-        <MsgText x={x} env={env} on={on} done={done} />
+        <MsgText x={x} env={env} on={on} />
         {x.files?.length ? <FileRows files={x.files} url={env.url} size="h-48 w-24" play={env.play} tidy={env.tidy} on={on} cls="mt-3" /> : null}
       </div>
     </div>
@@ -444,12 +426,12 @@ export function Talk({ it, list, notes, card, env, on, facts, docs, code }: {
 }) {
   const th = it.thread
   const vers = versions(th)
-  const gone = withdrawn(th)
   const read = readMark(it)
   // questions in a row are one card, where the last of them is (T749)
   const rows = askRows(th)
   const rowOf = new Map(rows.flatMap((r) => r.map((x) => [x.id, r] as const)))
-  const rowGoing = facts.going?.of?.length ? { of: facts.going.of, card: facts.going.card } : null
+  const going = facts.going ? goingOf(facts.going.answers) : null
+  const rowGoing = facts.going?.answers.some((a) => a.msg != null) ? facts.going : null
   const out: ReactNode[] = []
   let k = 0
   const before = (t: string) => {
@@ -479,9 +461,8 @@ export function Talk({ it, list, notes, card, env, on, facts, docs, code }: {
         facts={facts}
         docs={docs}
         code={code}
-        done={gone.has(x.id) ? null : answerPicks(th, x, facts.going?.text ?? null)}
+        answered={x.kind === 'ask' && x.state !== 'withdrawn' && !!answerOf(x, going)}
         ver={vers.get(x.id)}
-        gone={gone.has(x.id)}
         read={read?.id === x.id ? { by: read.names, t: read.t } : null}
       />,
     )

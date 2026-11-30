@@ -5,7 +5,10 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { plainQuote } from '../../model/markdown'
 import { sameText, type Thread as DocThread } from '../../model/docs'
-import type { Block, Doc } from '../../model/types'
+import type { Block, Doc, FormBlock } from '../../model/types'
+import type { Fill, FormNow } from '../../model/forms'
+import { Form } from '../../ui/Form'
+import type { InlineWorld } from '../../ui/markdown/inline'
 import { plural } from '../../model/words'
 import { Icon } from '../../ui/Icon'
 import { Who } from '../../ui/bits'
@@ -33,10 +36,10 @@ export interface DocRow {
   b: Block
   /** which of the paragraphs with these words it is */
   tk: string
-  /** its words as shown (ticked and not sent yet, or without the title line) */
+  /** its words as shown (without the title line) */
   text: string
-  /** its choices were sent and not changed since */
-  sent: boolean
+  /** the form Taska read in it (T910) */
+  form: FormBlock | null
   title: boolean
   /** the desktop's counts beside it, and the thread open over it */
   counts: CountInfo[]
@@ -72,7 +75,9 @@ export interface DocFacts {
   /** the phone's: under the text */
   wholeThreads: ShownThread[]
   detached: { key: string; quote: string; threads: ShownThread[] }[]
-  /** choices ticked and not sent */
+  /** its forms as they show now: being answered, answered, or on their way (none: it has none) */
+  form: FormNow | null
+  /** "2 answers not sent", while they wait */
   waiting: string
   circle: boolean
   replying: string | null
@@ -98,14 +103,39 @@ export interface DocEvents extends ThreadEvents {
   copyDoc(): void
   circle(): void
   editDoc(): void
-  tick(tk: string, i: number): void
-  modifyTicks(tk: string): void
-  /** the phone's Send choices, in the document's own line (it has no box over a document, T643) */
-  sendTicks(): void
+  /** a question of its forms answered (only its own state changes) */
+  fill(id: string, f: Fill): void
+  /** Edit on its answered forms, and Cancel */
+  editForm(): void
+  cancelForm(): void
+  /** the phone's Send answers, in the document's own line (it has no box over a document, T643) */
+  sendForm(): void
 }
 
-const TICKED_LINE = /^\s*[-*+]\s+[([][xX][)\]]/m
-const CHOICE_LINE = /^\s*[-*+]\s+(\(|\[)[ xX]?(\)|\])\s+/m
+/** One of the document's forms (T910), answered in place: being answered, a tap changes only its own question; sent,
+ * it keeps its look, quieter, with Sent and Edit under the last of them (r1003, r1007). */
+function DocForm({ f, now, last, answered, world, on }: { f: FormBlock; now: FormNow; last: boolean; answered: boolean; world: InlineWorld; on: DocEvents }) {
+  return (
+    // a tap in it answers it: it does not pick the paragraph
+    <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+      <Form questions={f.questions} filling={now.filling} done={now.done} world={world} onFill={now.filling ? on.fill : undefined} />
+      {last && now.done && !now.going ? (
+        <div className="flex items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
+          <Icon n="check" c="size-3.5" sw="2.5" />
+          Sent
+          <button onClick={on.editForm} className="text-blue-600 hover:underline dark:text-blue-400">
+            Edit
+          </button>
+        </div>
+      ) : null}
+      {last && now.filling && answered ? (
+        <button onClick={on.cancelForm} className="text-[13px] font-medium text-blue-600 hover:underline dark:text-blue-400">
+          Cancel
+        </button>
+      ) : null}
+    </div>
+  )
+}
 
 /** The words a comment is on are marked in the text (when they sit in one run of text). */
 function useMarkQuotes(root: React.RefObject<HTMLDivElement | null>, rows: DocRow[], resolved: (tk: string) => boolean) {
@@ -243,8 +273,8 @@ export function DocView({ facts, env, on, lasso, page, meter, aim = null, onAime
           <div className="mt-3 flex items-center gap-2">
             <span className={NEEDS_PILL}>{facts.waiting}</span>
             {desk ? null : (
-              <button onClick={on.sendTicks} className={`${PRIMARY} ml-auto`}>
-                Send choices
+              <button onClick={on.sendForm} className={`${PRIMARY} ml-auto`}>
+                Send answers
               </button>
             )}
           </div>
@@ -278,7 +308,7 @@ export function DocView({ facts, env, on, lasso, page, meter, aim = null, onAime
                 <div className="relative flex flex-col gap-1 lg:flex-row lg:items-start lg:gap-2">
                   {lines?.(r.text) ?? (
                     <RichFrame text={r.text} data-block="" cls={`min-w-0 flex-1 break-words ${r.b.kind === 'heading' ? 'pr-14 lg:pr-0' : ''}`} onRef={on.ref} onPicture={on.picture}>
-                      <DocBlock b={{ kind: r.b.kind, text: r.text }} title={r.title} world={env.world} ticking={{ sent: r.sent, tick: (i) => on.tick(r.tk, i), modify: () => on.modifyTicks(r.tk) }} />
+                      <DocBlock b={{ kind: r.b.kind, text: r.text }} title={r.title} world={env.world} form={r.form && facts.form ? <DocForm f={r.form} now={facts.form} last={d.form?.at(-1)?.at === r.form.at} answered={!!d.answer} world={env.world} on={on} /> : undefined} />
                     </RichFrame>
                   )}
                   {n ? (
@@ -304,7 +334,7 @@ export function DocView({ facts, env, on, lasso, page, meter, aim = null, onAime
                     on={{ say: () => on.say(r.b.key, r.quote), comment: on.type, cancel: on.sayCancel, check: on.sayCheck }}
                   />
                 ) : null}
-                {r.skipped && CHOICE_LINE.test(r.b.text) && !TICKED_LINE.test(r.b.text) ? (
+                {r.skipped && r.form ? (
                   <div className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
                     <Icon n="reply" c="size-3.5" />
                     Skipped · you replied on {facts.taskCode}

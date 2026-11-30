@@ -9,11 +9,12 @@ import { forward } from './actions'
 import { NEED_PLACES, NEED_STATES, NEED_STATE_LIST, needOf, needPlacesTable, needRow, needsYou, shownStatus, talkPlan, yourStep, type NeedState } from './needStates'
 import type { Task } from './types'
 
-const ask = message({ id: 2, kind: 'ask', text: 'Which?\n\n- ( ) CSV\n- ( ) Excel' })
-const askWords = message({ id: 2, kind: 'ask', text: 'Keep the old export?' })
-const answer = message({ id: 3, by: 'you', kind: 'say', text: '✓ Excel' })
+const form = [{ at: 0, questions: [{ id: 'f', type: 'one' as const, ask: 'Which?', options: ['CSV', 'Excel'] }] }]
+const ask = message({ id: 2, kind: 'ask', text: '```form\n…\n```', form, state: 'answered', answer: { values: { f: 1 }, reply: 3, t: '' } })
+const askWords = message({ id: 2, kind: 'ask', text: 'Keep the old export?', state: 'open' })
+const answer = message({ id: 3, by: 'you', kind: 'say', text: 'Which? → Excel', answers: [{ msg: 2, values: { f: 1 } }] })
 const proposal = message({ id: 1, kind: 'propose', text: 'Add a CSV export' })
-const waitOf = (x: typeof ask) => ({ id: x.id, kind: 'ask' as const, text: x.text, by: x.by, files: [] })
+const waitOf = (x: typeof ask) => ({ id: x.id, kind: 'ask' as const, text: x.text, by: x.by, files: [], form: x.form })
 
 /** one of each state, as the page has the task */
 const OF: Record<NeedState, Task> = {

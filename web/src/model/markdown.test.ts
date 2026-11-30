@@ -1,10 +1,11 @@
-// Taska's Markdown read into blocks, and the talk's rules that read it (what an answer picked).
+// Taska's Markdown read into blocks (a form, T910, is a fenced block like any other: Taska says which), and the
+// talk's rules.
 
 import { describe, expect, it as test } from 'vitest'
 import { task, message } from '../stories/fixtures'
-import { blocks, choiceLabels, listOf, plainQuote, ticks } from './markdown'
+import { blocks, listOf, plainQuote, withoutForms } from './markdown'
 import { needOf, talkPlan } from './needStates'
-import { answerOf, versions, withdrawn } from './talk'
+import { versions } from './talk'
 
 describe('blocks', () => {
   test('paragraphs keep their line breaks; a blank line starts another', () => {
@@ -19,8 +20,8 @@ describe('blocks', () => {
     expect(b.map((x) => x.kind)).toEqual(['heading', 'quote', 'code', 'table'])
     expect(b[0]).toEqual({ kind: 'heading', level: 1, text: 'Plan' })
     expect(b[1]).toEqual({ kind: 'quote', text: 'a\nb' })
-    expect(b[2]).toEqual({ kind: 'code', text: 'x = 1', lang: '' })
-    expect(blocks('```Mermaid\ngraph TD\n  A --> B\n```')).toEqual([{ kind: 'code', text: 'graph TD\n  A --> B', lang: 'mermaid' }])
+    expect(b[2]).toEqual({ kind: 'code', text: 'x = 1', lang: '', fence: 0 })
+    expect(blocks('```Mermaid\ngraph TD\n  A --> B\n```')).toEqual([{ kind: 'code', text: 'graph TD\n  A --> B', lang: 'mermaid', fence: 0 }])
     expect(b[3]).toEqual({ kind: 'table', head: ['A', 'B'], align: ['text-left', 'text-right'], rows: [['1', '2']] })
   })
 
@@ -34,31 +35,30 @@ describe('blocks', () => {
     })
   })
 
-  test('choices: a list of them; in a question also after other points', () => {
-    const q = 'Pick:\n\n- ( ) CSV\n- ( ) Excel'
-    expect(blocks(q)[1]).toEqual({ kind: 'choices', multi: false, labels: ['CSV', 'Excel'], base: 0 })
-    const mixed = '- a point\n- [ ] one\n- [ ] two'
-    expect(blocks(mixed).map((b) => b.kind)).toEqual(['list'])
-    expect(blocks(mixed, true).map((b) => b.kind)).toEqual(['list', 'choices'])
-    expect(choiceLabels('- ( ) a\n\nwords\n\n- ( ) b')).toEqual(['a', 'b'])
+  test('fenced blocks are counted from 0, in a list too, so a form is drawn where Taska says it is', () => {
+    const t = '```sh\nls\n```\n\nPick:\n\n- point\n  ```form\n  {}\n  ```'
+    expect(blocks(t).flatMap((b) => (b.kind === 'code' ? [[b.lang, b.fence]] : []))).toEqual([
+      ['sh', 0],
+      ['form', 1],
+    ])
+    // where no form is drawn (a line about it), a form says its questions
+    expect(withoutForms('Two things:\n\n```form\n{}\n```', [{ at: 0, questions: [{ id: 'a', type: 'one', ask: 'Redo it?', options: ['Yes', 'No'] }] }])).toBe('Two things:\n\nRedo it?')
   })
 
-  test('ticks and quotes read as words', () => {
-    expect(ticks('✓ CSV\n✓  Excel\nnote')).toEqual(['CSV', 'Excel'])
+  test('quotes read as words', () => {
     expect(plainQuote('**Bold** and `code`\n| a | b |')).toBe('Bold and code a · b')
   })
 })
 
 describe('the talk', () => {
-  const ask = message({ id: 2, kind: 'ask', text: 'Which?\n\n- ( ) CSV\n- ( ) Excel' })
-  const answer = message({ id: 3, by: 'you', kind: 'say', text: '✓ Excel' })
+  const form = [{ at: 0, questions: [{ id: 'f', type: 'one' as const, ask: 'Which?', options: ['CSV', 'Excel'] }] }]
+  const ask = message({ id: 2, kind: 'ask', text: '```form\n…\n```', form, state: 'answered', answer: { values: { f: 1 }, reply: 3, t: '' } })
+  const answer = message({ id: 3, by: 'you', kind: 'say', text: 'Which? → Excel', answers: [{ msg: 2, values: { f: 1 } }] })
 
-  test('an answer is your words after the question, the latest one counting; one on its way counts first', () => {
-    expect(answerOf([ask, answer], ask)).toEqual(['Excel'])
-    expect(answerOf([ask, answer, message({ id: 4, by: 'you', kind: 'say', text: '✓ CSV' })], ask)).toEqual(['CSV'])
-    expect(answerOf([ask], ask, '✓ CSV')).toEqual(['CSV'])
-    expect(answerOf([ask], ask)).toBeNull()
+  test('a form you answered holds Approve on its card; one on its way too', () => {
     expect(needOf(task({ n: 1, status: 'proposed', talked: true, thread: [ask, answer] })).state).toBe('onAnswer')
+    const open = { ...ask, state: 'open' as const, answer: undefined }
+    expect(needOf(task({ n: 1, status: 'proposed', talked: true, thread: [open] }), new Map([['m2', { f: 0 }]])).state).toBe('onAnswer')
   })
 
   test('your decision shows while it is the latest word', () => {
@@ -68,9 +68,7 @@ describe('the talk', () => {
     expect(needOf({ ...decided, thread: [p, message({ id: 6, text: 'Started' })] }).state).toBe('none')
   })
 
-  test('a question taken back; an input you edited, as its versions', () => {
-    const q = message({ id: 1, kind: 'ask', text: '?' })
-    expect([...withdrawn([q, message({ id: 2, kind: 'withdraw', text: '' })])]).toEqual([1])
+  test('an input you edited, as its versions', () => {
     const v = versions([message({ id: 1, by: 'you', src: 'r1', text: 'Keep the filter' }), message({ id: 2, by: 'you', src: 'r1', text: 'r1 updated:\nKeep the filter and the sort' })])
     expect(v.get(2)).toEqual({ old: false, text: 'and the sort', label: 'added details' })
   })

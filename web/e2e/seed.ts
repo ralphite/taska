@@ -65,8 +65,9 @@ new P3 later Clean up old branches
 `,
   approve: ['T1', 'T2', 'T4', 'T5'],
   then: `T1 ask Which format should the export use?
-  - ( ) CSV
-  - ( ) JSON
+  \`\`\`form
+  {"form": [{"id": "format", "type": "one", "ask": "Format?", "options": ["CSV", "JSON"]}]}
+  \`\`\`
 T2 done Fixed: the export now uses the active filter
 `,
 }

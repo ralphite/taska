@@ -14,7 +14,7 @@ import { createBoxStore, type BoxStore } from '../stores/box'
 import { createChangesStore, type ChangesStore } from '../stores/changes'
 import { createDataStore, type DataStore } from '../stores/data'
 import { createDictationStore, type DictationStore } from '../stores/dictation'
-import { createDocTicksStore, type DocTicksStore } from '../stores/docTicks'
+import { createFormFillStore, type FormFillStore } from '../stores/formFill'
 import { createDocViewStore, type DocViewStore } from '../stores/docView'
 import { createDraftsStore, type DraftsStore } from '../stores/drafts'
 import { createDragStore, type DragStore } from '../stores/drag'
@@ -58,7 +58,7 @@ export interface Stores {
   route: RouteStore
   activity: ActivityStore
   docView: DocViewStore
-  docTicks: DocTicksStore
+  forms: FormFillStore
   settings: SettingsStore
   recording: RecordingStore
   dictation: DictationStore
@@ -78,7 +78,7 @@ export function makeStores(kv: KeyValueStore, history: History, session: KeyValu
     outbox: createOutboxStore(kv),
     feedback: createFeedbackStore(kv),
     ui: createUiStore(kv),
-    taskView: createTaskViewStore(kv),
+    taskView: createTaskViewStore(),
     find: createFindStore(),
     recent: createRecentStore(kv),
     drafts: createDraftsStore(kv),
@@ -87,7 +87,7 @@ export function makeStores(kv: KeyValueStore, history: History, session: KeyValu
     route: createRouteStore(history),
     activity: createActivityStore(),
     docView: createDocViewStore(),
-    docTicks: createDocTicksStore(kv),
+    forms: createFormFillStore(kv),
     settings: createSettingsStore(),
     recording: createRecordingStore(),
     dictation: createDictationStore(),

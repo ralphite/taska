@@ -9,7 +9,6 @@ import { DraftFiles, type DraftFile } from '../features/composer/DraftFiles'
 import { BOX_WORDS_LOOK, Doubts, DraftWords, doubtsViewOf } from '../features/composer/Doubts'
 import { pickSide, spotsIn, toCheckOf, type HeardFile } from '../model/doubts'
 import { boxRole, boxShowsRecording, feedbackLine, shownBox, type BoxMode } from '../model/boxFoot'
-import { blockKeys } from '../model/docs'
 import type { Outgoing } from '../model/outgoing'
 import { composing, parseRoute } from '../model/route'
 import type { Input } from '../model/types'
@@ -30,7 +29,8 @@ export const PLAN = doc({
 })
 export const WEB = doc({ d: 2, n: 12, fmt: 'html', title: 'Orders dashboard', blocks: [{ key: 'p1', kind: 'html', text: 'Avg. order value', comments: [] }] })
 export const VOICE_INPUT = shown(input({ id: 'r7', text: '', files: [{ f: 'f7-voice_0-07.webm', name: 'voice_0-07.webm', mime: 'audio/webm' }] }), record('f7-voice_0-07.webm', 'Keep the filter, and the sort.', 'Keep the filter, and, uh, the sort.'))
-export const TICKED = { [blockKeys(PLAN)[2]]: '- [x] CSV\n- [ ] Excel' }
+/** A document's form filled in and not sent (T910): what waits says so on the box's line. */
+export const TICKED = '2 answers not sent'
 export const VOICE: DraftFile = { key: 'v', f: 'f5-voice_0-09.webm', name: 'voice_0-09.webm', mime: 'audio/webm', ms: 9000, transcript: 'done' }
 export const REC = { time: '0:04', levels: [0.2, 0.5, 0.8, 0.4, 0.6, 0.3, 0.7, 0.5], from: 'main' as const }
 
@@ -41,7 +41,8 @@ export interface Here {
   sel?: string[]
   quote?: { key: string; text: string }
   reply?: string
-  ticks?: Record<string, string>
+  /** a document's answers not sent, as the line says it */
+  ticks?: string
   mode?: BoxMode
   text?: string
   rec?: boolean
@@ -68,7 +69,7 @@ export const boxProject = (inputs: Input[] = [VOICE_INPUT], organizer = true, do
 
 export const boxAt = (h: Here, desk: boolean, extra: Partial<ComposerProps> = {}) => <LiveBox h={h} desk={desk} extra={extra} />
 
-const boxActs = acts('Box', ['send', 'discard', 'sendTicks', 'toTask', 'recStop', 'recSend'] as const, { toTask: 'Input box › What it writes to › A reply to a task' })
+const boxActs = acts('Box', ['send', 'discard', 'sendAnswers', 'toTask', 'recStop', 'recSend'] as const, { toTask: 'Input box › What it writes to › A reply to a task' })
 
 /** The box with what the page holds for it (the draft's words and files, what the box is in, what is picked or
  * ticked in the document, a recording): you type in it, Cancel and x stop what it is in or let go of what is picked,
@@ -95,9 +96,7 @@ function LiveBox({ h, desk, extra }: { h: Here; desk: boolean; extra: Partial<Co
     return () => clearInterval(id)
   }, [live])
   const pick = { reply: picked.reply, quote: picked.quote, sel: new Set(picked.sel) }
-  const mine: Record<number, Record<string, string>> = h.at === 'D1' && ticked ? { 1: ticked } : {}
-  const ticks = { mine, going: {}, open: new Set<string>() }
-  const role = boxRole(m, route, desk, 'demo', mode, pick, ticks)
+  const role = boxRole(m, route, desk, 'demo', mode, pick, (d) => (d.d === 1 && h.at === 'D1' && ticked ? ticked : ''))
   // the desktop's box with nothing open is the New input page's, as the page has it
   const compose = desk && composing(route)
   // a recording for another draft says so in the box, unless its own strip is in sight (the page's rule)
@@ -131,8 +130,8 @@ function LiveBox({ h, desk, extra }: { h: Here; desk: boolean; extra: Partial<Co
           stop: () => (setMode(null), setPicked({ ...picked, reply: null })),
           unpick: () => setPicked({ reply: null, quote: null, sel: [] }),
           discard: () => (setText(''), boxActs.discard()),
-          sendTicks: () => (setTicked(null), boxActs.sendTicks()),
-          clearTicks: () => setTicked(null),
+          sendAnswers: () => (setTicked(null), boxActs.sendAnswers()),
+          clearAnswers: () => setTicked(null),
           toTask: boxActs.toTask,
         }}
         waiting={shown.waiting}

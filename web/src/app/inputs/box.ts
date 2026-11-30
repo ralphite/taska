@@ -8,6 +8,7 @@ import { Delivery } from '../../api/delivery'
 import { Abandoned } from '../../api/http'
 import type { TaskaApi } from '../../api/taska'
 import type { ProjectModel } from '../../model/project'
+import type { Answered } from '../../model/types'
 import { inputCode } from '../../model/words'
 import { draftNotes, shownNotes, splitVoices, wordsByFile } from '../../model/voices'
 import { outgoingText } from '../../model/outgoing'
@@ -174,10 +175,10 @@ export class Box {
     this.d.sent?.(slug, key)
   }
 
-  /** Send what the box has, to what it writes to. `answer`: the choices picked on the task's question, which go with
-   * it as one answer (T145: the choices and what you wrote go together, whichever you send with). -> whether anything
+  /** Send what the box has, to what it writes to. `answer`: what is answered on the task's questions, which goes with
+   * it as one answer (T145: the answers and what you wrote go together, whichever you send with). -> whether anything
    * went */
-  send(slug: string, m: ProjectModel | null, scope: string | null, draft?: DraftKey, answer?: { text: string; done(): void } | null): boolean {
+  send(slug: string, m: ProjectModel | null, scope: string | null, draft?: DraftKey, answer?: { answers: Answered[]; partial?: boolean; done(): void } | null): boolean {
     const st = this.d.store.getState()
     const mode = st.mode
     const key = draft ?? this.key(scope, mode)
@@ -188,9 +189,8 @@ export class Box {
       this.write(slug, key, '')
       st.takeFiles(key)
       const said = splitVoices(text, draftNotes(files))
-      const words = [answer.text, said.text].filter(Boolean).join('\n\n')
-      const base = words.length - said.text.length // the picks come first: the notes' places after them
-      this.d.inputs.push({ slug, text: words, words: said.words, scope, files: placedFiles(files, said.at, base), quiet: true, kind: 'answer' })
+      // Taska says what it answers before your words, and moves the notes' places after it (T910)
+      this.d.inputs.push({ slug, text: said.text, words: said.words, scope, files: placedFiles(files, said.at, 0), quiet: true, kind: 'answer', answers: answer.answers, ...(answer.partial ? { partial: true } : {}) })
       answer.done()
       if (text || files.length) this.markSent(slug, key)
       return true

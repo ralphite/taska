@@ -19,7 +19,7 @@ const EMPTY: Record<string, string> = {}
 
 /** `bare`: just the box (Settings' transcription preferences), which writes what the box shown writes */
 export function BoxContainer({ route, composePage, boxRef, bare = false }: { route: ProjectRoute; composePage: boolean; boxRef?: RefObject<HTMLDivElement | null>; bare?: boolean }) {
-  const app = useServices('answers', 'box', 'docChoices', 'docComments', 'docVoice', 'docs', 'fields', 'media', 'settings', 'sharedRules', 'voice', 'voiceWords')
+  const app = useServices('answers', 'box', 'docComments', 'docVoice', 'docs', 'fields', 'media', 'settings', 'sharedRules', 'voice', 'voiceWords')
   const stores = useStores('box', 'drafts', 'recording', 'settings')
   const shared = useStoreValue(stores.settings, (s) => s.shared)
   const skills = useMemo(() => skillsOf(shared), [shared])
@@ -44,7 +44,7 @@ export function BoxContainer({ route, composePage, boxRef, bare = false }: { rou
     if (mode?.kind === 'comment') return void app.docComments.saveComment(route.slug, mode.d, mode.id, key)
     if (shown.voiceComments && role.doc != null) return void app.docVoice.post(route.slug, role.doc, key) // each quote's words, a comment on its passage
     if (role.aim) return void app.docComments.comment(route.slug, role.aim.d, role.aim.target, key)
-    // on a task with its question's choices picked: they go with what you wrote, as one answer (T145)
+    // on a task with its question answered: it goes with what you wrote, as one answer (T145)
     void app.box.send(route.slug, m, role.scope, key, app.answers.picksOf(m, route.slug, role.scope))
   }
   const url = (f: string) => fileUrl(route.slug, f, m?.facts.filesCap)
@@ -71,8 +71,8 @@ export function BoxContainer({ route, composePage, boxRef, bare = false }: { rou
         unpick: () => app.docs.unpick(),
         toTask: () => app.docs.toTask(),
         discard: () => app.box.discard(route.slug, key),
-        sendTicks: () => pick.d != null && void app.docChoices.sendTicks(route.slug, pick.d, key),
-        clearTicks: () => pick.d != null && app.docChoices.clearTicks(pick.d),
+        sendAnswers: () => pick.d != null && app.answers.sendDoc(m, route.slug, pick.d, key),
+        clearAnswers: () => pick.d != null && app.answers.clearDoc(pick.d),
       }}
       placeholder={shown.placeholder}
       sendWord={shown.send}

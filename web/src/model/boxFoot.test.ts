@@ -4,7 +4,6 @@ import { describe, expect, it as test } from 'vitest'
 import { doc } from '../stories/docFixtures'
 import { input, task, modelOf } from '../stories/fixtures'
 import { boxRole, boxShowsRecording, feedbackLine, shownBox } from './boxFoot'
-import type { TickState } from './docTicks'
 import type { Outgoing } from './outgoing'
 import { draftKey } from './draftTarget'
 import { codeOf } from './project'
@@ -14,15 +13,15 @@ type Place = Extract<Route, { page: 'project' }>
 const at = (place: Place['place']): Place => ({ page: 'project', slug: 'taska', tab: 'tasks', place, list: NO_FILTERS })
 const m = modelOf([task({ n: 12 })], [input({ id: 'r7', text: 'Keep the filter' })], {}, [doc()])
 const nothing = { sel: new Set<string>(), quote: null, reply: null }
-const noTicks: TickState = { mine: {}, going: {}, open: new Set() }
+const noneWaits = () => ''  // no document's answers wait
 const code = codeOf(m, 12)
 
 describe('what the box writes to', () => {
   // Yadong (r583, r1092): no line over the box for a new input; change only on his explicit word
   test('a new input: no line over the box, on the desktop or the phone', () => {
-    const desk = boxRole(m, at({ kind: 'tab' }), true, 'taska', null, nothing, noTicks)
+    const desk = boxRole(m, at({ kind: 'tab' }), true, 'taska', null, nothing, noneWaits)
     expect([desk.scope, desk.line, desk.placeholder, desk.send]).toEqual([null, null, 'Write to taska…', 'Send'])
-    expect(boxRole(m, at({ kind: 'tab' }), false, 'taska', null, nothing, noTicks).line).toBeNull()
+    expect(boxRole(m, at({ kind: 'tab' }), false, 'taska', null, nothing, noneWaits).line).toBeNull()
   })
 
   // Yadong (T706, r1146): on the rules, the box comments on them; change only on his explicit word
@@ -31,44 +30,44 @@ describe('what the box writes to', () => {
     const rm = modelOf([task({ n: 12 })], [], {}, [rules])
     const rulesAt: Place = { page: 'project', slug: 'taska', tab: 'rules', place: { kind: 'tab' }, list: NO_FILTERS }
     for (const desk of [true, false]) {
-      const r = boxRole(rm, rulesAt, desk, 'taska', null, nothing, noTicks)
+      const r = boxRole(rm, rulesAt, desk, 'taska', null, nothing, noneWaits)
       expect([r.aim, r.scope, r.line, r.placeholder, r.send]).toEqual([{ d: 9, target: { key: 'doc', quote: '' } }, null, null, 'Comment on the rules…', 'Comment'])
     }
   })
 
   test('a task open: a reply on it', () => {
-    const r = boxRole(m, at({ kind: 'task', ref: code }), true, 'taska', null, nothing, noTicks)
+    const r = boxRole(m, at({ kind: 'task', ref: code }), true, 'taska', null, nothing, noneWaits)
     expect([r.scope, r.line, r.placeholder]).toEqual([code, null, `Reply to ${code}…`])
   })
 
   test('a paragraph picked in a document: a comment on it, with an x that lets go', () => {
-    const r = boxRole(m, at({ kind: 'doc', d: 12 }), true, 'taska', null, { ...nothing, sel: new Set(['p1']) }, noTicks)
+    const r = boxRole(m, at({ kind: 'doc', d: 12 }), true, 'taska', null, { ...nothing, sel: new Set(['p1']) }, noneWaits)
     expect(r.aim?.target.key).toBe('p1')
     expect([r.doc, r.line?.label, r.line?.right, r.send]).toEqual([12, 'Comment on D12', { kind: 'x', label: 'Cancel · Esc', act: 'unpick' }, 'Comment'])
   })
 
   test("the phone's document, nothing picked: the whole document, or a reply to its task instead", () => {
-    const r = boxRole(m, at({ kind: 'doc', d: 12 }), false, 'taska', null, nothing, noTicks)
+    const r = boxRole(m, at({ kind: 'doc', d: 12 }), false, 'taska', null, nothing, noneWaits)
     expect([r.aim?.target.key, r.line?.detail, r.line?.right]).toEqual(['doc', '· or tap a part', { kind: 'to-task', code }])
   })
 
   // r1095: the desktop's document bar has Comment, for a comment on the whole document
   test("the desktop's document, its Comment pressed: a comment on the whole of it, with an x that lets go", () => {
-    const r = boxRole(m, at({ kind: 'doc', d: 12 }), true, 'taska', null, { ...nothing, quote: { key: 'doc', text: '' } }, noTicks)
+    const r = boxRole(m, at({ kind: 'doc', d: 12 }), true, 'taska', null, { ...nothing, quote: { key: 'doc', text: '' } }, noneWaits)
     expect([r.aim?.target.key, r.line?.label, r.line?.detail, r.line?.right, r.send]).toEqual(['doc', 'Comment on D12', '', { kind: 'x', label: 'Cancel · Esc', act: 'unpick' }, 'Comment'])
   })
 
   test('the preferences, an edit of what you said: their line, Save, and Stop', () => {
-    const prefs = boxRole(m, at({ kind: 'tab' }), true, 'taska', { kind: 'prefs', was: '' }, nothing, noTicks)
+    const prefs = boxRole(m, at({ kind: 'tab' }), true, 'taska', { kind: 'prefs', was: '' }, nothing, noneWaits)
     expect([prefs.line?.label, prefs.line?.right, prefs.send]).toEqual(['Edit transcription preferences', { kind: 'x', label: 'Stop editing', act: 'stop' }, 'Save'])
-    const amend = boxRole(m, at({ kind: 'tab' }), true, 'taska', { kind: 'amend', id: 'r7', mode: 'append', v: 1 }, nothing, noTicks)
+    const amend = boxRole(m, at({ kind: 'tab' }), true, 'taska', { kind: 'amend', id: 'r7', mode: 'append', v: 1 }, nothing, noneWaits)
     expect([amend.line?.label, amend.line?.detail, amend.line?.right]).toEqual(['Add to #7', '“Keep the filter”', { kind: 'x', label: 'Stop adding', act: 'stop' }])
   })
 
   test('with what it holds: a correction says the word (what it becomes is in the box); a recording for another draft says where it goes', () => {
-    const role = boxRole(m, at({ kind: 'tab' }), true, 'taska', { kind: 'correct', id: 'r7', wrong: 'filtre', v: 1 }, nothing, noTicks)
+    const role = boxRole(m, at({ kind: 'tab' }), true, 'taska', { kind: 'correct', id: 'r7', wrong: 'filtre', v: 1 }, nothing, noneWaits)
     expect(shownBox(role, { mode: { kind: 'correct', id: 'r7', wrong: 'filtre', v: 1 }, text: 'filter', key: 'correct r7', recordingFor: null }).line?.label).toBe('Correct “filtre”')
-    const plain = boxRole(m, at({ kind: 'tab' }), true, 'taska', null, nothing, noTicks)
+    const plain = boxRole(m, at({ kind: 'tab' }), true, 'taska', null, nothing, noneWaits)
     expect(shownBox(plain, { mode: null, text: '', key: 'new', recordingFor: code }).line?.label).toBe(`Recording for ${code}`)
   })
 })

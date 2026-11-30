@@ -3,6 +3,7 @@
 // lines is it cut. Props only.
 
 import type { Message } from '../../model/types'
+import { Form } from '../../ui/Form'
 import { Rich } from '../../ui/Markdown'
 import type { TalkEnv, TalkEvents } from './talkEnv'
 
@@ -19,18 +20,14 @@ export function shownLines(text: string, desk: boolean): number {
     .reduce((n, line) => n + Math.max(1, Math.ceil([...line].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e7f ? 2 : 1), 0) / room)), 0)
 }
 
-export function MsgText({ x, env, on, done = null, whole = false }: {
-  x: Message
-  env: TalkEnv
-  on: TalkEvents
-  done?: ReadonlySet<number> | null
-  whole?: boolean
-}) {
+export function MsgText({ x, env, on, whole = false }: { x: Message; env: TalkEnv; on: TalkEvents; whole?: boolean }) {
   const latest = whole || env.latest === x.id
   // T692 (r1113): folded only from 20 lines as it reads (the latest message from 50)
   const long = (x.by !== 'you' || env.desk) && x.kind !== 'ask' && shownLines(x.text, env.desk) > (latest ? 50 : FOLD_FROM)
   const open = env.opened.has(x.id)
-  const rich = (text: string) => <Rich text={text} world={env.world} done={done} onRef={on.ref} onPicture={on.picture} />
+  // its forms as they were answered, or only shown (taken back): answered on a card of their own (T910)
+  const forms = x.form?.length ? { blocks: x.form, draw: (b: (typeof x.form)[number]) => <Form questions={b.questions} filling={null} done={x.answer?.values ?? null} world={env.world} /> } : null
+  const rich = (text: string) => <Rich text={text} world={env.world} forms={forms} onRef={on.ref} onPicture={on.picture} />
   if (long && env.desk && !open)
     return (
       <>

@@ -9,6 +9,7 @@ import type { BoxStore } from '../../stores/box'
 import type { Box } from './box'
 import type { DocVoice } from '../voice/docVoice'
 import type { InputSender } from './inputSender'
+import type { Answered } from '../../model/types'
 
 export interface DraftSenderDeps {
   box: Box
@@ -17,7 +18,7 @@ export interface DraftSenderDeps {
   docVoice(): DocVoice
   model(slug: string): ProjectModel | null
   /** the choices picked on the question of the task replied to (T145), to go with the draft as one answer */
-  picks?(slug: string, code: string): { text: string; done(): void } | null
+  picks?(slug: string, code: string): { answers: Answered[]; partial?: boolean; done(): void } | null
 }
 
 export class DraftSender {

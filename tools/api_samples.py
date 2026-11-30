@@ -49,8 +49,9 @@ new P2 now Export to Excel
 B1 doing
 B1 progress Reproduced it: the export reads the list before the filter
 B1 ask Which format should the export use?
-  - ( ) CSV
-  - ( ) Excel
+  ```form
+  {"form": [{"id": "format", "type": "one", "ask": "Format?", "options": ["CSV", "Excel"]}]}
+  ```
 B1 doc Plan
   # Plan
 
@@ -58,6 +59,10 @@ B1 doc Plan
 
   ```mermaid
   graph TD; A-->
+  ```
+
+  ```form
+  {"form": [{"id": "order", "type": "one", "ask": "Read the filter first?", "options": ["Yes", "No"]}]}
   ```
 D1 reply ¶1 Checked the plan.
 T3 doc Page
@@ -258,7 +263,9 @@ def record(base: str) -> Dict[str, Any]:
     logo = c.json(p + "file?name=logo.png", PNG, "image/png")
     agent(f"project icon {logo['f']}\n")  # the project's picture (T743): its rows and facts carry it
     agent(f"B1 say files={shot['f']} @helper the export as it is now\n"
-          f"new P1 now Pick the columns\nT4 ask files={shot['f']} Which columns?\n  - [ ] Date\n  - [ ] Total\n")
+          f"new P1 now Pick the columns\nT4 ask files={shot['f']} Which columns?\n  ```form\n"
+          '  {"form": [{"id": "cols", "type": "many", "ask": "Columns?", "options": ["Date", "Total"]}, '
+          '{"id": "why", "type": "text", "ask": "Anything else?"}]}\n  ```\n')
     c.raw(f"/p/{slug}/B1?by=claude-code&session=sample")  # an agent reads it: Read by
     page = lambda rid, *cmds: c.json(p + "commands", {"id": rid, "commands": list(cmds)})  # noqa: E731
     page("s1", {"op": "input", "text": "And the sort, please.", "scope": "B1", "q": "page-1"},
@@ -273,10 +280,18 @@ def record(base: str) -> Dict[str, Any]:
     view = _settle(c, p)
     r = {i["q"]: i["id"] for i in view["inputs"] if i.get("q")}
     told = next(x["id"] for it in view["tasks"] if it["code"] == "T1" for x in it["thread"] if x["kind"] == "progress")
-    # questions in a row, one of them answered (T749): the answer names it (`of`), the other still waits
+    # questions in a row, one of them answered (T749): the answer names it with its values (T910), the other still
+    # waits; a document's form answered the same way
     agent(f"T4 ask files={shot['f']} Anything else?\n")
-    first = next(x for it in _settle(c, p)["tasks"] if it["code"] == "T4" for x in it["thread"] if x["kind"] == "ask")
-    page("s2b", {"op": "input", "text": "- Which columns? → ✓ Date", "scope": "T4", "kind": "answer", "of": [first["id"]], "q": "page-6"})
+    first, second = [x for it in _settle(c, p)["tasks"] if it["code"] == "T4" for x in it["thread"] if x["kind"] == "ask"]
+    page("s2b", {"op": "input", "text": "", "scope": "T4", "kind": "answer", "q": "page-6",
+                 "answers": [{"msg": first["id"], "values": {"cols": [0], "why": "Totals per day"}},
+                             {"msg": second["id"], "words": "Sum them per day"}]},
+         {"op": "input", "text": "Read it first", "scope": "B1", "kind": "answer", "q": "page-7",
+          "answers": [{"d": 1, "values": {"order": 0}}]})
+    # and one more, still open: what waits has its form
+    agent(f"T4 ask files={shot['f']} Last one:\n"
+          '  ```form\n  {"form": [{"id": "sep", "type": "one", "ask": "Separator?", "options": [",", ";"]}]}\n  ```\n')
     made = page("s3", {"op": "amend", "id": r["page-1"], "mode": "append", "text": "By date."},
                 {"op": "delete", "id": r["page-5"]},
                 {"op": "filing-undo", "id": r["page-3"]},

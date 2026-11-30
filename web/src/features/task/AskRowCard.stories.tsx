@@ -1,43 +1,61 @@
 // T749 / T750 (D132): an agent's questions in a row, one card: the page's own card (AskRowCard), each send answered
-// here as Taska would (the reply goes on the task, naming the questions it answers; the others keep waiting).
+// here as Taska would (T910: the reply names the asks it answers with their values; their records say answered, the
+// others keep waiting). An ask's form is answered as anywhere (kept as you fill it in); one without a form, by words.
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { AskRowCard } from './AskRowCard'
 import { askRowOf } from '../../model/talk'
-import type { Task, Message } from '../../model/types'
+import type { Answered, Task, Message } from '../../model/types'
 import { Frames } from '../../stories/Frames'
 import { task, message, modelOf } from '../../stories/fixtures'
 import { noTaskEvents, talkEnv } from '../../stories/taskFixtures'
+import { many, one, useLiveForms, withForms } from '../../stories/formFixtures'
 
 export default { title: 'Task/Questions in a row (T749)' } satisfies Meta
 type Story = StoryObj
 
 const by = { by: 'claude-code', ses: 'Shop project work' }
+const ask = (id: number, words: string, ...blocks: Parameters<typeof withForms>[1][]) => message({ id, kind: 'ask', ...by, ...withForms(words, ...blocks), state: 'open' })
 const QS: Message[] = [
-  message({ id: 1, kind: 'ask', ...by, text: '选了答案后，自动翻到下一个问题吗？\n- ( ) 自动翻到下一个\n- ( ) 每页按 Next' }),
-  message({ id: 2, kind: 'ask', ...by, text: '允许只答一部分就发吗？\n- ( ) 允许，没答的继续等 Yadong\n- ( ) 全部答完才能发' }),
-  message({ id: 3, kind: 'ask', ...by, text: '原型里还想看到哪种情况？' }),
+  ask(1, '', [one('turn', '选了答案后，自动翻到下一个问题吗？', ['自动翻到下一个', '每页按 Next'])]),
+  ask(2, '', [one('part', '允许只答一部分就发吗？', ['允许，没答的继续等 Yadong', '全部答完才能发']), many('where', '在哪里试？', ['手机', '电脑'])]),
+  ask(3, '原型里还想看到哪种情况？'),
 ]
-const reply = (id: number, of: number[], text: string) => message({ id, by: 'you', kind: 'say', text, of })
-const PART = reply(4, [1, 2], '- 选了答案后，自动翻到下一个问题吗？ → ✓ 自动翻到下一个\n- 允许只答一部分就发吗？ → ✓ 允许，没答的继续等 Yadong')
-const REST = reply(5, [3], '- 原型里还想看到哪种情况？ → 只答一部分就发的样子')
+const PART: Answered[] = [
+  { msg: 1, values: { turn: 0 } },
+  { msg: 2, values: { part: 0, where: [0, 1] } },
+]
+const REST: Answered[] = [{ msg: 3, words: '只答一部分就发的样子' }]
 
-/** what still waits: the latest question no reply named */
-const waitOf = (thread: readonly Message[]) => {
-  const named = new Set(thread.flatMap((x) => x.of ?? []))
-  const w = QS.filter((x) => !named.has(x.id)).at(-1)
-  return w ? { id: w.id, kind: 'ask' as const, text: w.text, by: w.by, ses: w.ses, files: [] } : null
+/** The talk after a reply, as Taska settles it: the asks it names answered with their values. */
+function answer(thread: readonly Message[], answers: readonly Answered[]): Message[] {
+  const id = Math.max(...thread.map((x) => x.id)) + 1
+  const reply = message({ id, by: 'you', kind: 'say', text: '', answers: [...answers] })
+  return [
+    ...thread.map((x) => {
+      const a = answers.find((y) => y.msg === x.id)
+      return a ? { ...x, state: 'answered' as const, answer: { values: a.values ?? {}, words: a.words, reply: id, t: '' } } : x
+    }),
+    reply,
+  ]
 }
 
-function Live({ desk, start, status = 'open' }: { desk: boolean; start: readonly Message[]; status?: Task['status'] }) {
-  const [thread, setThread] = useState<Message[]>([...QS, ...start])
+/** what still waits: the latest ask still open */
+const waitOf = (thread: readonly Message[]) => {
+  const w = thread.filter((x) => x.state === 'open').at(-1)
+  return w ? { id: w.id, kind: 'ask' as const, text: w.text, by: w.by, ses: w.ses, files: [], form: w.form } : null
+}
+
+function Live({ desk, start, status = 'open' }: { desk: boolean; start: readonly Answered[][]; status?: Task['status'] }) {
+  const [thread, setThread] = useState<Message[]>(() => start.reduce<Message[]>(answer, [...QS]))
+  const live = useLiveForms()
   const it: Task = task({ n: 1, status, thread, wait: waitOf(thread) })
   const row = askRowOf(thread, 1)!
-  const on = { ...noTaskEvents, sendRow: (_n: number, of: number[], text: string) => setThread((t) => [...t, reply(t.length + 10, of, text)]) }
-  return <AskRowCard it={it} row={row} env={talkEnv(modelOf([it]), desk)} on={on} />
+  const on = { ...noTaskEvents, fill: live.fill, reask: live.reask, cancelReask: live.cancelReask, sendRow: (_n: number, answers: Answered[]) => setThread((t) => answer(t, answers)) }
+  return <AskRowCard it={it} row={row} env={talkEnv(modelOf([it]), desk, { form: live.form })} on={on} />
 }
 
-const at = (start: readonly Message[] = [], status?: Task['status']): Story => ({
+const at = (start: readonly Answered[][] = [], status?: Task['status']): Story => ({
   render: () => (
     <Frames phoneWidth={393} deskWidth={720}>
       {(layout) => (

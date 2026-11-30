@@ -6,14 +6,14 @@ import { message, modelOf, task, T } from '../../stories/fixtures'
 import { NO_FILTERS } from '../../model/route'
 import { needsCount } from '../../model/rules'
 import { listedWithSent, type Outgoing } from '../../model/outgoing'
-import { closesRow, sentPatches } from '../../model/project'
+import { leavesOpen, sentPatches } from '../../model/project'
 import { needsYou } from '../../model/needStates'
 import type { AgentSeen, Need, Task } from '../../model/types'
 import { listBody, viewChips } from './rows'
 
 const st = { folded: new Set<number>(), subMore: new Set<number>(), needsAll: false, open: null, desk: false }
 const at = Date.parse(T)
-const ask = (id: number, text: string) => message({ id, kind: 'ask', text })
+const ask = (id: number, text: string) => message({ id, kind: 'ask', text, state: 'open' })
 const asked = (n: number, ...qs: ReturnType<typeof ask>[]) => {
   const w = qs[qs.length - 1]
   return task({ n, thread: qs, wait: { id: w.id, kind: 'ask', text: w.text, by: w.by, files: [] } })
@@ -44,9 +44,9 @@ describe('a project counts what it lists', () => {
 
 describe('answering the last open question of a row takes it off the project and Home alike', () => {
   const it = asked(1, ask(2, 'Which colour?'), ask(3, 'Which font?'))
-  const out = (q: string, f: Partial<Outgoing>): Outgoing => ({ q, slug: 'p', text: '- x → ✓ a', scope: 'T1', kind: 'answer', files: [], t: 1, state: 'waiting', tries: 0, ...f })
-  const first = out('a', { of: [2] })
-  const second = out('b', { of: [3], ...(closesRow(it, [3], [first]) ? { last: true } : {}) })
+  const out = (q: string, f: Partial<Outgoing>): Outgoing => ({ q, slug: 'p', text: '', scope: 'T1', kind: 'answer', files: [], t: 1, state: 'waiting', tries: 0, ...f })
+  const first = out('a', { answers: [{ msg: 2, words: 'Red' }], ...(leavesOpen(it, [{ msg: 2 }], []) ? { partial: true } : {}) })
+  const second = out('b', { answers: [{ msg: 3, words: 'Serif' }], ...(leavesOpen(it, [{ msg: 3 }], [first]) ? { partial: true } : {}) })
   const need: Need = { project: 'p', ptitle: 'P', n: 1, code: 'T1', title: 'T1', kind: 'ask', pri: 'P1', t: '' }
   const onProject = (sent: Outgoing[]) => {
     const p = sentPatches(new Map([[1, it]]), sent)[0]
@@ -54,11 +54,11 @@ describe('answering the last open question of a row takes it off the project and
   }
   const onHome = (sent: Outgoing[]) => listedWithSent([{ name: 'p', needs: 1 }], [need], sent).needs.length > 0
   test('one of two answered: both still list it', () => {
-    expect(closesRow(it, [2], [])).toBe(false)
+    expect(first.partial).toBe(true)
     expect([onProject([first]), onHome([first])]).toEqual([true, true])
   })
   test('both answered, one after the other: both drop it', () => {
-    expect(second.last).toBe(true)
+    expect(second.partial).toBeUndefined()
     expect([onProject([first, second]), onHome([first, second])]).toEqual([false, false])
   })
 })

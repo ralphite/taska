@@ -46,7 +46,7 @@ export function makeTasks(c: Core, i: Pick<InputsArea, 'inputs' | 'goDraft' | 'k
     },
   })
   const taskEdits = new TaskEdits({ view: s.taskView, kept: s.keptEdits, route: s.route, toasts, desk: c.desk, model: c.here })
-  const answers = new Answers({ inputs: i.inputs, view: s.taskView, outbox: s.outbox, box: i.box })
+  const answers = new Answers({ inputs: i.inputs, forms: s.forms, outbox: s.outbox, box: i.box, docView: s.docView, toasts, desk: c.desk })
   // a merged task gives way to the one it went into; what you wrote for it goes along
   const merges = new Merges({ route: s.route, data: s.data, drafts: s.drafts, box: s.box, toasts, model: c.model, showTask: (code, tab) => c.nav.openTaskHere(code, tab), goDraft: i.goDraft })
   return { listOrder, tasks, moves, selection, taskDrag, taskEdits, answers, merges }

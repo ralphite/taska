@@ -10,6 +10,7 @@ import { codeOf, filesOf, findRef, sourceCount, type ProjectModel } from '../mod
 import type { Comment, Doc, Task } from '../model/types'
 import { DIAGRAMS, PICTURE, T, VIDEO } from './fixtures'
 import { acts } from './acts'
+import { formOfAsk } from './formFixtures'
 
 export function talkEnv(m: ProjectModel, desk: boolean, f: Partial<TalkEnv> = {}): TalkEnv {
   const url = (fid: string) => (/\.(png|jpe?g)$/.test(fid) ? PICTURE : /\.mp4$/.test(fid) ? VIDEO : '#' + fid)
@@ -22,7 +23,7 @@ export function talkEnv(m: ProjectModel, desk: boolean, f: Partial<TalkEnv> = {}
     url,
     opened: new Set(),
     latest: null,
-    choosing: { picked: new Set(), pick: () => {} },
+    form: formOfAsk,
     ...f,
   }
 }
@@ -30,7 +31,6 @@ export function talkEnv(m: ProjectModel, desk: boolean, f: Partial<TalkEnv> = {}
 export const talkFacts = (m: ProjectModel, f: Partial<TalkFacts> = {}): TalkFacts => ({
   inputs: m.byId,
   peeking: new Set(),
-  reask: null,
   going: null,
   outgoing: [],
   became: (id) => {
@@ -62,7 +62,7 @@ export function taskFacts(m: ProjectModel, it: Task, f: Partial<TaskFacts> = {})
 
 /** The task page's handlers: each shows in Storybook's Actions panel (what needs Taska or the rest of the page). */
 export const noTaskEvents: TaskEvents = acts('Task', [
-  'decide', 'notYet', 'modify', 'cancelModify', 'sendAnswer', 'sendRow', 'reask', 'cancelReask', 'later',
+  'decide', 'notYet', 'modify', 'cancelModify', 'sendAnswer', 'sendRow', 'fill', 'reask', 'cancelReask', 'later',
   'ref', 'picture', 'more', 'play', 'words', 'view', 'topSize', 'duoSize',
   'inputMore', 'inputHistory', 'goInput', 'moved', 'msgMenu', 'peek', 'unhide', 'docAt', 'cancel', 'outboxRetry', 'outboxEdit',
   'menu', 'set', 'tag', 'sources', 'times', 'goto', 'doc', 'subNew', 'subAdd', 'subCancel', 'subTyped', 'editSave', 'editCancel', 'editTyped',

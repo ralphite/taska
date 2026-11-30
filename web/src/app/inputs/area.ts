@@ -18,6 +18,7 @@ import { InputActions } from './inputActions'
 import { InputSender } from './inputSender'
 import { KeptNotes } from './keptNotes'
 import { OtherTabs } from './otherTabs'
+import type { Answered } from '../../model/types'
 
 export interface InputLinks {
   voice(): Voice
@@ -25,7 +26,7 @@ export interface InputLinks {
   docs(): Docs
   docComments(): DocComments
   /** the choices picked on a task's question (T908: a voice note sent takes them with it) */
-  picks?(slug: string, code: string): { text: string; done(): void } | null
+  picks?(slug: string, code: string): { answers: Answered[]; partial?: boolean; done(): void } | null
   /** voice notes and files not up yet, kept with their audio over a reload */
   vault?: NoteVault
 }
