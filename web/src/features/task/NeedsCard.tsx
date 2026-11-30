@@ -13,14 +13,14 @@ import { hasIcon } from '../../model/words'
 import { Kbd, Who } from '../../ui/bits'
 import { Icon } from '../../ui/Icon'
 import type { IconName } from '../../ui/icon-paths'
-import { DECIDED_OFF, DECIDED_ON, MODIFY_LINK, NEED, PRIMARY_BASE, SECOND, actIcon, chosenTone } from '../../ui/tones'
+import { DC_BTN, DC_LINK, DECIDED_OFF, DECIDED_ON, MODIFY_LINK, NEED, PRIMARY_BASE, SECOND, actIcon, chosenTone } from '../../ui/tones'
 import { NeedFrame } from '../../ui/NeedFrame'
 import { Thumbs } from '../../ui/Files'
 import { MsgText } from './MsgText'
 import { AskRowCard } from './AskRowCard'
 import { AskWords } from './AskWords'
-import type { OutShow } from '../../model/outgoingStates'
-import type { TalkEnv, TalkEvents } from './talkEnv'
+import { OUT_ACT_WORD, type OutAct } from '../../model/outgoingStates'
+import type { AnswerGoing, TalkEnv, TalkEvents } from './talkEnv'
 
 export interface CardEvents extends TalkEvents {
   /** Approve (open), Won't do (dropped), Accept (done) */
@@ -36,6 +36,12 @@ export interface CardEvents extends TalkEvents {
   /** answer a question again; cancel leaves the answer as it was */
   reask(n: number, id: number): void
   cancelReask(id: number): void
+  /** what you sent and Taska has not yet, cancelled (its ×, T666): it does not go */
+  cancel(q: string): void
+  /** one Taska said no to, sent again */
+  outboxRetry(q: string): void
+  /** one not sent yet, back in the box to change (an answer: its picks back in its form, T912) */
+  outboxEdit(q: string): void
 }
 
 /** Who asks: the agent by its app's icon where it has one, then its session (T711). */
@@ -133,7 +139,7 @@ export function NeedsCard({ it, env, on, remodify, going = null, rowGoing = null
   /** answers on their way, by what they answer */
   going?: ReadonlyMap<string, Values> | null
   /** an answer to some of its questions in a row on its way: what it answers, and where it is */
-  rowGoing?: { answers: readonly Answered[]; card: OutShow } | null
+  rowGoing?: AnswerGoing | null
 }) {
   const n = it.n
   // what it needs from you, and so which card (model/needStates)
@@ -151,7 +157,7 @@ export function NeedsCard({ it, env, on, remodify, going = null, rowGoing = null
   if (kind === 'question' && it.wait) {
     const w = it.thread.find((x) => x.id === it.wait?.id) ?? ({ ...it.wait, t: '', src: null } as Message)
     // your answer on its way (T912): your picks, and where it is (Sending…, Not sent) where the time goes
-    if (rowGoing?.answers.some((a) => a.msg === w.id)) return <AnsweredCard it={it} x={w} env={env} on={on} going={rowGoing.card} />
+    if (rowGoing?.answers.some((a) => a.msg === w.id)) return <AnsweredCard it={it} x={w} env={env} on={on} going={rowGoing} />
     const choices = !!w.form?.length
     const now = env.form(w)
     const body = (
@@ -269,8 +275,8 @@ export function AnsweredCard({ it, x, env, on, going = null }: {
   x: Message
   env: TalkEnv
   on: CardEvents
-  /** an answer on its way: where it is */
-  going?: OutShow | null
+  /** your answer on its way: where it is, and what can be done once it needs you (Retry, Edit, ×) */
+  going?: AnswerGoing | null
 }) {
   const now = env.form(x)
   const reasking = !!now.filling
@@ -307,12 +313,15 @@ export function AnsweredCard({ it, x, env, on, going = null }: {
       title={<>{msgName(x)} asks you</>}
       t={x.t}
       now={env.now}
-      going={going}
+      going={going?.card ?? null}
       done
       quiet
-      // no Edit while the new answer is on its way: it comes back once Taska has it (D115 #5)
+      // no Edit of the answer while the new one is on its way: it comes back once Taska has it (D115 #5); one that
+      // waits for Taska or was not sent can be sent again, taken back to change, or cancelled (T912)
       act={
-        going ? null : (
+        going ? (
+          <GoingActs q={going.q} acts={going.card.acts} on={on} />
+        ) : (
           <button onClick={() => on.reask(it.n, x.id)} className={MODIFY_LINK}>
             Edit
           </button>
@@ -343,5 +352,29 @@ export function AnsweredCard({ it, x, env, on, going = null }: {
         </>
       }
     />
+  )
+}
+
+/** What can be done to your answer on its way, on its card: Retry, Edit (its picks back to change), × (not sent). */
+export function GoingActs({ q, acts, on }: { q: string; acts: readonly OutAct[]; on: CardEvents }) {
+  if (!acts.length) return null
+  return (
+    <span className="flex items-center gap-x-1">
+      {acts.includes('retry') ? (
+        <button onClick={() => on.outboxRetry(q)} className={DC_LINK}>
+          {OUT_ACT_WORD.retry}
+        </button>
+      ) : null}
+      {acts.includes('edit') ? (
+        <button onClick={() => on.outboxEdit(q)} className={DC_LINK}>
+          {OUT_ACT_WORD.edit}
+        </button>
+      ) : null}
+      {acts.includes('cancel') ? (
+        <button onClick={() => on.cancel(q)} aria-label="Cancel" title="Cancel: it is not sent" className={`${DC_BTN} min-w-11 justify-center`}>
+          <Icon n="x" c="size-3.5" />
+        </button>
+      ) : null}
+    </span>
   )
 }

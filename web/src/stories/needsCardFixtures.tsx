@@ -33,7 +33,7 @@ function LiveCard({ f, o, desk }: { f: Partial<Task>; o: CardOpts; desk: boolean
   const live = useLiveForms(o.filled && asked ? { [askTarget(asked.id)]: { sig: formSig(qs), filling: { ...fillingOf(qs), ...o.filled } } } : {}, undefined, Object.fromEntries(goingOf(answers)))
   const on = { ...noTaskEvents, modify: () => setRemodify(true), cancelModify: () => setRemodify(false), fill: live.fill, reask: live.reask, cancelReask: live.cancelReask }
   return (
-    <NeedsCard it={it} env={talkEnv(modelOf([it]), desk, { form: live.form })} on={on} remodify={remodify} going={answers.length ? goingOf(answers) : null} rowGoing={card && answers.length ? { answers, card } : null} />
+    <NeedsCard it={it} env={talkEnv(modelOf([it]), desk, { form: live.form })} on={on} remodify={remodify} going={answers.length ? goingOf(answers) : null} rowGoing={card && answers.length ? { q: 'q1', answers, card } : null} />
   )
 }
 export const at = (f: Partial<Task>, o: CardOpts = {}): Story => ({

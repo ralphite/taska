@@ -3,7 +3,8 @@
 import type { FileEvents, PlayState } from '../../ui/Files'
 import type { InlineWorld } from '../../ui/markdown/inline'
 import type { Fill, FormNow } from '../../model/forms'
-import type { Message } from '../../model/types'
+import type { Answered, Message } from '../../model/types'
+import type { OutShow } from '../../model/outgoingStates'
 
 export interface TalkEnv {
   world: InlineWorld
@@ -29,4 +30,12 @@ export interface TalkEvents extends FileEvents {
   more(id: number): void
   /** a question of an ask's form answered (only its own state changes) */
   fill(x: Message, id: string, f: Fill): void
+}
+
+/** Your answer on its way (T910): what it answers, where it is as its question's card says it (model/outgoingStates),
+ * and its place in the outbox (`q`: Retry, Edit and × act on it, T912). */
+export interface AnswerGoing {
+  q: string
+  answers: readonly Answered[]
+  card: OutShow
 }

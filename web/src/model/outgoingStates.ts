@@ -46,17 +46,18 @@ interface PhaseDef {
   show: Record<OutPlace, readonly OutAct[] | null>
 }
 
-/** the same in every list; an answer's card says only where it is (its own Send answer is greyed meanwhile) */
-const ALL = <T extends readonly OutAct[] | null>(acts: T) => ({ row: acts, line: acts, inputs: acts, talk: acts, card: acts && ([] as const) })
+/** the same in every list; an answer's card says where it is (its own Send answer is greyed meanwhile), and once it
+ * needs you (`onCard`: waiting for Taska, or not sent) what can be done there too (T912: Not sent had no way out) */
+const ALL = <T extends readonly OutAct[] | null>(acts: T, onCard = false) => ({ row: acts, line: acts, inputs: acts, talk: acts, card: acts && (onCard ? acts : ([] as const)) })
 
 /** Every phase, the normal way first. */
 export const OUT_PHASES = {
   uploading: { label: 'Uploading', say: 'Uploading…', tone: 'busy', voice: 'sending', needsYou: false, show: ALL(['cancel'] as const) },
   sending: { label: 'Sending', say: 'Sending…', tone: 'busy', voice: 'sending', needsYou: false, show: ALL(['cancel'] as const) },
   // Taska out of reach: it goes again by itself (T424: no Retry); it can be taken back to change it
-  waiting: { label: 'Waiting for Taska', say: REACH_WORDS.waits, tone: 'partial', voice: 'offline', needsYou: true, show: ALL(['edit', 'cancel'] as const) },
+  waiting: { label: 'Waiting for Taska', say: REACH_WORDS.waits, tone: 'partial', voice: 'offline', needsYou: true, show: ALL(['edit', 'cancel'] as const, true) },
   // Taska said no: Retry sends it again
-  notSent: { label: 'Not sent', say: 'Not sent', tone: 'failed', voice: 'notSent', needsYou: true, show: ALL(['retry', 'edit', 'cancel'] as const) },
+  notSent: { label: 'Not sent', say: 'Not sent', tone: 'failed', voice: 'notSent', needsYou: true, show: ALL(['retry', 'edit', 'cancel'] as const, true) },
   // sent before a reload, its files going up again: it shows once they are up (it goes all the same)
   reloaded: { label: 'Sent before a reload, its files going up', say: 'Uploading…', tone: 'busy', voice: 'sending', needsYou: false, show: ALL(null) },
   // cancelled (or taken back to change) while going out: deleted as soon as Taska has it (T666)

@@ -74,7 +74,7 @@ export function TaskPageContainer({ it, m, slug, tab, desk, left = null, bare = 
   // an answer on its way (T910: what it answers, by ask), and where it is as its card says it
   const answering = mine.filter((o) => o.kind === 'answer').flatMap((o) => {
     const card = outgoingIn(o, away, 'card')
-    return card ? [{ answers: o.answers ?? [], card }] : []
+    return card ? [{ q: o.q, answers: o.answers ?? [], card }] : []
   }).at(-1)
   const outgoing: Outgoing[] = mine
     .filter((o) => !(o.kind === 'answer' && !o.files.length))

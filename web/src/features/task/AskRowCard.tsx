@@ -8,15 +8,14 @@ import { useEffect, useState } from 'react'
 import { lastAgentMessage } from '../../model/tasks'
 import { answeredCount, valuesOf, type Fill } from '../../model/forms'
 import { NEED_STATES, needOf } from '../../model/needStates'
-import type { OutShow } from '../../model/outgoingStates'
 import type { Answered, Task, Message } from '../../model/types'
 import { Kbd } from '../../ui/bits'
 import { Icon } from '../../ui/Icon'
 import { DECIDED_ON, FIELD, MODIFY_LINK, NEED, PRIMARY_BASE, SECOND, chosenTone } from '../../ui/tones'
-import { KeepBtn, msgName, type CardEvents } from './NeedsCard'
+import { GoingActs, KeepBtn, msgName, type CardEvents } from './NeedsCard'
 import { NeedFrame } from '../../ui/NeedFrame'
 import { AskWords } from './AskWords'
-import type { TalkEnv } from './talkEnv'
+import type { AnswerGoing, TalkEnv } from './talkEnv'
 
 export function AskRowCard({ it, row, env, on, going = null }: {
   it: Task
@@ -24,7 +23,7 @@ export function AskRowCard({ it, row, env, on, going = null }: {
   env: TalkEnv
   on: CardEvents
   /** your answer to some of them on its way: what it answers, and where it is */
-  going?: { answers: readonly Answered[]; card: OutShow } | null
+  going?: AnswerGoing | null
 }) {
   const now = row.map((x) => env.form(x))
   const formed = (i: number) => !!row[i].form?.length
@@ -154,7 +153,9 @@ export function AskRowCard({ it, row, env, on, going = null }: {
       going={going?.card ?? null}
       now={env.now}
       act={
-        done && !going ? (
+        going ? (
+          <GoingActs q={going.q} acts={going.card.acts} on={on} />
+        ) : done ? (
           <button onClick={reopen} className={MODIFY_LINK}>
             Edit
           </button>

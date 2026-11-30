@@ -131,8 +131,8 @@ box to change it.
 |---|---|---|---|---|---|
 | Uploading (`uploading`) | Uploading… (busy) · × | Uploading… (busy) · × | Uploading… (busy) · × | Uploading… (busy) · × | Uploading… (busy) |
 | Sending (`sending`) | Sending… (busy) · × | Sending… (busy) · × | Sending… (busy) · × | Sending… (busy) · × | Sending… (busy) |
-| Waiting for Taska (`waiting`) | Waiting for Taska… (partial) · Edit × | Waiting for Taska… (partial) · Edit × | Waiting for Taska… (partial) · Edit × | Waiting for Taska… (partial) · Edit × | Waiting for Taska… (partial) |
-| Not sent (`notSent`) | Not sent (failed) · Retry Edit × | Not sent (failed) · Retry Edit × | Not sent (failed) · Retry Edit × | Not sent (failed) · Retry Edit × | Not sent (failed) |
+| Waiting for Taska (`waiting`) | Waiting for Taska… (partial) · Edit × | Waiting for Taska… (partial) · Edit × | Waiting for Taska… (partial) · Edit × | Waiting for Taska… (partial) · Edit × | Waiting for Taska… (partial) · Edit × |
+| Not sent (`notSent`) | Not sent (failed) · Retry Edit × | Not sent (failed) · Retry Edit × | Not sent (failed) · Retry Edit × | Not sent (failed) · Retry Edit × | Not sent (failed) · Retry Edit × |
 | Sent before a reload, its files going up (`reloaded`) | — | — | — | — | — |
 | Taken back while going out (`takenBack`) | — | — | — | — | — |
 

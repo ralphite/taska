@@ -121,9 +121,11 @@ describe('the ways it can go', () => {
 
 describe('T728: every place says and offers the same', () => {
   const LISTS = PLACES.filter((p) => p !== 'card')
-  test('an answer on its question’s card: the same words, nothing to do there', () => {
-    expect(outgoingIn(out({ state: 'failed', net: true }), 0, 'card')).toEqual({ say: 'Waiting for Taska…', tone: 'partial', acts: [] })
-    expect(outgoingIn(out({ state: 'failed' }), 0, 'card')).toEqual({ say: 'Not sent', tone: 'failed', acts: [] })
+  // T912: an answer not sent stayed so on its card, with no way to send it again, change it or let it go
+  test('an answer on its question’s card: the same words; once it needs you, the same acts', () => {
+    expect(outgoingIn(out(), 0, 'card')).toEqual({ say: 'Sending…', tone: 'busy', acts: [] })
+    expect(outgoingIn(out({ state: 'failed', net: true }), 0, 'card')).toEqual({ say: 'Waiting for Taska…', tone: 'partial', acts: ['edit', 'cancel'] })
+    expect(outgoingIn(out({ state: 'failed' }), 0, 'card')).toEqual({ say: 'Not sent', tone: 'failed', acts: ['retry', 'edit', 'cancel'] })
   })
   const said = (o: Outgoing, away: number, place: OutPlace) => {
     const s = outgoingIn(o, away, place)

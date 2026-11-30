@@ -10,7 +10,7 @@ import type { Became, TaskRef } from '../../model/became'
 import { MADE_WORD, becameText, showsIn } from '../../model/inputStates'
 import { answerOf, askRows, onlyAnswers, readMark, versions, type DocNote, type Version } from '../../model/talk'
 import { when } from '../../model/time'
-import type { Answered, Doc, FileRef, Input, Task, Message } from '../../model/types'
+import type { Doc, FileRef, Input, Task, Message } from '../../model/types'
 import { KIND_WORD, hasIcon, inputCode, whoName } from '../../model/words'
 import { AgentName, Who } from '../../ui/bits'
 import { Icon } from '../../ui/Icon'
@@ -22,7 +22,7 @@ import { MsgText } from './MsgText'
 import { DocComment } from './TalkDocComment'
 import { AnsweredCard, type CardEvents } from './NeedsCard'
 import { AskRowCard } from './AskRowCard'
-import type { TalkEnv } from './talkEnv'
+import type { AnswerGoing, TalkEnv } from './talkEnv'
 
 export interface TalkLineEvents extends CardEvents {
   /** the input a message of yours came from: its menu, its versions, the input itself */
@@ -37,12 +37,6 @@ export interface TalkLineEvents extends CardEvents {
   unhide(id: number): void
   /** a place in one of the task's documents */
   docAt(d: number, key: string): void
-  /** what you sent and Taska has not yet, cancelled (its ×, T666): it does not go */
-  cancel(q: string): void
-  /** one Taska said no to, sent again */
-  outboxRetry(q: string): void
-  /** one not sent yet, back in the box to change */
-  outboxEdit(q: string): void
 }
 
 export interface Outgoing {
@@ -62,7 +56,7 @@ export interface TalkFacts {
   /** hidden messages shown for now */
   peeking: ReadonlySet<number>
   /** an answer on its way: what it answers (T910), and where it is as its question's card says it */
-  going: { answers: readonly Answered[]; card: OutShow } | null
+  going: AnswerGoing | null
   /** what you sent to this task and Taska has not yet */
   outgoing: Outgoing[]
   /** what became of an input your messages came from (model/became) */
@@ -129,7 +123,7 @@ function MsgView({ it, x, env, on, facts, docs, code, answered, ver, read }: {
   if (x.hidden && !facts.peeking.has(x.id)) return <Hidden x={x} env={env} on={on} />
   // an answered form is its own card, the one it was asked in
   if (answered && x.form?.length)
-    return <AnsweredCard it={it} x={x} env={env} on={on} going={facts.going?.answers.some((a) => a.msg === x.id) ? facts.going.card : null} />
+    return <AnsweredCard it={it} x={x} env={env} on={on} going={facts.going?.answers.some((a) => a.msg === x.id) ? facts.going : null} />
   return <AgentMessage it={it} x={x} env={env} on={on} facts={facts} docs={docs} code={code} answered={answered} />
 }
 
