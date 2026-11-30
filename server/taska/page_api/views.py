@@ -72,6 +72,8 @@ def task_view(st: ProjectState, agents: AgentActivity, it: Task) -> View:
                  "talked": rules.talked(st, it)}
     if it.agent:
         out["agent"] = {"by": it.agent.by, "t": it.agent.t, "ses": it.agent.ses}
+    if it.n in agents.stuck and it.status == "doing":
+        out["stuck"] = True  # T898: in progress, and no session is on it
     if it.later_until:
         out["later_until"] = it.later_until
     if it.rank is not None:

@@ -94,6 +94,8 @@ export interface Task {
   /** the user spoke last on it (a comment on one of its documents counts) */
   talked: boolean
   agent?: { by: string; t: string; ses?: string | null }
+  /** in progress, and no agent session is on it (T898): shown Stuck */
+  stuck?: boolean
   rank?: number | null
   /** Later until this day (YYYY-MM-DD, local): then back to Now by itself (D115 #21) */
   later_until?: string | null

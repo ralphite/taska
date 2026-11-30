@@ -14,6 +14,8 @@ was cut off by a restart, and Taska thought the work was in hand. Now:
   session in the Claude app for it (services.opener, T870), once the user leaves the Mac alone;
 - nobody to wake, nobody to send it, or the woken one does not come: the user is told once, by a task in that project
   (proposed), which goes by itself once the work is taken.
+- T898: every task marked in progress that no session is on, of any project and however old, is shown Stuck on the
+  page (AgentActivity.stuck); one unchanged for LEFT is left for the user to look at (domain.holds.left).
 Callers hold no project lock: each project's own is taken while it is looked at."""
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from typing import TYPE_CHECKING, Callable, Dict, List, Optional, Set, Tuple
 
 from ..agent_text.reconnect import dispatcher
 from ..domain import rules
-from ..domain.holds import kept
+from ..domain.holds import LEFT, kept
 from ..domain.model import Task
 from ..domain.state import ProjectState
 from ..domain.text import seconds
@@ -41,7 +43,7 @@ GRACE = int(os.environ.get("TASKA_WATCH_GRACE") or 300)  # a task waits for a se
 HANDED = int(os.environ.get("TASKA_WATCH_HANDED") or 180)  # an ask may wait for a session to send it, then the user is told
 COME = int(os.environ.get("TASKA_WATCH_COME") or 600)  # a woken session has to call Taska, then the user is told
 EVERY = float(os.environ.get("TASKA_WATCH_EVERY") or 60)  # how often the projects are looked at
-FRESH = 2 * 86400  # only tasks made or changed this lately: an old open one is not one an agent just left
+FRESH = LEFT  # only tasks made or changed this lately: an old open one is not one an agent just left
 AGENTS = 3 * 86400  # only projects an agent worked in this lately: elsewhere the open tasks are the user's own
 KEY = "nobody-on-alarm"  # in a project's db: {code of the stuck task: code of the task telling the user}
 
@@ -118,6 +120,13 @@ def on_it(st: ProjectState, it: Task, listening: Callable[[str], bool], now: flo
     return kept(it)
 
 
+def unattended(st: ProjectState, on: Callable[[Task], bool]) -> Set[int]:
+    """T898: the tasks marked in progress that no session is on (`on`), shown Stuck: not one waiting on the user,
+    nor one whose subtasks are open (its work is in them)."""
+    return {it.n for it in st.live_tasks() if it.status == "doing" and not it.group and not it.archived
+            and not rules.waiting(st, it) and not rules.open_kids(st, it) and not on(it)}
+
+
 class Watch:
     def __init__(self, ws: "Workspace", listeners: Listeners, lookup: Callable[[str], Optional[object]],
                  desktop: Callable[[str], Optional[Dict[str, object]]], clock: Callable[[], float] = time.time) -> None:
@@ -140,23 +149,26 @@ class Watch:
         now = self.clock()
         with p.lock:
             st = p.state
+            status = lambda sid: str(getattr(self.lookup(sid), "status", "") or "")
+            titled = {n for _, n in p.agents.workers.values()} | set(p.agents.titled.values())  # T810: by its title
+            on = lambda it: it.n in titled or on_it(st, it, lambda who: self.listeners.listening(slug, who), now,
+                                                    lambda it: kept(st, it, lambda who: status(p.agents.sid_of(who))) is not None)
+            p.agents.see_stuck(unattended(st, on))  # T898: shown Stuck on the page
             if not any(now - a.t <= AGENTS for name, a in p.agents.agents.items() if name != "agent"):
                 return []  # no agent works here lately: its open tasks are the user's own
-            status = lambda sid: str(getattr(self.lookup(sid), "status", "") or "")
-            stuck = [it for it in work(st, now) if not on_it(st, it, lambda who: self.listeners.listening(slug, who), now,
-                                                             lambda it: kept(st, it, lambda who: status(p.agents.sid_of(who))) is not None)]
-            codes = {it.n: st.code(it.n) for it in stuck}
+            nobody = [it for it in work(st, now) if not on(it)]
+            codes = {it.n: st.code(it.n) for it in nobody}
             sessions = self._sessions(p)
             alarm = p.store.db.get(KEY)
             alarm = dict(alarm) if isinstance(alarm, dict) else {}
         out: List[str] = []
-        ns = {it.n for it in stuck}
+        ns = {it.n for it in nobody}
         for (s, n) in [k for k in self.stuck if k[0] == slug and k[1] not in ns]:  # taken meanwhile
             self.stuck.pop((s, n), None)
             self.asked.pop((s, n), None)
         for code in [c for c in alarm if not any(codes.get(n) == c for n in ns)]:
             out.append(self._unsay(p, alarm, code))
-        for it in stuck:
+        for it in nobody:
             key = (slug, it.n)
             since = self.stuck.setdefault(key, now)
             if now - since < GRACE:

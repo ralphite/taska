@@ -153,6 +153,38 @@ class Watching(unittest.TestCase):
         self.assertEqual(fresh.check(), ["default T1: asked to wake idle one"])
 
 
+    def test_in_progress_with_nobody_on_it_is_shown_stuck(self) -> None:
+        """T898 (Yadong r1526): a task marked in progress that no session is on shows Stuck on the page."""
+        from taska.page_api.views import task_view
+        view = lambda: task_view(self.p.state, self.p.agents, self.p.state.tasks[1])
+        self.p.run(parse("T1 doing\nT1 progress Reading the questions\n"), "claude-code", session="busy one")
+        self.later(60)
+        self.assertEqual(self.p.agents.stuck, set())
+        self.assertNotIn("stuck", view())
+        v = self.p.agents.version
+        self.apps[BUSY] = S("idle")  # its turn ended and its hold ran out: nobody is on it
+        self.later(w.CLAIM_TTL + 1)
+        self.assertEqual(self.p.agents.stuck, {1})
+        self.assertTrue(view()["stuck"])
+        self.assertGreater(self.p.agents.version, v)  # the pages are woken
+        self.p.run(parse("T1 ask Which company first?\n"), "claude-code", session="busy one")
+        self.later(60)
+        self.assertEqual(self.p.agents.stuck, set())  # waiting on the user is Needs you, not Stuck
+        self.assertNotIn("stuck", view())
+
+    def test_an_old_stuck_task_is_left_for_the_user(self) -> None:
+        """T898 (r1526): in progress for days with nobody on it, /next passes it over until the user writes on it."""
+        from taska.agent_text.work import Asker, next_work
+        self.do("T1 doing\n")
+        self.p.state.tasks[1].t1 = "2026-01-01T00:00:00.000+00:00"
+        ask = lambda: next_work(self.p.reading(), "default", False, Asker(
+            who="claude-code", session="idle one", holder=lambda it: self.p.agents.holder(self.p.state, it))).text
+        self.assertIn("stuck, the user decides (skip): T1", ask())
+        self.assertIn("nothing to do now", ask())
+        self.do("T1 say Carry on with this one\n")
+        self.assertIn("next T1", ask())
+        self.assertNotIn("stuck, the user decides", ask())
+
 class TheScriptOverHttp(ServerCase):
     def call(self, path: str) -> str:
         return urllib.request.urlopen(self.p + path, timeout=15).read().decode()

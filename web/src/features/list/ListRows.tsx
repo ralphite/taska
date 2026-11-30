@@ -248,6 +248,11 @@ export function TaskRow(props: {
     ),
     facts.draft ? (
       <DraftMark key="s" />
+    ) : it.status === 'doing' && it.stuck ? (
+      // T898: marked in progress, and no agent session is on it
+      <span key="s" className="font-semibold text-red-600 dark:text-red-400">
+        Stuck
+      </span>
     ) : it.status === 'doing' && facts.news ? (
       // what its agent last said and how long ago, amber after an hour without news (D115 #30)
       <span key="s" className="flex min-w-0 items-center gap-1" title={facts.news.text}>
@@ -285,7 +290,7 @@ export function TaskRow(props: {
     ) : facts.talk ? (
       <Count key="c" icon="comment" n={facts.talk} label={plural(facts.talk, 'comment')} />
     ) : null,
-    it.status === 'doing' && facts.worker ? <WorkerMark key="w" worker={facts.worker} /> : null,
+    it.status === 'doing' && !it.stuck && facts.worker ? <WorkerMark key="w" worker={facts.worker} /> : null,
     // where a group stands, in one line (T867)
     it.group && it.next ? (
       <span key="now" title={it.next} className="min-w-0 truncate font-normal text-zinc-600 dark:text-zinc-300">

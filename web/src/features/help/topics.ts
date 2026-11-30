@@ -176,6 +176,7 @@ Tags such as **#bug** or **#phone** sort tasks by what they are about; filter th
 | {status:proposed} Proposed | An agent suggests it; it waits for your approval |
 | {status:open} Open | Approved, not started |
 | {status:doing} In progress | An agent is working on it now |
+| {status:stuck} Stuck | In progress, but no agent is on it now. Write on it or change it to send an agent |
 | {status:review} In review | The agent finished; it waits for you to accept |
 | {status:done} Done | You accepted it |
 | {status:dropped} Won't do | You decided against it |

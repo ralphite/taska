@@ -148,9 +148,14 @@ export function needOf(it: Task, going?: string | null): Need {
 /** On your list of what needs you (and in its counts): the server's needs_you. */
 export const needsYou = (it: Task) => live(it) && NEED_STATES[needOf(it).state].listed
 
-/** A task's status as the page shows it: "Needs you" while an agent's question waits on you, else its status. */
+/** A task's status as the page shows it: "Needs you" while an agent's question waits on you; Stuck while it is in
+ * progress and no agent session is on it (T898); else its status. */
 export const shownStatus = (it: Task): { s: string; label: string } =>
-  live(it) && NEED_STATES[needOf(it).state].mark ? { s: 'wait', label: PLACE_WORD.wait } : { s: it.status, label: STATUS_WORD[it.status] }
+  live(it) && NEED_STATES[needOf(it).state].mark
+    ? { s: 'wait', label: PLACE_WORD.wait }
+    : it.status === 'doing' && it.stuck
+      ? { s: 'stuck', label: 'Stuck' }
+      : { s: it.status, label: STATUS_WORD[it.status] }
 
 /** Its row in Needs you: the pill (what it does, its word) and the line under the title (the question, or what the
  * agent said last); null: it has no row there. */

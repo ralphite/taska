@@ -12,6 +12,15 @@ from .vocab import CLAIM_TTL
 
 Hold = Tuple[str, float]  # the session ("claude-code · worker") and when it took the task or last wrote on it
 
+# T898 (Yadong r1526): a task in progress nobody is on, unchanged this long, is left for the user to look at (shown
+# Stuck); an agent is not sent to it until the user writes on it or changes it
+LEFT = 2 * 86400
+
+
+def left(it: Task, now: float, held: bool) -> bool:
+    """Whether the task is in progress, nobody holds it (`held`), and it has not changed in LEFT."""
+    return it.status == "doing" and not held and now - seconds(it.t1) > LEFT
+
 
 def fresh(state: ProjectState, it: Task, now: float) -> Optional[Hold]:
     """The session on the task while its hold is fresh: the latest of its claim and its last change while doing."""

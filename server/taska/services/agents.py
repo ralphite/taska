@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import re
 import time
-from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from ..agent_text import render
@@ -20,6 +19,7 @@ from ..domain.text import first_line, seconds
 from ..domain.vocab import PEOPLE
 from ..infra.agent_sessions import SID, Session
 from ..infra.project_db import ProjectDb
+from .agent_records import AgentRecord, _record
 from .reconnects import LostSessions
 
 
@@ -36,28 +36,6 @@ def name_key(name: object) -> str:
 
 def session_name(ses: object) -> str:
     return " ".join(str(ses or "").split())[:60]
-
-
-@dataclass
-class AgentRecord:
-    t: float = 0.0  # its last call
-    waiting: int = 0  # how many /next?wait calls it holds now
-    session: str = ""  # what it said about itself last (its session's name, the machine, the folder)
-    sessions: Dict[str, float] = field(default_factory=dict)  # each session's last call (the latest 5)
-    next_at: Optional[float] = None  # when it last read /next
-    sids: Dict[str, str] = field(default_factory=dict)  # per session name: the id its app gave it (sid=, the latest 5)
-    parents: Dict[str, str] = field(default_factory=dict)  # per session name: the session that started it (parent=, T768)
-
-
-def _record(v: object) -> AgentRecord:
-    """A saved agent: its sessions too since T784 (before, its last call alone, a number)."""
-    if not isinstance(v, dict):
-        return AgentRecord(t=float(v))  # type: ignore[arg-type]
-    text = lambda d: {str(k): str(x) for k, x in d.items()} if isinstance(d, dict) else {}
-    ses = v.get("sessions")
-    return AgentRecord(t=float(v.get("t") or 0), session=str(v.get("session") or ""),
-                       sessions={str(k): float(x) for k, x in ses.items()} if isinstance(ses, dict) else {},
-                       sids=text(v.get("sids")), parents=text(v.get("parents")))
 
 
 class AgentActivity:
@@ -101,6 +79,7 @@ class AgentActivity:
         # T810: a manager's workers that never call Taska, found by their titles: per session id, its title and task
         self.workers: Dict[str, Tuple[str, int]] = {}
         self.titled: Dict[str, int] = {}  # T810: its own sessions whose app's title starts with a task's code
+        self.stuck: Set[int] = set()  # T898: tasks in progress that no session is on (services.watch), shown Stuck
         # T811: per session id, its long waits for work open now, and when its last one started or ended
         self.listening: Dict[str, int] = {}
         self.listened: Dict[str, float] = {}
@@ -453,6 +432,13 @@ class AgentActivity:
         titled = titled or {}
         if workers != self.workers or titled != self.titled:
             self.workers, self.titled = dict(workers), dict(titled)
+            self.version += 1
+            self._changed()
+
+    def see_stuck(self, ns: Set[int]) -> None:
+        """T898: the tasks in progress that no session is on now (services.watch); a change wakes the pages."""
+        if ns != self.stuck:
+            self.stuck = set(ns)
             self.version += 1
             self._changed()
 
