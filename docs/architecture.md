@@ -67,10 +67,18 @@ agent or organizer sees them, and a project's rules put one in by a line `{{name
 place (`domain.includes`). An agent proposes a change to one in its project (T896): the proposal is kept there, and
 its approve writes the shared rule's next version through `commands.base.Changes.take_shared` (the shared rule's own
 handler checks it): a project's lock may be held while a shared rule's is taken, never the other way. Changes must preserve existing user data and replay the event log consistently. Data of an earlier format is
-migrated once, then the code that read it goes: no reader of an earlier format is kept. The logs are in format 3
-(every change in today's kinds, Refactor 8A; every task named T and its number in what was written, T863): Taska
-rewrites a log of format 2 once when it starts (`services.migrate`, the file copied beside itself first;
-`tools/migrate_data.py` for a copy), and a log of another format is refused when its project opens.
+migrated once, then the code that read it goes: no reader of an earlier format is kept. The logs are in format 5
+(every change in today's kinds, Refactor 8A; every task named T and its number in what was written, T863; forms and
+answers as structures, T910): Taska rewrites a log of format 2, 3 or 4 once when it starts (`services.migrate`, the
+file copied beside itself first, a report beside it of what stayed as written; `tools/migrate_data.py` for a copy),
+and a log of another format is refused when its project opens.
+
+Forms (T910, D166): what an agent asks the user to pick or fill in is a fenced ```form block of JSON in an ask or a
+document. `domain.forms` is its one reader, used when text is written: a wrong form refuses the whole command with
+where and what, so the writer writes it again. The form read is stored with its message or document; an ask is a
+record (`domain.asks`: open, answered, withdrawn, settled from the talk after every change), and an answer names
+what it answers with a value per question. The page draws the forms Taska read and sends the same structure back; it
+never reads forms or answers from words.
 
 ## Page: structure
 
