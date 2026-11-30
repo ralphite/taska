@@ -149,6 +149,10 @@ with its clock, the voice note's words, the organizer's answer and an agent's re
 `<demo>.json`); nothing reaches a model. The check plays each Demo to the end and leaves it alone for half a minute (the page's long wait for news
 must be answered as the server answers it, not seen as offline).
 
+The README's intro videos, their GIFs and its screenshots are made from the Demos on the same static build:
+`node web/scripts/record-intro.mjs web/dist-storybook [wide] [phone] [shots]` (headless Chromium plays each Demo; ffmpeg
+adds the title, captions and end card). The demo data and the Demos' words are in English; their voice clips are macOS `say`.
+
 The watchdog checks Storybook health without calling a model. It restarts only after five minutes of failure and
 logs the reason. After an intentional Storybook configuration change, use
 `zsh tools/storybook-restart.sh <agent> <reason>`; otherwise let the watchdog handle failures.
