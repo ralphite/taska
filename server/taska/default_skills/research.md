@@ -1,8 +1,8 @@
-多个来源深入研究，带出处。
+Research in depth across many sources, with citations.
 
-- 用户用 /research 时是要一份研究结论：从多个来源查，不改代码、不改数据。
-- 来源多、要比较的（产品对比、一个领域的现状、文献）用 ChatGPT 或 Gemini 的深度研究；也自己查网页和本地资料。
-- 每个结论带出处链接；分清自己核实的、来源说的和推测的。
-- 结果写成文档，任务里放结论摘要和文档链接。
-- 不花额外的钱（credits、付费额度）。
-- 整理器：/research 的输入归到相关任务（没有就新建），作为研究请求交给 agent。
+- When the user uses /research, they want a research conclusion: look across many sources, and do not change code or data.
+- For topics with many sources to compare (product comparisons, the state of a field, literature), use a deep research tool such as ChatGPT's or Gemini's; also search the web and local material yourself.
+- Give every conclusion a source link; keep apart what you verified yourself, what a source says, and what is inference.
+- Write the result as a document; put a summary of the conclusions and the document link in the task.
+- Do not spend extra money (credits, paid quota).
+- Organizer: file a /research input under the related task (create one if there is none) and hand it to the agent as a research request.

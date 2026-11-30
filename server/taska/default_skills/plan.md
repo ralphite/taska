@@ -1,8 +1,8 @@
-先出方案，你定了再动手。
+Plan first; build once the user decides.
 
-- 用户用 /plan 时，先只写方案：不改代码、不改数据、不上线。
-- 方案用中文、讲高层：目标、做法（产品设计、架构、关键选择和理由）、怎样算做完。细节留到实现时自己定。
-- 要用户定的只列真正的选择，用 ask，每个选项写清楚谁做、做什么；能自己定的直接定，在方案里写明。
-- 方案十行写不完就写成文档，任务里放结论和链接。
-- 用户定了之后照定的做，不再另问细节。
-- 整理器：/plan 的输入归到相关任务（没有就新建），作为“先出方案”的请求交给 agent。
+- When the user uses /plan, write only the plan first: no code changes, no data changes, no shipping.
+- Keep the plan high level, in the user's language: the goal, the approach (product design, architecture, key choices and why) and what counts as done. Leave details to decide during implementation.
+- List only the real choices for the user, as an ask, with each option saying who does what; decide what you can yourself and say so in the plan.
+- If the plan does not fit in ten lines, write it as a document and put the conclusion and link in the task.
+- Once the user decides, build what was decided without asking about details again.
+- Organizer: file a /plan input under the related task (create one if there is none) and hand it to the agent as a "plan first" request.

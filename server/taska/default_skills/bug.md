@@ -1,9 +1,9 @@
-查原因、修好，在真实页面上验证后再报。
+Find the cause, fix it, and verify it on the real page before reporting.
 
-- 用户用 /bug 时是在报一个坏了的地方：找到原因并修好，不用先问。
-- 先复现，找到根本原因；同样做法的地方一起查、一起改，完成时说查了哪些。
-- 加能锁住这个问题的测试，跑检查后上线。
-- 在线上服务和现有数据上确认确实好了才报完成；浏览器测试按项目规则交给测试子会话。
-- 报告写：原因、改了什么、怎么验证的、还有哪些没验证。
-- 修法需要真的设计选择时，才停下来问。
-- 整理器：/bug 的输入建成带 #bug 标签的任务，或归到已有的同一个问题上。
+- When the user uses /bug, they are reporting something broken: find the cause and fix it without asking first.
+- Reproduce it first and find the root cause; check and fix the other places built the same way, and say which ones you checked when done.
+- Add a test that locks the problem in, run the checks, then ship.
+- Report done only after confirming the fix on the live service with the existing data; hand browser testing to a test sub-session as the project rules say.
+- Report: the cause, what changed, how it was verified, and what is not verified yet.
+- Stop and ask only when the fix needs a real design choice.
+- Organizer: turn a /bug input into a task tagged #bug, or file it under an existing task for the same problem.

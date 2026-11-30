@@ -11,10 +11,10 @@ export default { title: 'UI/Input box/Writing/Skills' } satisfies Meta
 type Story = StoryObj
 
 const SKILLS: Skill[] = [
-  { name: '/plan', what: '先出方案再动手：目标、做法、要定的事。' },
-  { name: '/proto', what: '先在 Storybook 做个能点的原型给你看，选好再做。' },
-  { name: '/qa', what: '回答问题，只答不做。' },
-  { name: '/why', what: '查清楚怎么回事，讲原因、提办法，不改。' },
+  { name: '/plan', what: 'Plan first; build once the user decides.' },
+  { name: '/proto', what: 'Build a clickable prototype to show first; build it for real once the user picks.' },
+  { name: '/qa', what: 'Answer the question; only answer, do nothing else.' },
+  { name: '/why', what: 'Find out what is going on: explain the cause and propose fixes, without changing code.' },
 ]
 const at = (text: string): Story => ({
   // the list is a card over the box, as Codex shows its commands: room above the box for it

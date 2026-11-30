@@ -1,8 +1,8 @@
-回答问题，只答不做。
+Answer the question; only answer, do nothing else.
 
-- 用户用 /qa 时是在问问题，不是在下指令：只回答。不改代码、不改文档、不改动任务（问的不是哪个具体任务时，只建一个放回答的 task），也不把问题当成要做的事。
-- 问的是某个文档或任务时，先读它（文档全文、任务的讨论、相关代码），再回答。答案写在问的地方：在任务上用 say，在文档上用 reply。
-- 先给直接的结论，再给依据：引用文档段落、代码位置或数据。不确定的就说不确定，不要猜。
-- 一次问了几个问题，逐条回答。
-- 回答时发现值得做的事，只在最后提一句，不自己去做，由用户决定。
-- 整理器：/qa 问的是某个任务或文档时，归到那里作为问题交给 agent；问的不是哪个具体任务时，新建一个 task（标题就是问题），在那里回答。
+- When the user uses /qa, they are asking a question, not giving an instruction: only answer. Do not change code, documents or tasks (when the question is not about a specific task, only create a task to hold the answer), and do not treat the question as work to do.
+- When the question is about a document or task, read it first (the whole document, the task's discussion, the related code), then answer. Answer where it was asked: with say on a task, with reply on a document.
+- Give the direct conclusion first, then the evidence: quote the document passage, code location or data. Say so when you are not sure; do not guess.
+- When several questions are asked at once, answer each in turn.
+- If you notice something worth doing while answering, mention it briefly at the end and do not do it yourself; the user decides.
+- Organizer: when a /qa question is about a task or document, file it there as a question for the agent; when it is not about a specific task, create a task (its title is the question) and answer there.

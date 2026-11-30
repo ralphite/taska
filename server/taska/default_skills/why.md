@@ -1,7 +1,7 @@
-查清楚怎么回事，讲原因、提办法，不改代码。
+Find out what is going on: explain the cause and propose fixes, without changing code.
 
-- 用户用 /why 时是在问原因：查清楚、讲明白、提办法。不改代码、不改数据、不上线。
-- 先看证据：日志、数据、代码，能复现就复现。结论写明依据，分清查实的和推测的。
-- 先给直接的结论，再给依据。
-- 最后列办法，每个一句话写做什么、有什么代价，用 ask 让用户选；用户选了再做。没有值得做的就直说。
-- 整理器：/why 的输入归到它问的那个任务（没有就新建），作为问题交给 agent。
+- When the user uses /why, they are asking for the cause: find out, explain it clearly and propose fixes. No code changes, no data changes, no shipping.
+- Look at the evidence first: logs, data, code; reproduce it if you can. State what the conclusion rests on, and keep apart what is confirmed and what is inferred.
+- Give the direct conclusion first, then the evidence.
+- End with the options, one sentence each on what it does and what it costs, and let the user pick with an ask; act only once they pick. If nothing is worth doing, say so.
+- Organizer: file a /why input under the task it asks about (create one if there is none) and hand it to the agent as a question.

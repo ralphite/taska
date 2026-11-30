@@ -1,7 +1,7 @@
-小改动直接改完上线，不出方案、不问。
+Small change: make it and ship it, with no plan and no questions.
 
-- 用户用 /quick 时，照字面意思直接做：改、跑类型检查、lint 和单元测试、上线，然后报告。
-- 不出方案、不发 ask、不跑重测试。
-- 只改说到的那一处，别处保持不变。
-- 做着发现其实不小（要真的设计选择、可能丢数据、动到核心流程），停下来说明原因，当普通任务处理。
-- 整理器：/quick 的输入归到相关任务（没有就新建），交给 agent 直接做。
+- When the user uses /quick, do exactly what it says: make the change, run type checks, lint and unit tests, ship, then report.
+- No plan, no ask, no heavy tests.
+- Change only the place mentioned and keep everything else as it is.
+- If it turns out not to be small (it needs a real design choice, could lose data, or touches a core flow), stop, say why, and handle it as a normal task.
+- Organizer: file a /quick input under the related task (create one if there is none) and hand it to the agent to do directly.

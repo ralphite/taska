@@ -1,7 +1,7 @@
-先在 Storybook 做个能点的原型给你看，你选好再做。
+Build a clickable prototype to show first; build it for real once the user picks.
 
-- 用户用 /proto 时，先在 Storybook 里做原型：用产品已有的组件和页面拼，数据和真实的一样；不改产品行为、不上线。
-- 只改被要求的那一块，其余和现在一模一样。先放正常流程，再放其他关键状态；电脑和手机都要能看。
-- 有几种做法时每种一个故事，只在真正的取舍上不同，每种都是能想到的最好做法。
-- 在任务里放 Storybook 链接和截图，用 ask 问能不能这样做；用户选好后再改成真的实现并上线。
-- 整理器：/proto 的输入归到相关任务（没有就新建），作为“先做原型”的请求交给 agent。
+- When the user uses /proto, build a prototype first (in Storybook, if the project has one): compose it from the product's existing components and pages, with data like the real data; do not change product behavior and do not ship.
+- Change only the part asked for and keep everything else exactly as it is now. Show the normal flow first, then the other key states; it must work on both desktop and phone.
+- When there are several ways to do it, make one story each, differing only in the real trade-offs, each the best version of that way you can think of.
+- Put the prototype link and screenshots in the task and ask whether to go ahead; once the user picks, turn it into the real implementation and ship it.
+- Organizer: file a /proto input under the related task (create one if there is none) and hand it to the agent as a "prototype first" request.
