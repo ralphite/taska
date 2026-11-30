@@ -9,6 +9,8 @@
 //   "nothing new" after the wait. A page that waits is never answered "away", so it never thinks it is offline.
 // - A read asked again after its recorded answers ran out gets the last of them. Off the route (a change, or a read
 //   never recorded) nothing answers, as a server that stopped at this step (Start again begins it anew).
+// - The page's own log (page-log, sent on a timer, so more or fewer times than while recording) is not a change: it
+//   is always answered "ok" and moves nothing on.
 
 import type { Transport } from '../../api/http'
 
@@ -41,7 +43,9 @@ export const pollWait = (url: string) => {
   return m ? Number(m[1]) : null
 }
 const pathOf = (url: string) => url.split('?')[0]
-const isChange = (method: string) => method !== 'GET'
+/** The page's own log of what happened on it: sent on a timer, never a change to what the server has. */
+const ownLog = (url: string) => /\/api\/page-log\b/.test(url)
+const isChange = (method: string, url: string) => method !== 'GET' && !ownLog(url)
 const same = (x: Exchange) => !!(x.json && typeof x.json === 'object' && (x.json as { same?: boolean }).same)
 
 /** When an answer may go: once the page has sent `after` changes (the ones the server had when it answered), `delay`
@@ -54,7 +58,7 @@ export interface Due {
 /** When each recorded answer may go. A long wait answered with news was answered because of the changes that came
  * before its answer; any other request is answered with what the server had when it came. */
 export function dues(exchanges: Exchange[]): Due[] {
-  const changes = exchanges.filter((x) => isChange(x.method)).map((x) => x.sent).sort((a, b) => a - b)
+  const changes = exchanges.filter((x) => isChange(x.method, x.url)).map((x) => x.sent).sort((a, b) => a - b)
   return exchanges.map((x) => {
     const by = pollWait(x.url) ? x.at : x.sent
     const after = changes.filter((t) => t < by).length
@@ -121,7 +125,7 @@ export function replay(rec: Recording, Res: typeof Response = Response, clock: (
       const signal = init.signal
       if (signal?.aborted) return fail(aborted())
       signal?.addEventListener('abort', () => (end(), fail(aborted())), { once: true })
-      if (isChange(method)) {
+      if (isChange(method, url)) {
         sentAt.push(asked)
         for (const w of [...waiting]) w()
       }
@@ -152,6 +156,9 @@ export function replay(rec: Recording, Res: typeof Response = Response, clock: (
         if (last) {
           log.again += 1
           ok(answer(last))
+        } else if (ownLog(url)) {
+          log.answered += 1
+          ok(new Res(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
         } else log.unmatched.push(`${method} ${url}`)
         return
       }

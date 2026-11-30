@@ -54,6 +54,15 @@ describe('a Demo answers as the server did', () => {
     expect(log.unmatched).toEqual([])
   })
 
+  it('the page’s own log, sent more often than while recording, is answered ok and is not a change', async () => {
+    const { transport, log } = net()
+    const r = transport('/p/shop/api/page-log', { method: 'POST' })
+    await vi.advanceTimersByTimeAsync(10)
+    expect(await body(r)).toEqual({ ok: true })
+    expect(log.unmatched).toEqual([])
+    expect(dues([...xs, { method: 'POST', url: '/p/shop/api/page-log', status: 200, json: { ok: true }, sent: 26150, at: 26160 }]).map((d) => d.after)).toEqual([0, 0, 0, 1, 2, 1])
+  })
+
   it('off the route: a change is never answered and is noted; the page letting go ends the wait', async () => {
     const { transport, log } = net()
     const ctl = new AbortController()

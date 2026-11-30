@@ -39,7 +39,7 @@ export interface Demo {
 const title = (n: number, code: string): Target => ({ css: `[data-n="${n}"] p`, label: `Row ${code}` })
 
 // what the organizer makes of the words (sayIt.json)
-const TITLE = /导出的日期用设置里选的格式/
+const TITLE = /Export dates in the format chosen in Settings/
 const filed = role('status', /^Created T\d+/, { label: 'Created' })
 
 /** Say it, the organizer files it, it is in the list (D124: the first Demo; voice, the organizer and the page waiting
@@ -74,7 +74,7 @@ export const sayIt: Demo = {
 // is, answered, its buttons where they were (r1003).
 const needsYou = button(/^Needs you/, { label: 'Needs you' })
 const answerT07 = button('Answer', { within: row(7), label: 'Answer' })
-const choice = button(/^两个都提供/, { label: 'A choice' })
+const choice = button(/^Both, picked when exporting/, { label: 'A choice' })
 const finished = { css: 'section', name: /worker finished this/, label: 'The finished work' }
 const accept = button('Accept', { within: finished, label: 'Accept' })
 
@@ -183,10 +183,10 @@ export const handleRows: Demo = {
 // Reply to Claude Code on T01: typed, then said; its replies come (replyOnTask.json).
 /** A paragraph on the page with these words (a message in a task's talk). */
 const words = (name: RegExp, label: string): Target => ({ css: 'p', name, label })
-const typed = 'iOS 先在新标签页打开，让用户自己点分享存到“文件”。'
-const reply1 = words(/新标签页打开 CSV/, 'Claude Code’s reply')
-const said = words(/安卓上也看一下/, 'Your words')
-const reply2 = words(/安卓 Chrome 也测一遍/, 'Claude Code’s reply')
+const typed = 'On iOS, open it in a new tab first and let people tap Share to save it to Files.'
+const reply1 = words(/the CSV now opens in a new tab/, 'Claude Code’s reply')
+const said = words(/Check Android too/, 'Your words')
+const reply2 = words(/test Android Chrome too/, 'Claude Code’s reply')
 
 /** Reply to an agent on a task, typed and said; the agent's reply comes (D124: the fifth Demo). */
 export const replyOnTask: Demo = {
@@ -226,8 +226,8 @@ export const replyOnTask: Demo = {
 // Answer the tutor's question on T1 of System design by voice, at the end of its long talk (T786 r1337: system-design
 // T27 on Yadong's iPhone, the talk jumping as the words came); its reply asks the next one (replyLongTalk.json).
 const teaching = title(1, 'T1')
-const yourWords = words(/边练边定/, 'Your words')
-const nextQuestion = words(/冷启动（不计分/, 'The next question')
+const yourWords = words(/as we go/, 'Your words')
+const nextQuestion = words(/Cold start \(not scored/, 'The next question')
 
 /** Reply by voice at the end of a long talk whose last message asks you; the words come, the agent asks the next
  * question; the talk stays at its end all along (T786). */

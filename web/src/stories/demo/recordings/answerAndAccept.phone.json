@@ -1,8 +1,191 @@
 {
  "demo": "answerAndAccept",
  "layout": "phone",
- "made": "2026-11-07T22:29:09.343Z at fe96d37f",
+ "made": "2026-11-30T19:40:48.919Z at 72e10a44",
  "exchanges": [
+  {
+   "method": "GET",
+   "url": "/api/shared-rules",
+   "status": 200,
+   "json": [
+    {
+     "slug": "~qun52",
+     "name": "/bug",
+     "md": "查原因、修好，在真实页面上验证后再报。\n\n- 用户用 /bug 时是在报一个坏了的地方：找到原因并修好，不用先问。\n- 先复现，找到根本原因；同样做法的地方一起查、一起改，完成时说查了哪些。\n- 加能锁住这个问题的测试，跑检查后上线。\n- 在线上服务和现有数据上确认确实好了才报完成；浏览器测试按项目规则交给测试子会话。\n- 报告写：原因、改了什么、怎么验证的、还有哪些没验证。\n- 修法需要真的设计选择时，才停下来问。\n- 整理器：/bug 的输入建成带 #bug 标签的任务，或归到已有的同一个问题上。",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~kx7n8",
+     "name": "/doc",
+     "md": "结果写成文档，消息里只放链接。\n\n- 用户用 /doc 时，把回答或成果写进 Taska 文档：有相关的那份就更新，没有就新建。\n- 任务的消息里只放一两句结论和文档链接，不把全文贴进消息。\n- 文档有标题和小节，直接写结论和内容，不写过程。\n- 和别的说法一起用时（比如“/doc 研究一下……”），照那个要求做，结果放进文档。\n- 整理器：/doc 的输入归到相关任务（没有就新建），交给 agent 时写明结果要放进文档。",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~ns23n",
+     "name": "/plan",
+     "md": "先出方案，你定了再动手。\n\n- 用户用 /plan 时，先只写方案：不改代码、不改数据、不上线。\n- 方案用中文、讲高层：目标、做法（产品设计、架构、关键选择和理由）、怎样算做完。细节留到实现时自己定。\n- 要用户定的只列真正的选择，用 ask，每个选项写清楚谁做、做什么；能自己定的直接定，在方案里写明。\n- 方案十行写不完就写成文档，任务里放结论和链接。\n- 用户定了之后照定的做，不再另问细节。\n- 整理器：/plan 的输入归到相关任务（没有就新建），作为“先出方案”的请求交给 agent。",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~g7xer",
+     "name": "/proto",
+     "md": "先在 Storybook 做个能点的原型给你看，你选好再做。\n\n- 用户用 /proto 时，先在 Storybook 里做原型：用产品已有的组件和页面拼，数据和真实的一样；不改产品行为、不上线。\n- 只改被要求的那一块，其余和现在一模一样。先放正常流程，再放其他关键状态；电脑和手机都要能看。\n- 有几种做法时每种一个故事，只在真正的取舍上不同，每种都是能想到的最好做法。\n- 在任务里放 Storybook 链接和截图，用 ask 问能不能这样做；用户选好后再改成真的实现并上线。\n- 整理器：/proto 的输入归到相关任务（没有就新建），作为“先做原型”的请求交给 agent。",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~tnqq5",
+     "name": "/qa",
+     "md": "回答问题，只答不做。\n\n- 用户用 /qa 时是在问问题，不是在下指令：只回答。不改代码、不改文档、不改动任务（问的不是哪个具体任务时，只建一个放回答的 task），也不把问题当成要做的事。\n- 问的是某个文档或任务时，先读它（文档全文、任务的讨论、相关代码），再回答。答案写在问的地方：在任务上用 say，在文档上用 reply。\n- 先给直接的结论，再给依据：引用文档段落、代码位置或数据。不确定的就说不确定，不要猜。\n- 一次问了几个问题，逐条回答。\n- 回答时发现值得做的事，只在最后提一句，不自己去做，由用户决定。\n- 整理器：/qa 问的是某个任务或文档时，归到那里作为问题交给 agent；问的不是哪个具体任务时，新建一个 task（标题就是问题），在那里回答。",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~gnydu",
+     "name": "/quick",
+     "md": "小改动直接改完上线，不出方案、不问。\n\n- 用户用 /quick 时，照字面意思直接做：改、跑类型检查、lint 和单元测试、上线，然后报告。\n- 不出方案、不发 ask、不跑重测试。\n- 只改说到的那一处，别处保持不变。\n- 做着发现其实不小（要真的设计选择、可能丢数据、动到核心流程），停下来说明原因，当普通任务处理。\n- 整理器：/quick 的输入归到相关任务（没有就新建），交给 agent 直接做。",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~r6s3t",
+     "name": "/research",
+     "md": "多个来源深入研究，带出处。\n\n- 用户用 /research 时是要一份研究结论：从多个来源查，不改代码、不改数据。\n- 来源多、要比较的（产品对比、一个领域的现状、文献）用 ChatGPT 或 Gemini 的深度研究；也自己查网页和本地资料。\n- 每个结论带出处链接；分清自己核实的、来源说的和推测的。\n- 结果写成文档，任务里放结论摘要和文档链接。\n- 不花额外的钱（credits、付费额度）。\n- 整理器：/research 的输入归到相关任务（没有就新建），作为研究请求交给 agent。",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~ts3qq",
+     "name": "/why",
+     "md": "查清楚怎么回事，讲原因、提办法，不改代码。\n\n- 用户用 /why 时是在问原因：查清楚、讲明白、提办法。不改代码、不改数据、不上线。\n- 先看证据：日志、数据、代码，能复现就复现。结论写明依据，分清查实的和推测的。\n- 先给直接的结论，再给依据。\n- 最后列办法，每个一句话写做什么、有什么代价，用 ask 让用户选；用户选了再做。没有值得做的就直说。\n- 整理器：/why 的输入归到它问的那个任务（没有就新建），作为问题交给 agent。",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    }
+   ],
+   "sent": 343,
+   "at": 348
+  },
+  {
+   "method": "GET",
+   "url": "/api/views",
+   "status": 200,
+   "json": [],
+   "sent": 344,
+   "at": 349
+  },
+  {
+   "method": "GET",
+   "url": "/api/projects",
+   "status": 200,
+   "json": [
+    {
+     "name": "mobile-app",
+     "title": "Mobile app",
+     "icon": "",
+     "open": 5,
+     "needs": 2,
+     "closed": 0,
+     "inputs": 1,
+     "docs": 0,
+     "agents": [
+      {
+       "name": "claude-code",
+       "t": 1792781714129,
+       "waiting": false
+      }
+     ],
+     "work": true,
+     "t": 1796067635449
+    },
+    {
+     "name": "shop",
+     "title": "Shop",
+     "icon": "",
+     "open": 20,
+     "needs": 8,
+     "closed": 15,
+     "inputs": 20,
+     "docs": 4,
+     "agents": [
+      {
+       "name": "claude-code",
+       "t": 1792781580351,
+       "waiting": false
+      }
+     ],
+     "work": true,
+     "t": 1796067635453
+    },
+    {
+     "name": "system-design",
+     "title": "System design",
+     "icon": "",
+     "open": 1,
+     "needs": 1,
+     "closed": 0,
+     "inputs": 0,
+     "docs": 0,
+     "agents": [
+      {
+       "name": "claude-code",
+       "t": 1792781710369,
+       "waiting": false,
+       "session": "tutor",
+       "sessions": [
+        {
+         "name": "tutor",
+         "t": 1792781710369
+        }
+       ]
+      }
+     ],
+     "work": false,
+     "t": 1796067635454
+    },
+    {
+     "name": "website",
+     "title": "Website",
+     "icon": "",
+     "open": 0,
+     "needs": 0,
+     "closed": 0,
+     "inputs": 0,
+     "docs": 0,
+     "agents": [],
+     "work": false,
+     "t": 1796067635455
+    }
+   ],
+   "sent": 344,
+   "at": 350
+  },
   {
    "method": "GET",
    "url": "/p/shop/api/picture-sizes",
@@ -25,65 +208,8 @@
      860
     ]
    },
-   "sent": 356,
-   "at": 360
-  },
-  {
-   "method": "GET",
-   "url": "/api/projects",
-   "status": 200,
-   "json": [
-    {
-     "name": "mobile-app",
-     "title": "Mobile app",
-     "open": 5,
-     "needs": 2,
-     "closed": 0,
-     "inputs": 1,
-     "docs": 0,
-     "agents": [
-      {
-       "name": "claude-code",
-       "t": 1792781714129,
-       "waiting": false
-      }
-     ],
-     "work": true,
-     "t": 1794090535677
-    },
-    {
-     "name": "shop",
-     "title": "Shop",
-     "open": 20,
-     "needs": 8,
-     "closed": 15,
-     "inputs": 20,
-     "docs": 4,
-     "agents": [
-      {
-       "name": "claude-code",
-       "t": 1792781580351,
-       "waiting": false
-      }
-     ],
-     "work": true,
-     "t": 1794090535683
-    },
-    {
-     "name": "website",
-     "title": "Website",
-     "open": 0,
-     "needs": 0,
-     "closed": 0,
-     "inputs": 0,
-     "docs": 0,
-     "agents": [],
-     "work": false,
-     "t": 1794090535685
-    }
-   ],
-   "sent": 357,
-   "at": 361
+   "sent": 344,
+   "at": 351
   },
   {
    "method": "GET",
@@ -91,11 +217,21 @@
    "status": 200,
    "json": [
     {
+     "project": "system-design",
+     "ptitle": "System design",
+     "n": 1,
+     "code": "T1",
+     "title": "Ticket Booking System deep dive",
+     "kind": "ask",
+     "pri": "P1",
+     "t": "2026-10-23T11:55:16-07:00"
+    },
+    {
      "project": "shop",
      "ptitle": "Shop",
      "n": 0,
      "code": "Rules",
-     "title": "B22 和 B02 都只在手机浏览器上出问题，只测 iPhone Safari 不够",
+     "title": "T22 and T02 both broke only in phone browsers; testing iPhone Safari alone is not enough",
      "kind": "rules",
      "pri": "P1",
      "t": "2026-10-23T11:53:00-07:00",
@@ -106,7 +242,7 @@
      "ptitle": "Shop",
      "n": 3,
      "code": "T03",
-     "title": "写退货政策页（returns policy）",
+     "title": "Write the returns policy page",
      "kind": "review",
      "pri": "P2",
      "t": "2026-10-23T11:52:00-07:00"
@@ -116,7 +252,7 @@
      "ptitle": "Mobile app",
      "n": 5,
      "code": "T5",
-     "title": "深色模式下图表颜色对比度不够",
+     "title": "Chart colors lack contrast in dark mode",
      "kind": "ask",
      "pri": "P2",
      "t": "2026-10-23T10:55:10-07:00"
@@ -125,8 +261,8 @@
      "project": "mobile-app",
      "ptitle": "Mobile app",
      "n": 1,
-     "code": "B1",
-     "title": "更新到 2.2 之后推送通知收不到了",
+     "code": "T1",
+     "title": "Push notifications stopped arriving after updating to 2.2",
      "kind": "review",
      "pri": "P1",
      "t": "2026-10-23T10:20:10-07:00"
@@ -135,8 +271,8 @@
      "project": "shop",
      "ptitle": "Shop",
      "n": 2,
-     "code": "B02",
-     "title": "Checkout 的 Pay now 在 iPhone Safari 上点了没反应",
+     "code": "T02",
+     "title": "Checkout: Pay now does nothing in Safari on iPhone",
      "kind": "ask",
      "pri": "P0",
      "t": "2026-10-23T10:15:10-07:00"
@@ -146,7 +282,7 @@
      "ptitle": "Shop",
      "n": 7,
      "code": "T07",
-     "title": "选导出的文件格式",
+     "title": "Pick the file format for exports",
      "kind": "ask",
      "pri": "P2",
      "t": "2026-10-23T09:25:10-07:00"
@@ -156,7 +292,7 @@
      "ptitle": "Shop",
      "n": 9,
      "code": "T09",
-     "title": "商店翻译成西班牙语",
+     "title": "Translate the shop into Spanish",
      "kind": "ask",
      "pri": "P2",
      "t": "2026-10-23T06:05:10-07:00"
@@ -165,8 +301,8 @@
      "project": "shop",
      "ptitle": "Shop",
      "n": 39,
-     "code": "I39",
-     "title": "Wishlist：收藏商品，降价时提醒",
+     "code": "T39",
+     "title": "Wishlist: save products, get told when the price drops",
      "kind": "proposed",
      "pri": "P3",
      "t": "2026-10-19T06:55:10-07:00"
@@ -175,8 +311,8 @@
      "project": "shop",
      "ptitle": "Shop",
      "n": 4,
-     "code": "I04",
-     "title": "报表页加深色模式，跟随系统设置",
+     "code": "T04",
+     "title": "Dark mode for the reports page, following the system setting",
      "kind": "proposed",
      "pri": "P2",
      "t": "2026-10-14T07:55:10-07:00"
@@ -185,38 +321,32 @@
      "project": "shop",
      "ptitle": "Shop",
      "n": 11,
-     "code": "F11",
-     "title": "跨设备保留购物车",
+     "code": "T11",
+     "title": "Keep the cart across devices",
      "kind": "proposed",
      "pri": "P2",
      "t": "2026-09-28T13:55:10-07:00"
     }
    ],
-   "sent": 358,
-   "at": 361
-  },
-  {
-   "method": "GET",
-   "url": "/api/views",
-   "status": 200,
-   "json": [],
-   "sent": 358,
-   "at": 361
+   "sent": 344,
+   "at": 352
   },
   {
    "method": "GET",
    "url": "/p/shop/api/view",
    "status": 200,
    "json": {
-    "cursor": "1a16a1df380.69.284.0",
+    "cursor": "1a16a1df3d6.69.284.0",
     "full": true,
     "tasks": [
      {
       "n": 1,
       "code": "T01",
-      "type": "feature",
-      "title": "导出 CSV 时只导出筛选后看到的行",
-      "body": "在订单列表里设了筛选（比如只看 **已付款**），点 **Export** 导出的 CSV 还是全部订单。应该只导出当前看到的行，列的顺序也和屏幕上一样。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Export to CSV only the rows the filter shows",
+      "body": "With a filter set on the orders list (say, only **Paid**), **Export** still writes every order to the CSV. It should export only the rows you see, with the columns in the same order as on screen.",
       "pri": "P1",
       "when": "now",
       "status": "doing",
@@ -238,7 +368,7 @@
         "id": 18,
         "by": "claude-code",
         "kind": "progress",
-        "text": "找到原因了：导出是在应用筛选之前读的整张列表，所以永远是全部订单。\n修法有两个，写在 D1 里，先做简单的那个。",
+        "text": "Found the cause: the export reads the whole list before the filter is applied, so it always has every order.\nThere are two ways to fix it, written up in D1; doing the simple one first.",
         "t": "2026-09-27T17:57:10-07:00",
         "src": null,
         "files": [],
@@ -248,7 +378,7 @@
         "id": 19,
         "by": "you",
         "kind": "say",
-        "text": "列的顺序也要和屏幕上一样，我把“金额”拖到第二列了，导出来还在最后。",
+        "text": "The column order should match the screen too. I dragged “Amount” to the second column, and in the export it's still last.",
         "t": "2026-09-27T19:55:10-07:00",
         "src": "r3",
         "files": []
@@ -257,7 +387,7 @@
         "id": 22,
         "by": "claude-code",
         "kind": "say",
-        "text": "好，导出改成按屏幕上看到的列和顺序。隐藏的列不导出。",
+        "text": "OK, the export now uses the columns you see, in the order you see them. Hidden columns are left out.",
         "t": "2026-09-27T20:55:10-07:00",
         "src": null,
         "files": [],
@@ -276,7 +406,7 @@
         "id": 54,
         "by": "claude-code",
         "kind": "say",
-        "text": "日期改成跟设置走了（现在是 2026/10/22 这种）。文件名也带上筛选条件，比如 `orders-paid-2026-10.csv`，这样财务存档时不用改名。\n还有一个问题：筛选结果超过 10,000 行时，浏览器生成文件会卡几秒。要不要改成后台生成、好了发邮件？",
+        "text": "Dates now follow Settings (currently like 10/22/2026). The file name carries the filter too, like `orders-paid-2026-10.csv`, so Finance doesn't have to rename files when filing them.\nOne more question: when the filter leaves more than 10,000 rows, the browser freezes for a few seconds while it writes the file. Should it be made in the background and emailed when ready?",
         "t": "2026-09-28T15:55:10-07:00",
         "src": null,
         "files": [],
@@ -286,7 +416,7 @@
         "id": 58,
         "by": "you",
         "kind": "say",
-        "text": "超过一万行很少见，先不做后台生成，卡几秒可以接受，但要显示一个进度。",
+        "text": "Over ten thousand rows is rare. Skip background exports for now; a few seconds is fine, but show progress.",
         "t": "2026-09-29T09:55:10-07:00",
         "src": "r5",
         "files": []
@@ -295,7 +425,7 @@
         "id": 64,
         "by": "claude-code",
         "kind": "decide",
-        "text": "一万行以上先不做后台生成；导出时显示进度条（已写 3,200 / 12,480 行）。以后真的常见了再改。",
+        "text": "No background exports for over ten thousand rows for now; the export shows a progress bar (3,200 / 12,480 rows written). We'll revisit if it ever becomes common.",
         "t": "2026-09-29T12:55:10-07:00",
         "src": null,
         "files": [],
@@ -305,7 +435,7 @@
         "id": 257,
         "by": "claude-code",
         "kind": "progress",
-        "text": "电脑上测完了：Chrome、Safari、Firefox 导出的文件都对。手机上 iOS 的 Safari 下载 CSV 会直接打开预览，不会保存到“文件”，在查怎么处理。",
+        "text": "Done testing on desktop: the exported files are right in Chrome, Safari and Firefox. On the phone, Safari on iOS opens the downloaded CSV as a preview instead of saving it to Files; looking into how to handle that.",
         "t": "2026-10-23T08:45:10-07:00",
         "src": null,
         "files": [],
@@ -315,7 +445,7 @@
         "id": 258,
         "by": "claude-code",
         "kind": "say",
-        "text": "@worker iOS 下载的问题先记一个子任务，今天先把电脑上的版本上线。",
+        "text": "@worker Put the iOS download problem in a subtask for now, and ship the desktop version today.",
         "t": "2026-10-23T08:50:10-07:00",
         "src": null,
         "files": [],
@@ -328,7 +458,7 @@
         "id": 259,
         "by": "claude-code",
         "kind": "say",
-        "text": "@manager 好，电脑版本下午上线；iOS 的问题上线后再查。",
+        "text": "@manager OK, the desktop version ships this afternoon; I'll look at iOS after that.",
         "t": "2026-10-23T08:55:10-07:00",
         "src": null,
         "files": [],
@@ -348,10 +478,14 @@
      },
      {
       "n": 2,
-      "code": "B02",
-      "type": "bug",
-      "title": "Checkout 的 Pay now 在 iPhone Safari 上点了没反应",
-      "body": "iPhone 15、iOS 18.2、Safari：点 **Pay now** 什么都不发生，没有错误提示。同一台手机上 Chrome 正常。",
+      "code": "T02",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Checkout: Pay now does nothing in Safari on iPhone",
+      "body": "iPhone 15, iOS 18.2, Safari: tapping **Pay now** does nothing and shows no error. Chrome on the same phone works.",
       "pri": "P0",
       "when": "now",
       "status": "doing",
@@ -370,7 +504,7 @@
         "id": 26,
         "by": "claude-code",
         "kind": "progress",
-        "text": "在 BrowserStack 上复现了：iOS 18 Safari 拦截了支付弹窗，因为它不是在点击事件里同步打开的。\n我们的代码先 `await` 了一次创建订单的请求，等请求回来才调用 `window.open`，Safari 认为这已经不是用户点击触发的了。Chrome 对这个比较宽松，所以只有 Safari 有问题。\n\n改法：点击时先同步打开一个空白的支付窗口，订单创建好之后再把地址填进去。正在改，预计今天下午能在 staging 上试。",
+        "text": "Reproduced on BrowserStack: Safari on iOS 18 blocks the payment pop-up because it isn't opened synchronously in the click handler.\nOur code first `await`s the create-order request and only calls `window.open` when it returns, so Safari no longer counts it as started by the tap. Chrome is more lenient about this, which is why only Safari breaks.\n\nThe fix: open a blank payment window synchronously on the tap, then fill in its address once the order is created. Working on it; it should be on staging to try this afternoon.",
         "t": "2026-09-27T23:55:10-07:00",
         "src": null,
         "files": [],
@@ -380,7 +514,7 @@
         "id": 261,
         "by": "claude-code",
         "kind": "ask",
-        "text": "需要一张能在 Safari 上用的测试卡：沙盒默认的测试卡在 Safari 上会被 3-D Secure 拒绝，没法走完整个流程。\n请在支付后台 **Settings › Test cards** 里加一张不需要 3-D Secure 的卡，或者告诉我卡号放在哪。",
+        "text": "I need a test card that works in Safari: the sandbox's default test card is declined by 3-D Secure in Safari, so the flow can't be finished.\nPlease add a card without 3-D Secure under **Settings › Test cards** in the payment dashboard, or tell me where the card number is kept.",
         "t": "2026-10-23T10:15:10-07:00",
         "src": null,
         "files": [],
@@ -390,7 +524,7 @@
       "wait": {
        "id": 261,
        "kind": "ask",
-       "text": "需要一张能在 Safari 上用的测试卡：沙盒默认的测试卡在 Safari 上会被 3-D Secure 拒绝，没法走完整个流程。\n请在支付后台 **Settings › Test cards** 里加一张不需要 3-D Secure 的卡，或者告诉我卡号放在哪。",
+       "text": "I need a test card that works in Safari: the sandbox's default test card is declined by 3-D Secure in Safari, so the flow can't be finished.\nPlease add a card without 3-D Secure under **Settings › Test cards** in the payment dashboard, or tell me where the card number is kept.",
        "by": "claude-code",
        "ses": "worker",
        "files": []
@@ -405,9 +539,11 @@
      {
       "n": 3,
       "code": "T03",
-      "type": "task",
-      "title": "写退货政策页（returns policy）",
-      "body": "新的退货规则 11 月 1 日生效：30 天内无理由退货，定制商品除外。页面放在 /returns，结账页和订单邮件里加链接。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Write the returns policy page",
+      "body": "The new returns rules start Nov 1: returns for any reason within 30 days, except custom-made items. Put the page at /returns and link it from checkout and the order emails.",
       "pri": "P2",
       "when": "now",
       "status": "review",
@@ -424,7 +560,7 @@
         "id": 94,
         "by": "claude-code",
         "kind": "progress",
-        "text": "初稿写好了，在 `docs/returns.md`，包括：30 天无理由退货的条件、退款到账时间（原路退回，3–5 个工作日）、运费谁出（质量问题我们出，其他顾客出）、怎么申请（账户页 › 订单 › 申请退货）。\n还差定制商品的例外条款，要等法务给原文。结账页和订单邮件里的链接已经加好，等页面上线一起发。",
+        "text": "The first draft is in `docs/returns.md`: the terms for 30-day returns, when refunds arrive (to the original payment method, 3–5 business days), who pays shipping (we do for defects, the customer otherwise), and how to ask (Account › Orders › Return items).\nStill missing: the exception for custom-made items; waiting on Legal for the wording. The links in checkout and the order emails are in place and go out with the page.",
         "t": "2026-10-04T07:55:10-07:00",
         "src": null,
         "files": [],
@@ -434,7 +570,7 @@
         "id": 283,
         "by": "claude-code",
         "kind": "progress",
-        "text": "退货政策页做好了，法务给的定制商品条款也加上了。\n**结果**：/returns 上线到 staging，结账页和订单确认邮件里都有链接。\n**怎么验证**：打开 staging 的 /returns，再下一个测试订单，看邮件底部的“退货政策”链接。\n**改了什么**：\n- 30 天无理由退货；定制商品（刻字、改尺寸）不退不换，质量问题除外\n- 退款原路退回，3–5 个工作日到账\n- 账户页 › 订单 里加了“申请退货”按钮",
+        "text": "The returns policy page is done, with Legal's wording for custom-made items.\n**Result**: /returns is on staging, linked from checkout and the order confirmation email.\n**How to check**: open /returns on staging, then place a test order and find the “Returns policy” link at the bottom of the email.\n**What changed**:\n- Returns for any reason within 30 days; custom-made items (engraved, resized) can't be returned unless faulty\n- Refunds go to the original payment method within 3–5 business days\n- A “Return items” button under Account › Orders",
         "t": "2026-10-23T11:52:00-07:00",
         "src": null,
         "files": [],
@@ -457,10 +593,12 @@
      },
      {
       "n": 4,
-      "code": "I04",
-      "type": "idea",
-      "title": "报表页加深色模式，跟随系统设置",
-      "body": "晚上看报表太刺眼。深色模式跟随系统，也可以在设置里手动切换。图表的颜色要重新挑，保证两种模式下都看得清。",
+      "code": "T04",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Dark mode for the reports page, following the system setting",
+      "body": "The reports are too bright at night. Dark mode follows the system, and can be switched by hand in Settings. The chart colors need picking again so they read well in both modes.",
       "pri": "P2",
       "when": "now",
       "status": "proposed",
@@ -477,7 +615,7 @@
         "id": 158,
         "by": "claude-code",
         "kind": "propose",
-        "text": "先做报表页的深色模式，图表配色用 Tailwind 的 blue/emerald/amber 三档，在深色下对比度都过了 WCAG AA。预览在 D2。同意的话我开始做，大约半天。",
+        "text": "Start with dark mode on the reports page, with chart colors from Tailwind's blue/emerald/amber; all three pass WCAG AA contrast on dark. The preview is in D2. If you agree I'll start; about half a day.",
         "t": "2026-10-14T07:55:10-07:00",
         "src": null,
         "files": [],
@@ -495,9 +633,11 @@
      {
       "n": 5,
       "code": "T05",
-      "type": "task",
-      "title": "清理已经不用的 feature flags",
-      "body": "代码里还有 23 个 flag，其中至少 15 个已经全量打开半年以上。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Clean up feature flags we no longer use",
+      "body": "There are still 23 flags in the code; at least 15 have been on for everyone for over six months.",
       "pri": "P3",
       "when": "later",
       "status": "dropped",
@@ -516,7 +656,7 @@
         "id": 134,
         "by": "you",
         "kind": "say",
-        "text": "feature flag 先不清理了，下个月要换框架，到时候一起删。",
+        "text": "Leave the feature flags for now. We're switching frameworks next month and can delete them all then.",
         "t": "2026-10-10T09:55:10-07:00",
         "src": "r6",
         "files": []
@@ -538,10 +678,14 @@
      },
      {
       "n": 6,
-      "code": "B06",
-      "type": "bug",
-      "title": "订单确认邮件发了两次",
-      "body": "从上周四部署之后，部分顾客收到两封一样的确认邮件。",
+      "code": "T06",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Order confirmation email sent twice",
+      "body": "Since last Thursday's deploy, some customers get two identical confirmation emails.",
       "pri": "P1",
       "when": "now",
       "status": "review",
@@ -560,7 +704,7 @@
         "id": 256,
         "by": "claude-code",
         "kind": "progress",
-        "text": "修好了：部署后邮件任务跑了两次，现在只跑一次。\n**结果**：每个订单只发一封确认邮件。\n**怎么验证**：在 staging 下一个测试订单，看收件箱只有一封。\n**改了什么**：\n- 邮件任务加了锁，同一个订单只会发一次\n- 部署脚本不再在新旧两个实例上同时启动定时任务\n- 加了一个测试：同一个订单触发两次，只发一封",
+        "text": "Fixed: after a deploy the email job ran twice; now it runs once.\n**Result**: each order sends one confirmation email.\n**How to check**: place a test order on staging and see one email in the inbox.\n**What changed**:\n- The email job takes a lock, so an order is emailed only once\n- The deploy script no longer starts the scheduled jobs on both the old and the new instance\n- A new test: the same order triggered twice sends one email",
         "t": "2026-10-23T06:55:10-07:00",
         "src": null,
         "files": [],
@@ -570,7 +714,7 @@
         "id": 267,
         "by": "you",
         "kind": "say",
-        "text": "顺便看一下 B6 修好的那个邮件问题，客服说今天上午还有一个顾客收到了两封。",
+        "text": "While you're at it, look at the email problem fixed in T6: support says one more customer got two emails this morning.",
         "t": "2026-10-23T11:49:10-07:00",
         "src": "r21",
         "files": []
@@ -593,8 +737,10 @@
      {
       "n": 7,
       "code": "T07",
-      "type": "task",
-      "title": "选导出的文件格式",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Pick the file format for exports",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -612,7 +758,7 @@
         "id": 260,
         "by": "claude-code",
         "kind": "ask",
-        "text": "导出用哪个格式？CSV 用 Excel 打开中文会乱码，要加 BOM；Excel 格式没有这个问题，但文件大一些。\n- ( ) CSV（加 BOM，Excel 打开不乱码）\n- ( ) Excel（.xlsx）\n- ( ) 两个都提供，导出时选",
+        "text": "Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.\n- ( ) CSV (with a BOM, so Excel opens it cleanly)\n- ( ) Excel (.xlsx)\n- ( ) Both, picked when exporting",
         "t": "2026-10-23T09:25:10-07:00",
         "src": null,
         "files": [],
@@ -622,7 +768,7 @@
       "wait": {
        "id": 260,
        "kind": "ask",
-       "text": "导出用哪个格式？CSV 用 Excel 打开中文会乱码，要加 BOM；Excel 格式没有这个问题，但文件大一些。\n- ( ) CSV（加 BOM，Excel 打开不乱码）\n- ( ) Excel（.xlsx）\n- ( ) 两个都提供，导出时选",
+       "text": "Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.\n- ( ) CSV (with a BOM, so Excel opens it cleanly)\n- ( ) Excel (.xlsx)\n- ( ) Both, picked when exporting",
        "by": "claude-code",
        "ses": "worker",
        "files": []
@@ -643,9 +789,11 @@
      {
       "n": 8,
       "code": "T08",
-      "type": "feature",
-      "title": "礼品卡：购买、兑换、查余额",
-      "body": "顾客可以买礼品卡送人；结账时输入卡号抵扣；在账户页查余额。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Gift cards: buy, redeem, check the balance",
+      "body": "Customers can buy gift cards for others, enter the card number at checkout to pay with it, and see the balance on their account page.",
       "pri": "P2",
       "when": "later",
       "status": "open",
@@ -675,9 +823,11 @@
      {
       "n": 9,
       "code": "T09",
-      "type": "task",
-      "title": "商店翻译成西班牙语",
-      "body": "西班牙和墨西哥的订单占 18%，先翻译最影响下单的页面。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Translate the shop into Spanish",
+      "body": "Spain and Mexico are 18% of orders. Translate the pages that matter most for ordering first.",
       "pri": "P2",
       "when": "now",
       "status": "open",
@@ -694,7 +844,7 @@
         "id": 254,
         "by": "codex",
         "kind": "ask",
-        "text": "第一版先翻译哪些？可以多选，详细的估时在 D4。\n- [ ] 商品页\n- [ ] 结账流程\n- [ ] 订单邮件\n- [ ] 帮助中心",
+        "text": "Which parts go into the first version? Pick any; the detailed estimates are in D4.\n- [ ] Product pages\n- [ ] Checkout\n- [ ] Order emails\n- [ ] Help center",
         "t": "2026-10-23T06:05:10-07:00",
         "src": null,
         "files": [],
@@ -704,7 +854,7 @@
       "wait": {
        "id": 254,
        "kind": "ask",
-       "text": "第一版先翻译哪些？可以多选，详细的估时在 D4。\n- [ ] 商品页\n- [ ] 结账流程\n- [ ] 订单邮件\n- [ ] 帮助中心",
+       "text": "Which parts go into the first version? Pick any; the detailed estimates are in D4.\n- [ ] Product pages\n- [ ] Checkout\n- [ ] Order emails\n- [ ] Help center",
        "by": "codex",
        "ses": "worker",
        "files": []
@@ -724,9 +874,13 @@
      },
      {
       "n": 10,
-      "code": "B10",
-      "type": "bug",
-      "title": "搜索不认重音字母：搜 cafe 找不到 café",
+      "code": "T10",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Search ignores accents: cafe doesn't find café",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -744,7 +898,7 @@
         "id": 104,
         "by": "claude-code",
         "kind": "progress",
-        "text": "搜索时把重音字母和普通字母当成一样的：搜 cafe 能找到 café，搜 creme 能找到 crème。\n**怎么验证**：在搜索框里输入 cafe。",
+        "text": "Search now treats accented and plain letters as the same: cafe finds café, creme finds crème.\n**How I checked**: type cafe in the search box.",
         "t": "2026-10-05T08:55:10-07:00",
         "src": null,
         "files": [],
@@ -767,10 +921,12 @@
      },
      {
       "n": 11,
-      "code": "F11",
-      "type": "feature",
-      "title": "跨设备保留购物车",
-      "body": "顾客在手机上加了购物车，回到电脑上登录后购物车是空的。登录后应该合并两边的购物车。",
+      "code": "T11",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Keep the cart across devices",
+      "body": "A customer fills a cart on the phone, signs in on the computer, and the cart is empty. Signing in should merge the two carts.",
       "pri": "P2",
       "when": "now",
       "status": "proposed",
@@ -794,9 +950,11 @@
      {
       "n": 12,
       "code": "T12",
-      "type": "task",
-      "title": "大促周末前做压测",
-      "body": "11 月 28 日开始的大促，预计峰值是平时的 6 倍。要在 11 月 20 日前知道结账接口能扛多少。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Load test before the sale weekend",
+      "body": "The sale starts Nov 28, with an expected peak of 6× normal traffic. We need to know how much the checkout API can take by Nov 20.",
       "pri": "P1",
       "when": "now",
       "status": "doing",
@@ -826,8 +984,10 @@
      {
       "n": 13,
       "code": "T13",
-      "type": "task",
-      "title": "压测：500 个虚拟用户跑 10 分钟，看结账的 p95",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Load test: 500 virtual users for 10 minutes, watch checkout p95",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -845,7 +1005,7 @@
         "id": 263,
         "by": "codex",
         "kind": "progress",
-        "text": "500 个虚拟用户跑了 10 分钟：p95 结账 1.8 秒，错误率 0.02%。详细结果和瓶颈分析在 D3。",
+        "text": "500 virtual users for 10 minutes: checkout p95 1.8 s, 0.02% errors. Full results and the bottleneck analysis are in D3.",
         "t": "2026-10-23T11:15:10-07:00",
         "src": null,
         "files": [],
@@ -869,8 +1029,10 @@
      {
       "n": 14,
       "code": "T14",
-      "type": "task",
-      "title": "导出：写文件时应用当前筛选",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Export: apply the current filter when writing the file",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -888,7 +1050,7 @@
         "id": 67,
         "by": "claude-code",
         "kind": "progress",
-        "text": "写文件时按当前筛选和列顺序导出，日期跟设置走，超过 5,000 行显示进度。\n**怎么验证**：筛“已付款”，导出，行数和列表上方的数字一致。",
+        "text": "The file is written with the current filter and column order, dates follow Settings, and over 5,000 rows shows progress.\n**How I checked**: filter to “Paid”, export; the row count matches the number above the list.",
         "t": "2026-09-29T15:55:10-07:00",
         "src": null,
         "files": [],
@@ -912,8 +1074,10 @@
      {
       "n": 15,
       "code": "T15",
-      "type": "task",
-      "title": "导出：在手机和电脑上各测一遍",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Export: test on a phone and on a desktop",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -933,7 +1097,7 @@
         "id": 275,
         "by": "org",
         "kind": "say",
-        "text": "手机上点 Export 没反应，手机上还导不出来。",
+        "text": "Tapping Export on the phone does nothing; exports don't work on the phone yet.",
         "t": "2026-10-23T11:50:15-07:00",
         "src": "r20",
         "files": [
@@ -961,10 +1125,14 @@
      },
      {
       "n": 18,
-      "code": "B18",
-      "type": "bug",
-      "title": "商品图片在 Retina 屏上发虚",
-      "body": "图片服务只给了 1x 的图。改成按设备像素比返回 2x，列表页仍用小图。",
+      "code": "T18",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Product images look blurry on Retina screens",
+      "body": "The image service only sends 1x images. Make it send 2x by device pixel ratio; list pages keep the small images.",
       "pri": "P1",
       "when": "now",
       "status": "done",
@@ -981,7 +1149,7 @@
         "id": 62,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：图片服务只给了 1x 的图。改成按设备像素比返回 2x，列表页仍用小图。\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: The image service only sends 1x images. Make it send 2x by device pixel ratio; list pages keep the small images.\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-09-29T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1005,9 +1173,11 @@
      {
       "n": 19,
       "code": "T19",
-      "type": "feature",
-      "title": "订单列表加按日期筛选",
-      "body": "可以选今天、最近 7 天、本月，或者自定义起止日期。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Filter the orders list by date",
+      "body": "Pick today, the last 7 days, this month, or a custom date range.",
       "pri": "P2",
       "when": "now",
       "status": "done",
@@ -1024,7 +1194,7 @@
         "id": 73,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：可以选今天、最近 7 天、本月，或者自定义起止日期。\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: Pick today, the last 7 days, this month, or a custom date range.\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-09-30T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1048,9 +1218,11 @@
      {
       "n": 20,
       "code": "T20",
-      "type": "task",
-      "title": "把支付 SDK 升级到 v5",
-      "body": "v4 明年 1 月停止支持。v5 改了回调的签名，要一起改 webhook。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Upgrade the payment SDK to v5",
+      "body": "v4 loses support next January. v5 changes the callback signature, so the webhook changes with it.",
       "pri": "P2",
       "when": "now",
       "status": "done",
@@ -1067,7 +1239,7 @@
         "id": 79,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：v4 明年 1 月停止支持。v5 改了回调的签名，要一起改 webhook。\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: v4 loses support next January. v5 changes the callback signature, so the webhook changes with it.\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-01T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1090,10 +1262,14 @@
      },
      {
       "n": 21,
-      "code": "B21",
-      "type": "bug",
-      "title": "部分顾客结账时被重复扣款",
-      "body": "支付回调超时后前端重试，产生了第二笔扣款。加了幂等键，并给受影响的 37 位顾客退款。",
+      "code": "T21",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Some customers were charged twice at checkout",
+      "body": "When the payment callback timed out, the page retried and made a second charge. Add an idempotency key and refund the 37 customers affected.",
       "pri": "P0",
       "when": "now",
       "status": "done",
@@ -1110,7 +1286,7 @@
         "id": 85,
         "by": "claude-code",
         "kind": "progress",
-        "text": "**结论**：重复扣款的原因找到了，已修。\n- 原因：支付回调超过 10 秒没返回时，前端自动重试，第二次请求又创建了一笔扣款。\n- 修复：每次结账生成一个幂等键（idempotency key），同一个键只扣一次。\n- 善后：查了最近 30 天的日志，37 位顾客被重复扣款，已全部退款，客服发了道歉邮件。\n\n**怎么验证**：在 staging 上把回调延迟调到 15 秒，连点三次 Pay now，只产生一笔扣款。",
+        "text": "**In short**: found the cause of the double charges and fixed it.\n- Cause: when the payment callback took over 10 seconds, the page retried on its own, and the second request made another charge.\n- Fix: each checkout gets an idempotency key, and one key is charged only once.\n- Follow-up: the last 30 days of logs show 37 customers charged twice; all are refunded, and support sent an apology email.\n\n**How I checked**: on staging, with the callback delayed to 15 seconds, tapping Pay now three times makes only one charge.",
         "t": "2026-10-02T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1133,9 +1309,13 @@
      },
      {
       "n": 22,
-      "code": "B22",
-      "type": "bug",
-      "title": "邮编输入框在安卓上弹出的是全键盘",
+      "code": "T22",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "The ZIP code field shows the full keyboard on Android",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -1153,7 +1333,7 @@
         "id": 91,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：邮编输入框在安卓上弹出的是全键盘\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: The ZIP code field shows the full keyboard on Android\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-03T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1176,10 +1356,12 @@
      },
      {
       "n": 23,
-      "code": "F23",
-      "type": "feature",
+      "code": "T23",
+      "tags": [],
+      "group": false,
+      "after": [],
       "title": "Apple Pay",
-      "body": "在支持的设备上，结账页最上面显示 Apple Pay 按钮。",
+      "body": "On devices that support it, show an Apple Pay button at the top of checkout.",
       "pri": "P1",
       "when": "now",
       "status": "done",
@@ -1196,7 +1378,7 @@
         "id": 98,
         "by": "claude-code",
         "kind": "progress",
-        "text": "Apple Pay 上线了。\n**怎么看**：用 iPhone Safari 打开任意商品，加入购物车，结账页最上面有 Apple Pay 按钮。\n\n**改了什么**：\n- 结账页加 Apple Pay 按钮（只在支持的设备上显示）\n- 后台支付方式统计里多了 Apple Pay 一栏\n- 域名验证文件放在 /.well-known/",
+        "text": "Apple Pay is live.\n**To see it**: open any product in Safari on an iPhone and add it to the cart; the Apple Pay button is at the top of checkout.\n\n**What changed**:\n- An Apple Pay button in checkout (only on devices that support it)\n- An Apple Pay column in the admin's payment method stats\n- The domain verification file is in /.well-known/",
         "t": "2026-10-04T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1220,7 +1402,9 @@
      {
       "n": 24,
       "code": "T24",
-      "type": "task",
+      "tags": [],
+      "group": false,
+      "after": [],
       "title": "Update the shipping rates for Canada and Mexico",
       "body": "New carrier contract from Nov 1.",
       "pri": "P2",
@@ -1239,7 +1423,7 @@
         "id": 108,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：New carrier contract from Nov 1.\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: New carrier contract from Nov 1.\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-05T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1262,9 +1446,13 @@
      },
      {
       "n": 25,
-      "code": "B25",
-      "type": "bug",
-      "title": "库存为 0 的商品还能加入购物车，结账时才报错，顾客体验很差，而且客服每天要处理十几单这种投诉",
+      "code": "T25",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Products with zero stock can still be added to the cart and only fail at checkout, which is a bad experience, and support handles a dozen of these complaints every day",
       "body": "",
       "pri": "P1",
       "when": "now",
@@ -1282,7 +1470,7 @@
         "id": 114,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：库存为 0 的商品还能加入购物车，结账时才报错，顾客体验很差，而且客服每天要处理十几单这种投诉\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: Products with zero stock can still be added to the cart and only fail at checkout, which is a bad experience, and support handles a dozen of these complaints every day\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-06T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1306,8 +1494,10 @@
      {
       "n": 26,
       "code": "T26",
-      "type": "task",
-      "title": "整理 README 里的本地开发步骤",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Tidy up the local development steps in the README",
       "body": "",
       "pri": "P3",
       "when": "now",
@@ -1325,7 +1515,7 @@
         "id": 120,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：整理 README 里的本地开发步骤\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: Tidy up the local development steps in the README\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-07T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1348,9 +1538,13 @@
      },
      {
       "n": 27,
-      "code": "B27",
-      "type": "bug",
-      "title": "订单详情页的地址在窄屏上被截断",
+      "code": "T27",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "The address on the order details page is cut off on narrow screens",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -1368,7 +1562,7 @@
         "id": 126,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：订单详情页的地址在窄屏上被截断\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: The address on the order details page is cut off on narrow screens\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-08T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1392,8 +1586,10 @@
      {
       "n": 28,
       "code": "T28",
-      "type": "feature",
-      "title": "后台可以批量修改商品价格（按分类、按百分比，或者导入 CSV）",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Bulk-edit product prices in the admin (by category, by percentage, or by importing a CSV)",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -1411,7 +1607,7 @@
         "id": 132,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：后台可以批量修改商品价格（按分类、按百分比，或者导入 CSV）\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: Bulk-edit product prices in the admin (by category, by percentage, or by importing a CSV)\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-09T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1434,9 +1630,13 @@
      },
      {
       "n": 29,
-      "code": "B29",
-      "type": "bug",
-      "title": "优惠码区分了大小写：SAVE10 能用，save10 不能用",
+      "code": "T29",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Discount codes are case-sensitive: SAVE10 works, save10 doesn't",
       "body": "",
       "pri": "P1",
       "when": "now",
@@ -1454,7 +1654,7 @@
         "id": 142,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：优惠码区分了大小写：SAVE10 能用，save10 不能用\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: Discount codes are case-sensitive: SAVE10 works, save10 doesn't\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-11T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1478,9 +1678,11 @@
      {
       "n": 30,
       "code": "T30",
-      "type": "task",
-      "title": "首页 Lighthouse 性能分从 61 提到 85 以上",
-      "body": "最大的问题是首屏大图没有压缩，第三方脚本阻塞渲染。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Raise the home page's Lighthouse performance score from 61 to 85 or more",
+      "body": "The biggest problems: the large hero image isn't compressed, and third-party scripts block rendering.",
       "pri": "P2",
       "when": "now",
       "status": "done",
@@ -1497,7 +1699,7 @@
         "id": 148,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：最大的问题是首屏大图没有压缩，第三方脚本阻塞渲染。\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: The biggest problems: the large hero image isn't compressed, and third-party scripts block rendering.\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-12T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1521,8 +1723,12 @@
      {
       "n": 31,
       "code": "T31",
-      "type": "bug",
-      "title": "Footer 的版权年份还是 2025",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "The footer's copyright year still says 2025",
       "body": "",
       "pri": "P3",
       "when": "now",
@@ -1540,7 +1746,7 @@
         "id": 154,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：Footer 的版权年份还是 2025\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: The footer's copyright year still says 2025\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-13T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1563,10 +1769,12 @@
      },
      {
       "n": 32,
-      "code": "F32",
-      "type": "feature",
-      "title": "缺货商品可以登记“到货通知”",
-      "body": "到货后发邮件，邮件里有直接加入购物车的链接。",
+      "code": "T32",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "“Back in stock” alerts for sold-out products",
+      "body": "Email when it's back, with a link that adds it straight to the cart.",
       "pri": "P2",
       "when": "now",
       "status": "done",
@@ -1583,7 +1791,7 @@
         "id": 162,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：到货后发邮件，邮件里有直接加入购物车的链接。\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: Email when it's back, with a link that adds it straight to the cart.\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-14T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1606,9 +1814,13 @@
      },
      {
       "n": 33,
-      "code": "B33",
-      "type": "bug",
-      "title": "Webhook 签名校验在时区切换那天失败",
+      "code": "T33",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Webhook signature checks fail on the day the clocks change",
       "body": "",
       "pri": "P1",
       "when": "now",
@@ -1626,7 +1838,7 @@
         "id": 168,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：Webhook 签名校验在时区切换那天失败\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: Webhook signature checks fail on the day the clocks change\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-15T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1650,8 +1862,10 @@
      {
       "n": 34,
       "code": "T34",
-      "type": "task",
-      "title": "给客服做一个查订单的只读页面",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "A read-only order lookup page for support",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -1669,7 +1883,7 @@
         "id": 174,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：给客服做一个查订单的只读页面\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: A read-only order lookup page for support\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-16T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1692,9 +1906,13 @@
      },
      {
       "n": 35,
-      "code": "B35",
-      "type": "bug",
-      "title": "购物车数量改成 0 之后商品没有被移除，而是显示 0 件、价格 $0.00，刷新后又回来了",
+      "code": "T35",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Setting a cart item's quantity to 0 doesn't remove it: it shows 0 items at $0.00, and comes back after a refresh",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -1721,7 +1939,7 @@
         "id": 178,
         "by": "claude-code",
         "kind": "say",
-        "text": "复现了：数量改成 0 后，前端把这一行的数量设成 0，但没有调用删除接口。刷新后从服务器拿回来的还是原来的数量。",
+        "text": "Reproduced: at quantity 0 the page sets the row's quantity to 0 but never calls the delete API. After a refresh the server still has the old quantity.",
         "t": "2026-10-17T08:56:10-07:00",
         "src": null,
         "files": [],
@@ -1731,7 +1949,7 @@
         "id": 180,
         "by": "you",
         "kind": "say",
-        "text": "那直接改成 0 就删掉，不要再弹确认框了。",
+        "text": "Then just remove it at 0, without a confirmation dialog.",
         "t": "2026-10-17T09:00:10-07:00",
         "src": "r7",
         "files": []
@@ -1740,7 +1958,7 @@
         "id": 183,
         "by": "claude-code",
         "kind": "say",
-        "text": "好。改成：数量减到 0 时直接移除这一行，同时出现一个“已移除 · 撤销”的提示，5 秒内可以撤销。",
+        "text": "OK. Now when the quantity drops to 0 the row is removed right away, with a “Removed · Undo” notice; you can undo within 5 seconds.",
         "t": "2026-10-17T09:04:10-07:00",
         "src": null,
         "files": [],
@@ -1750,7 +1968,7 @@
         "id": 184,
         "by": "you",
         "kind": "say",
-        "text": "撤销之后数量是多少？",
+        "text": "What's the quantity after an undo?",
         "t": "2026-10-17T09:08:10-07:00",
         "src": "r8",
         "files": []
@@ -1759,7 +1977,7 @@
         "id": 187,
         "by": "claude-code",
         "kind": "say",
-        "text": "回到改之前的数量，比如原来是 2 件，撤销后还是 2 件。",
+        "text": "What it was before the change: if it was 2, it's 2 again after the undo.",
         "t": "2026-10-17T09:12:10-07:00",
         "src": null,
         "files": [],
@@ -1769,7 +1987,7 @@
         "id": 188,
         "by": "you",
         "kind": "say",
-        "text": "好的",
+        "text": "Great",
         "t": "2026-10-17T09:16:10-07:00",
         "src": "r9",
         "files": []
@@ -1778,7 +1996,7 @@
         "id": 191,
         "by": "claude-code",
         "kind": "say",
-        "text": "改好了，在 staging 上。手机上左滑这一行也可以删除，和数量改成 0 是一样的效果。",
+        "text": "Done, it's on staging. On a phone you can also swipe the row left to delete it; same effect as setting the quantity to 0.",
         "t": "2026-10-17T09:20:10-07:00",
         "src": null,
         "files": [],
@@ -1788,7 +2006,7 @@
         "id": 192,
         "by": "you",
         "kind": "say",
-        "text": "手机上左滑我试了，删除按钮太小了，很难点到。",
+        "text": "I tried swiping left on my phone. The delete button is too small and hard to hit.",
         "t": "2026-10-17T09:24:10-07:00",
         "src": "r10",
         "files": []
@@ -1797,7 +2015,7 @@
         "id": 195,
         "by": "claude-code",
         "kind": "say",
-        "text": "按钮从 56 px 宽改成 88 px，高度和整行一样。iPhone SE 那种小屏上也能点到。",
+        "text": "The button is now 88 px wide instead of 56, and as tall as the row. Easy to hit even on a small screen like the iPhone SE.",
         "t": "2026-10-17T09:28:10-07:00",
         "src": null,
         "files": [],
@@ -1807,7 +2025,7 @@
         "id": 196,
         "by": "you",
         "kind": "say",
-        "text": "还有，删除之后购物车总价没有马上更新，要等一两秒。",
+        "text": "Also, after a delete the cart total doesn't update right away; it takes a second or two.",
         "t": "2026-10-17T09:32:10-07:00",
         "src": "r11",
         "files": []
@@ -1816,7 +2034,7 @@
         "id": 199,
         "by": "claude-code",
         "kind": "say",
-        "text": "原因是总价要等服务器返回才更新。改成先在本地算好显示，服务器返回后再核对；如果不一致（比如优惠券失效了），再更新并提示。",
+        "text": "That's because the total waits for the server. Now it's worked out on the page and shown at once, then checked against the server's answer; if they differ (say a coupon no longer applies), it updates and says why.",
         "t": "2026-10-17T09:36:10-07:00",
         "src": null,
         "files": [],
@@ -1826,7 +2044,7 @@
         "id": 200,
         "by": "you",
         "kind": "say",
-        "text": "可以。",
+        "text": "Sounds good.",
         "t": "2026-10-17T09:40:10-07:00",
         "src": "r12",
         "files": []
@@ -1835,7 +2053,7 @@
         "id": 203,
         "by": "claude-code",
         "kind": "say",
-        "text": "都改好了，测了这几种情况：\n- 数量改成 0：移除，可撤销\n- 左滑删除：移除，可撤销\n- 撤销：数量和总价都回到原来\n- 网络断开时删除：本地先移除，恢复网络后同步\n- 优惠券在删除后失效：总价更新，提示“优惠券 SAVE10 需要满 $50”",
+        "text": "All done. Tested these cases:\n- Quantity set to 0: removed, can be undone\n- Swipe left to delete: removed, can be undone\n- Undo: quantity and total back as they were\n- Delete while offline: removed on the page first, synced when back online\n- Coupon no longer applies after a delete: total updated, with “Coupon SAVE10 needs a $50 minimum”",
         "t": "2026-10-17T09:44:10-07:00",
         "src": null,
         "files": [],
@@ -1845,7 +2063,7 @@
         "id": 204,
         "by": "you",
         "kind": "say",
-        "text": "断网的时候撤销会怎么样？",
+        "text": "What happens if I undo while offline?",
         "t": "2026-10-17T09:48:10-07:00",
         "src": "r13",
         "files": []
@@ -1854,7 +2072,7 @@
         "id": 207,
         "by": "claude-code",
         "kind": "say",
-        "text": "撤销也是先在本地生效，恢复网络后按顺序同步：先删除再恢复，最后结果是这一行还在。测过了，没问题。",
+        "text": "The undo also takes effect on the page first, and syncs in order once back online: delete, then restore, so the row ends up still there. Tested, works fine.",
         "t": "2026-10-17T09:52:10-07:00",
         "src": null,
         "files": [],
@@ -1864,7 +2082,7 @@
         "id": 208,
         "by": "you",
         "kind": "say",
-        "text": "好，上线吧。",
+        "text": "OK, ship it.",
         "t": "2026-10-17T09:56:10-07:00",
         "src": "r14",
         "files": []
@@ -1873,7 +2091,7 @@
         "id": 211,
         "by": "claude-code",
         "kind": "say",
-        "text": "已上线。上线后 2 小时内没有新的相关报错。",
+        "text": "Shipped. No new related errors in the 2 hours since.",
         "t": "2026-10-17T10:00:10-07:00",
         "src": null,
         "files": [],
@@ -1883,7 +2101,7 @@
         "id": 213,
         "by": "claude-code",
         "kind": "progress",
-        "text": "做完了：购物车数量改成 0 之后商品没有被移除，而是显示 0 件、价格 $0.00，刷新后又回来了\n**怎么验证**：按事项里的步骤走了一遍，电脑和手机都正常。",
+        "text": "Done: Setting a cart item's quantity to 0 doesn't remove it: it shows 0 items at $0.00, and comes back after a refresh\n**How I checked**: went through the steps in the task; desktop and phone both work.",
         "t": "2026-10-17T10:35:10-07:00",
         "src": null,
         "files": [],
@@ -1906,10 +2124,14 @@
      },
      {
       "n": 36,
-      "code": "B36",
-      "type": "bug",
-      "title": "优惠券和礼品卡同时用时，购物车总价多减了一次运费",
-      "body": "复现：购物车 $84.00，用 SAVE10，再用 $20 礼品卡，运费 $6.50 被减了两次。截图在输入里。",
+      "code": "T36",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "With a coupon and a gift card together, the cart total takes shipping off twice",
+      "body": "To reproduce: cart at $84.00, apply SAVE10, then a $20 gift card; the $6.50 shipping is taken off twice. Screenshots are in the input.",
       "pri": "P0",
       "when": "now",
       "status": "open",
@@ -1929,7 +2151,7 @@
         "id": 220,
         "by": "claude-code",
         "kind": "progress",
-        "text": "复现了。运费在优惠券和礼品卡各自的计算里都减了一次，应该只在最后算一次。\n具体是 `applyCoupon()` 和 `applyGiftCard()` 都调用了 `subtotalAfterShipping()`，而这个函数会把“满 $50 免运费”的优惠算进去。两个一起用时就减了两次。\n\n打算把运费的计算挪到最后一步，优惠券和礼品卡只管商品金额。会补三个测试：只用优惠券、只用礼品卡、两个一起用。",
+        "text": "Reproduced. Shipping is taken off in both the coupon's and the gift card's calculation; it should be worked out once, at the end.\nBoth `applyCoupon()` and `applyGiftCard()` call `subtotalAfterShipping()`, which applies the “free shipping over $50” discount. Used together, it's applied twice.\n\nThe plan: move shipping to the last step, with the coupon and gift card working only on the items' amount. Adding three tests: coupon only, gift card only, both together.",
         "t": "2026-10-18T12:55:10-07:00",
         "src": null,
         "files": [],
@@ -1939,7 +2161,7 @@
         "id": 224,
         "by": "org",
         "kind": "say",
-        "text": "补充：手机上也能复现（iPhone，Safari），和电脑上一样，运费 $6.50 被减了两次。",
+        "text": "Also: it reproduces on the phone (iPhone, Safari), same as on desktop; the $6.50 shipping is taken off twice.",
         "t": "2026-10-18T15:57:10-07:00",
         "src": "r16",
         "files": []
@@ -1955,10 +2177,12 @@
      },
      {
       "n": 37,
-      "code": "F37",
-      "type": "feature",
-      "title": "商品页显示“还剩 N 件”",
-      "body": "库存少于 5 件时显示，制造一点紧迫感。",
+      "code": "T37",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Show “Only N left” on product pages",
+      "body": "Show it when fewer than 5 are in stock, for a little urgency.",
       "pri": "P2",
       "when": "now",
       "status": "open",
@@ -1977,7 +2201,7 @@
         "id": 234,
         "by": "claude-code",
         "kind": "propose",
-        "text": "只在库存 1–4 件时显示“还剩 N 件”；0 件显示“已售罄”，5 件以上不显示。",
+        "text": "Show “Only N left” only at 1–4 in stock; at 0 show “Sold out”; at 5 or more, nothing.",
         "t": "2026-10-19T15:55:10-07:00",
         "src": null,
         "files": [],
@@ -1987,7 +2211,7 @@
         "id": 235,
         "by": "you",
         "kind": "say",
-        "text": "可以，就这样。",
+        "text": "Yes, let's do that.",
         "t": "2026-10-19T16:55:10-07:00",
         "src": "r17",
         "files": []
@@ -1996,7 +2220,7 @@
         "id": 238,
         "by": "claude-code",
         "kind": "decide",
-        "text": "按提议做：1–4 件显示“还剩 N 件”，0 件显示“已售罄”。",
+        "text": "Going with the proposal: “Only N left” at 1–4, “Sold out” at 0.",
         "t": "2026-10-19T16:57:10-07:00",
         "src": null,
         "files": [],
@@ -2020,8 +2244,10 @@
      {
       "n": 38,
       "code": "T38",
-      "type": "task",
-      "title": "结账页的表单字段顺序按地址习惯调整（不同国家不一样）",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Order the checkout form's fields the way each country writes addresses",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -2039,7 +2265,7 @@
         "id": 232,
         "by": "claude-code",
         "kind": "ask",
-        "text": "地址字段的顺序，是按国家自动切换，还是让顾客自己选国家后再显示？",
+        "text": "Should the address fields switch order by country automatically, or appear only after the customer picks a country?",
         "t": "2026-10-19T13:55:10-07:00",
         "src": null,
         "files": [],
@@ -2049,7 +2275,7 @@
         "id": 233,
         "by": "claude-code",
         "kind": "withdraw",
-        "text": "不用问了：Shopify 和 Stripe 都是选国家后自动切换，照这个做。",
+        "text": "Never mind: Shopify and Stripe both switch automatically once a country is picked. Doing the same.",
         "t": "2026-10-19T14:55:10-07:00",
         "src": null,
         "files": [],
@@ -2072,9 +2298,11 @@
      },
      {
       "n": 39,
-      "code": "I39",
-      "type": "idea",
-      "title": "Wishlist：收藏商品，降价时提醒",
+      "code": "T39",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Wishlist: save products, get told when the price drops",
       "body": "",
       "pri": "P3",
       "when": "later",
@@ -2099,8 +2327,10 @@
      {
       "n": 40,
       "code": "T40",
-      "type": "task",
-      "title": "把旧的 jQuery 插件从商品页移走",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Move the old jQuery plugins off the product page",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -2131,8 +2361,10 @@
      {
       "n": 43,
       "code": "T43",
-      "type": "task",
-      "title": "把客服邮箱接到工单系统，每封邮件变成一个工单，自动带上订单号和顾客最近三个订单的状态，客服回复时不用再去后台查",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Connect the support mailbox to the ticket system: each email becomes a ticket with the order number and the status of the customer's last three orders, so support doesn't have to look them up in the admin",
       "body": "",
       "pri": "P1",
       "when": "now",
@@ -2150,7 +2382,7 @@
         "id": 265,
         "by": "codex",
         "kind": "progress",
-        "text": "收件箱已经接上了，正在写从邮件里认订单号的规则（#1042、Order 1042、订单号 1042 这几种写法）。\n过去 30 天的 1,284 封客服邮件里，能认出订单号的有 71%；剩下的大多是没写订单号、只写了邮箱的，这种按发件人邮箱去找最近的订单。认不出的工单会标成“需要人工”。",
+        "text": "The mailbox is connected; now writing the rules that find an order number in an email (#1042, Order 1042, order no. 1042 and so on).\nOf the 1,284 support emails in the last 30 days, 71% have an order number we can find; most of the rest give only an email address, so those are matched to the sender's latest order. Tickets with no match are marked “Needs a person”.",
         "t": "2026-10-23T11:30:10-07:00",
         "src": null,
         "files": [],
@@ -2173,10 +2405,14 @@
      },
      {
       "n": 44,
-      "code": "B44",
-      "type": "bug",
-      "title": "订单页订单多时滚动很卡",
-      "body": "订单页列表很长的时候滚动很卡，见截图。大概 2,000 单以上就开始卡了。",
+      "code": "T44",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Orders page scrolls slowly with many orders",
+      "body": "Scrolling the orders page is very janky when the list is long, see the screenshot. It starts at about 2,000 orders.",
       "pri": "P1",
       "when": "now",
       "status": "open",
@@ -2196,10 +2432,14 @@
      },
      {
       "n": 45,
-      "code": "B45",
-      "type": "bug",
-      "title": "手机上订单列表的筛选按钮太小，常点到搜索框",
-      "body": "手机上订单列表的筛选按钮太小了，老是点到旁边的搜索框，点了好几次才点中。",
+      "code": "T45",
+      "tags": [
+       "bug"
+      ],
+      "group": false,
+      "after": [],
+      "title": "Filter button on the phone's orders list is too small; taps hit the search box",
+      "body": "The filter button on the phone's orders list is too small; I keep hitting the search box next to it, it takes several tries.",
       "pri": "P1",
       "when": "now",
       "status": "open",
@@ -2230,7 +2470,7 @@
         "f": "f1-voice_0-15.webm",
         "name": "voice_0-15.webm",
         "mime": "audio/webm",
-        "size": 47517
+        "size": 75090
        }
       ],
       "acked": true,
@@ -2266,7 +2506,7 @@
       "id": "r2",
       "t": "2026-09-27T09:55:10-07:00",
       "by": "you",
-      "text": "iPhone 上 Safari 结账，点 Pay now 没反应，也没报错。Chrome 上是好的。",
+      "text": "Checking out in Safari on iPhone, tapping Pay now does nothing, and there's no error either. It works in Chrome.",
       "scope": null,
       "files": [
        {
@@ -2282,7 +2522,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Created B2",
+       "msg": "Created T2",
        "t": "2026-09-27T09:55:10-07:00",
        "keep": false,
        "changed": true,
@@ -2292,8 +2532,8 @@
       "v": 0,
       "filing": {
        "can": false,
-       "what": "removes B02",
-       "why": "B02 changed since"
+       "what": "removes T02",
+       "why": "T02 changed since"
       },
       "deletion": {
        "go": [],
@@ -2309,7 +2549,7 @@
       "id": "r3",
       "t": "2026-09-27T19:55:10-07:00",
       "by": "you",
-      "text": "列的顺序也要和屏幕上一样，我把“金额”拖到第二列了，导出来还在最后。",
+      "text": "The column order should match the screen too. I dragged “Amount” to the second column, and in the export it's still last.",
       "scope": 1,
       "files": [],
       "acked": true,
@@ -2338,7 +2578,7 @@
         "f": "f3-voice_0-07.webm",
         "name": "voice_0-07.webm",
         "mime": "audio/webm",
-        "size": 23137
+        "size": 39459
        }
       ],
       "acked": true,
@@ -2360,7 +2600,7 @@
       "id": "r5",
       "t": "2026-09-29T09:55:10-07:00",
       "by": "you",
-      "text": "超过一万行很少见，先不做后台生成，卡几秒可以接受，但要显示一个进度。",
+      "text": "Over ten thousand rows is rare. Skip background exports for now; a few seconds is fine, but show progress.",
       "scope": 1,
       "files": [],
       "acked": true,
@@ -2382,7 +2622,7 @@
       "id": "r6",
       "t": "2026-10-10T09:55:10-07:00",
       "by": "you",
-      "text": "feature flag 先不清理了，下个月要换框架，到时候一起删。",
+      "text": "Leave the feature flags for now. We're switching frameworks next month and can delete them all then.",
       "scope": 5,
       "files": [],
       "acked": true,
@@ -2404,7 +2644,7 @@
       "id": "r7",
       "t": "2026-10-17T09:00:10-07:00",
       "by": "you",
-      "text": "那直接改成 0 就删掉，不要再弹确认框了。",
+      "text": "Then just remove it at 0, without a confirmation dialog.",
       "scope": 35,
       "files": [],
       "acked": true,
@@ -2413,7 +2653,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B35",
+       "msg": "Added to T35",
        "t": "2026-10-17T09:00:10-07:00",
        "keep": false,
        "changed": true,
@@ -2426,7 +2666,7 @@
       "id": "r8",
       "t": "2026-10-17T09:08:10-07:00",
       "by": "you",
-      "text": "撤销之后数量是多少？",
+      "text": "What's the quantity after an undo?",
       "scope": 35,
       "files": [],
       "acked": true,
@@ -2435,7 +2675,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B35",
+       "msg": "Added to T35",
        "t": "2026-10-17T09:08:10-07:00",
        "keep": false,
        "changed": true,
@@ -2448,7 +2688,7 @@
       "id": "r9",
       "t": "2026-10-17T09:16:10-07:00",
       "by": "you",
-      "text": "好的",
+      "text": "Great",
       "scope": 35,
       "files": [],
       "acked": true,
@@ -2457,7 +2697,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B35",
+       "msg": "Added to T35",
        "t": "2026-10-17T09:16:10-07:00",
        "keep": false,
        "changed": true,
@@ -2470,7 +2710,7 @@
       "id": "r10",
       "t": "2026-10-17T09:24:10-07:00",
       "by": "you",
-      "text": "手机上左滑我试了，删除按钮太小了，很难点到。",
+      "text": "I tried swiping left on my phone. The delete button is too small and hard to hit.",
       "scope": 35,
       "files": [],
       "acked": true,
@@ -2479,7 +2719,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B35",
+       "msg": "Added to T35",
        "t": "2026-10-17T09:24:10-07:00",
        "keep": false,
        "changed": true,
@@ -2492,7 +2732,7 @@
       "id": "r11",
       "t": "2026-10-17T09:32:10-07:00",
       "by": "you",
-      "text": "还有，删除之后购物车总价没有马上更新，要等一两秒。",
+      "text": "Also, after a delete the cart total doesn't update right away; it takes a second or two.",
       "scope": 35,
       "files": [],
       "acked": true,
@@ -2501,7 +2741,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B35",
+       "msg": "Added to T35",
        "t": "2026-10-17T09:32:10-07:00",
        "keep": false,
        "changed": true,
@@ -2514,7 +2754,7 @@
       "id": "r12",
       "t": "2026-10-17T09:40:10-07:00",
       "by": "you",
-      "text": "可以。",
+      "text": "Sounds good.",
       "scope": 35,
       "files": [],
       "acked": true,
@@ -2523,7 +2763,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B35",
+       "msg": "Added to T35",
        "t": "2026-10-17T09:40:10-07:00",
        "keep": false,
        "changed": true,
@@ -2536,7 +2776,7 @@
       "id": "r13",
       "t": "2026-10-17T09:48:10-07:00",
       "by": "you",
-      "text": "断网的时候撤销会怎么样？",
+      "text": "What happens if I undo while offline?",
       "scope": 35,
       "files": [],
       "acked": true,
@@ -2545,7 +2785,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B35",
+       "msg": "Added to T35",
        "t": "2026-10-17T09:48:10-07:00",
        "keep": false,
        "changed": true,
@@ -2558,7 +2798,7 @@
       "id": "r14",
       "t": "2026-10-17T09:56:10-07:00",
       "by": "you",
-      "text": "好，上线吧。",
+      "text": "OK, ship it.",
       "scope": 35,
       "files": [],
       "acked": true,
@@ -2567,7 +2807,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B35",
+       "msg": "Added to T35",
        "t": "2026-10-17T09:56:10-07:00",
        "keep": false,
        "changed": true,
@@ -2580,7 +2820,7 @@
       "id": "r15",
       "t": "2026-10-18T05:55:10-07:00",
       "by": "you",
-      "text": "购物车里同时用优惠券和礼品卡，总价算错了，多减了一次运费。截图在这。",
+      "text": "With a coupon and a gift card in the cart together, the total is wrong: shipping is taken off twice. Screenshots attached.",
       "scope": null,
       "files": [
        {
@@ -2602,7 +2842,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Created B36",
+       "msg": "Created T36",
        "t": "2026-10-18T05:55:10-07:00",
        "keep": false,
        "changed": true,
@@ -2612,8 +2852,8 @@
       "v": 0,
       "filing": {
        "can": false,
-       "what": "removes B36",
-       "why": "B36 changed since"
+       "what": "removes T36",
+       "why": "T36 changed since"
       },
       "deletion": {
        "go": [],
@@ -2629,7 +2869,7 @@
       "id": "r16",
       "t": "2026-10-18T15:55:10-07:00",
       "by": "you",
-      "text": "礼品卡那个问题，手机上也一样，刚才在 iPhone 上试了，运费也是被减了两次。",
+      "text": "The gift card problem happens on the phone too. Just tried it on my iPhone; shipping was taken off twice there as well.",
       "scope": null,
       "files": [],
       "acked": true,
@@ -2638,7 +2878,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B36",
+       "msg": "Added to T36",
        "t": "2026-10-18T15:55:10-07:00",
        "keep": false,
        "changed": true,
@@ -2648,7 +2888,7 @@
       "v": 0,
       "filing": {
        "can": true,
-       "what": "takes back the note on B36",
+       "what": "takes back the note on T36",
        "why": ""
       }
      },
@@ -2656,7 +2896,7 @@
       "id": "r17",
       "t": "2026-10-19T16:55:10-07:00",
       "by": "you",
-      "text": "可以，就这样。",
+      "text": "Yes, let's do that.",
       "scope": 37,
       "files": [],
       "acked": true,
@@ -2665,7 +2905,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to F37",
+       "msg": "Added to T37",
        "t": "2026-10-19T16:55:10-07:00",
        "keep": false,
        "changed": true,
@@ -2678,7 +2918,7 @@
       "id": "r19",
       "t": "2026-10-23T11:05:10-07:00",
       "by": "you",
-      "text": "订单页列表很长的时候滚动很卡，见截图。大概 2,000 单以上就开始卡了。",
+      "text": "Scrolling the orders page is very janky when the list is long, see the screenshot. It starts at about 2,000 orders.",
       "scope": null,
       "files": [
        {
@@ -2694,7 +2934,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Created B44",
+       "msg": "Created T44",
        "t": "2026-10-23T11:50:12-07:00",
        "keep": false,
        "changed": true,
@@ -2704,7 +2944,7 @@
       "v": 0,
       "filing": {
        "can": true,
-       "what": "removes B44",
+       "what": "removes T44",
        "why": ""
       },
       "deletion": {
@@ -2725,7 +2965,7 @@
         "f": "f7-voice_0-15.webm",
         "name": "voice_0-15.webm",
         "mime": "audio/webm",
-        "size": 48738
+        "size": 84742
        }
       ],
       "acked": true,
@@ -2735,7 +2975,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Noted on T15 · Created B45",
+       "msg": "Noted on T15 · Created T45",
        "t": "2026-10-23T11:50:15-07:00",
        "keep": false,
        "changed": true,
@@ -2745,7 +2985,7 @@
       "v": 0,
       "filing": {
        "can": true,
-       "what": "takes back the note on T15 · removes B45",
+       "what": "takes back the note on T15 · removes T45",
        "why": ""
       },
       "deletion": {
@@ -2759,7 +2999,7 @@
       "id": "r21",
       "t": "2026-10-23T11:49:10-07:00",
       "by": "you",
-      "text": "顺便看一下 B6 修好的那个邮件问题，客服说今天上午还有一个顾客收到了两封。",
+      "text": "While you're at it, look at the email problem fixed in T6: support says one more customer got two emails this morning.",
       "scope": 6,
       "files": [],
       "acked": true,
@@ -2768,7 +3008,7 @@
       ],
       "org": {
        "ok": true,
-       "msg": "Added to B06",
+       "msg": "Added to T06",
        "t": "2026-10-23T11:50:17-07:00",
        "keep": false,
        "changed": false,
@@ -2782,8 +3022,8 @@
      {
       "d": 1,
       "n": 1,
-      "title": "导出方案",
-      "md": "导出方案\n\n**结论**：今天先做方案 A，下周再做方案 B。\n\n## 两个方案\n\n- **A**：导出时直接用列表当前的筛选和列顺序。改动小，今天能上线。\n- **B**：把筛选保存到服务器，导出、分享链接、定时报表都用同一份筛选。改动大，要一周。\n\n## 步骤\n\n1. 导出时应用筛选和列顺序。\n2. 手机和电脑上各测一遍。\n3. 上线，看一天错误日志。\n\n| 方案 | 天数 | 风险 |\n|---|---|---|\n| A | 1 | 低 |\n| B | 5 | 中 |\n\n> 方案 B 做完之后，A 的代码可以删掉。",
+      "title": "Export plan",
+      "md": "Export plan\n\n**Decision**: do option A today, option B next week.\n\n## Two options\n\n- **A**: export with the list's current filter and column order. A small change; it can ship today.\n- **B**: save filters on the server, so exports, shared links and scheduled reports all use the same filter. A big change; a week of work.\n\n## Steps\n\n1. Apply the filter and column order when exporting.\n2. Test once on a phone and once on a desktop.\n3. Ship, then watch the error log for a day.\n\n| Option | Days | Risk |\n|---|---|---|\n| A | 1 | Low |\n| B | 5 | Medium |\n\n> Once option B is done, A's code can be deleted.",
       "t0": "2026-09-27T16:55:10-07:00",
       "t1": "2026-09-27T16:55:10-07:00",
       "by": "claude-code",
@@ -2791,67 +3031,68 @@
       "fmt": "md",
       "blocks": [
        {
-        "key": "121c91f2ca",
+        "key": "42bbe286fa",
         "kind": "para",
-        "text": "导出方案",
+        "text": "Export plan",
         "comments": []
        },
        {
-        "key": "d7291783ec",
+        "key": "b11e943d13",
         "kind": "para",
-        "text": "**结论**：今天先做方案 A，下周再做方案 B。",
+        "text": "**Decision**: do option A today, option B next week.",
         "comments": [
          {
           "id": 23,
-          "key": "d7291783ec",
+          "key": "b11e943d13",
           "th": 23,
-          "quote": "今天先做方案 A",
-          "text": "为什么不先做 B？B 做完 A 就白做了。",
+          "quote": "do option A today",
+          "text": "Why not do B first? Once B is done, A is wasted work.",
           "by": "you",
           "t": "2026-09-27T21:55:10-07:00",
           "files": []
          },
          {
           "id": 24,
-          "key": "d7291783ec",
+          "key": "b11e943d13",
           "th": 23,
-          "quote": "**结论**：今天先做方案 A，下周再做方案 B。",
-          "text": "A 一天就能上线，财务这周就要用；B 要等筛选存储做好，至少一周。A 的代码很少，删掉也不可惜。",
+          "quote": "**Decision**: do option A today, option B next week.",
+          "text": "A can ship in a day, and Finance needs it this week; B has to wait for saved filters, a week at least. A is very little code, so deleting it later costs nothing.",
           "by": "claude-code",
           "t": "2026-09-27T22:55:10-07:00",
-          "files": []
+          "files": [],
+          "ses": "worker"
          }
         ]
        },
        {
-        "key": "89483c25bc",
+        "key": "64758b805c",
         "kind": "heading",
-        "text": "## 两个方案",
+        "text": "## Two options",
         "comments": []
        },
        {
-        "key": "4af5c7a2f9",
+        "key": "e2b505f693",
         "kind": "list",
-        "text": "- **A**：导出时直接用列表当前的筛选和列顺序。改动小，今天能上线。\n- **B**：把筛选保存到服务器，导出、分享链接、定时报表都用同一份筛选。改动大，要一周。",
+        "text": "- **A**: export with the list's current filter and column order. A small change; it can ship today.\n- **B**: save filters on the server, so exports, shared links and scheduled reports all use the same filter. A big change; a week of work.",
         "comments": []
        },
        {
-        "key": "222a964c31",
+        "key": "23c6099057",
         "kind": "heading",
-        "text": "## 步骤",
+        "text": "## Steps",
         "comments": []
        },
        {
-        "key": "ec15e810b3",
+        "key": "9edee36cb4",
         "kind": "list",
-        "text": "1. 导出时应用筛选和列顺序。\n2. 手机和电脑上各测一遍。\n3. 上线，看一天错误日志。",
+        "text": "1. Apply the filter and column order when exporting.\n2. Test once on a phone and once on a desktop.\n3. Ship, then watch the error log for a day.",
         "comments": [
          {
           "id": 29,
-          "key": "ec15e810b3",
+          "key": "9edee36cb4",
           "th": 29,
-          "quote": "手机和电脑上各测一遍",
-          "text": "测的时候用真实的大订单列表，不要用只有 20 行的测试数据。",
+          "quote": "Test once on a phone and once on a desktop",
+          "text": "Test with a real, large orders list, not the 20-row test data.",
           "by": "you",
           "t": "2026-09-28T00:57:10-07:00",
           "files": []
@@ -2859,16 +3100,16 @@
         ]
        },
        {
-        "key": "33e9d634e4",
+        "key": "8d555456b9",
         "kind": "table",
-        "text": "| 方案 | 天数 | 风险 |\n|---|---|---|\n| A | 1 | 低 |\n| B | 5 | 中 |",
+        "text": "| Option | Days | Risk |\n|---|---|---|\n| A | 1 | Low |\n| B | 5 | Medium |",
         "comments": [
          {
           "id": 28,
-          "key": "33e9d634e4",
+          "key": "8d555456b9",
           "th": 28,
-          "quote": "| 方案 | 天数 | 风险 |\n|---|---|---|\n| A | 1 | 低 |\n| B | 5 | 中 |",
-          "text": "B 的风险为什么是中？",
+          "quote": "| Option | Days | Risk |\n|---|---|---|\n| A | 1 | Low |\n| B | 5 | Medium |",
+          "text": "Why is B's risk medium?",
           "by": "you",
           "t": "2026-09-28T00:55:10-07:00",
           "files": []
@@ -2876,9 +3117,9 @@
         ]
        },
        {
-        "key": "08f6e07aa0",
+        "key": "2fe37b4e8a",
         "kind": "quote",
-        "text": "> 方案 B 做完之后，A 的代码可以删掉。",
+        "text": "> Once option B is done, A's code can be deleted.",
         "comments": []
        }
       ],
@@ -2889,7 +3130,7 @@
         "key": "doc",
         "th": 27,
         "quote": "",
-        "text": "整体没问题，按这个做。",
+        "text": "Looks good overall, go ahead.",
         "by": "you",
         "t": "2026-09-27T23:55:10-07:00",
         "files": []
@@ -2901,7 +3142,7 @@
      {
       "d": 2,
       "n": 4,
-      "title": "深色模式预览",
+      "title": "Dark mode preview",
       "md": "<!doctype html><html><head><meta charset=\"utf-8\"><style>body{margin:0;font:14px -apple-system,system-ui;background:#0b0b0f;color:#e4e4e7}main{padding:24px}h1{font-size:18px;margin:0 0 16px}.row{display:flex;gap:16px}.card{flex:1;background:#18181b;border:1px solid #27272a;border-radius:12px;padding:16px}.n{font-size:28px;font-weight:600;color:#fafafa}.l{color:#a1a1aa;font-size:12px}.bar{height:120px;display:flex;align-items:flex-end;gap:6px;margin-top:16px}.bar div{flex:1;background:#3b82f6;border-radius:4px 4px 0 0}</style></head><body><main><h1>Sales report</h1><div class=\"row\"><div class=\"card\"><div class=\"l\">Revenue</div><div class=\"n\">$48,210</div></div><div class=\"card\"><div class=\"l\">Orders</div><div class=\"n\">1,284</div></div><div class=\"card\"><div class=\"l\">Avg. order</div><div class=\"n\">$37.55</div></div></div><div class=\"card\" style=\"margin-top:16px\"><div class=\"l\">Orders per day</div><div class=\"bar\"><div style=\"height:40%\"></div><div style=\"height:55%\"></div><div style=\"height:48%\"></div><div style=\"height:70%\"></div><div style=\"height:62%\"></div><div style=\"height:90%\"></div><div style=\"height:75%\"></div></div></div></main></body></html>",
       "t0": "2026-10-14T06:55:10-07:00",
       "t1": "2026-10-14T06:55:10-07:00",
@@ -2917,8 +3158,8 @@
      {
       "d": 3,
       "n": 12,
-      "title": "压测方案和结果",
-      "md": "压测方案和结果\n\n**结论**：现在的结账接口能扛平时 4 倍的流量，大促预计 6 倍，**不够**。最慢的是库存扣减，加缓存后预计能到 9 倍。\n\n## 目标\n\n11 月 28 日大促，预计峰值每分钟 1,800 单，是平时（300 单/分钟）的 6 倍。要求结账接口 p95 小于 2 秒，错误率小于 0.1%。\n\n## 方法\n\n用 k6 模拟顾客：浏览 3 个商品页、加购物车、结账。每轮 10 分钟，虚拟用户从 100 加到 1,000。\n\n```\nk6 run --vus 500 --duration 10m checkout.js\n```\n\n测试环境和生产一样配置：4 台应用服务器，1 主 1 从数据库。\n\n## 结果\n\n| 虚拟用户 | 每分钟订单 | p95 结账 | 错误率 |\n|---|---|---|---|\n| 100 | 310 | 0.6 s | 0% |\n| 300 | 920 | 1.1 s | 0% |\n| 500 | 1,240 | 1.8 s | 0.02% |\n| 800 | 1,390 | 4.7 s | 1.3% |\n| 1,000 | 1,410 | 8.2 s | 6.8% |\n\n500 个虚拟用户以上，p95 明显变慢；800 个时开始出错，错误都是数据库锁等待超时。\n\n## 瓶颈\n\n1. **库存扣减**：每单都对商品行加锁，热门商品排队。占结账时间的 61%。\n2. **优惠计算**：每次都重新读全部优惠规则，没有缓存。占 18%。\n3. **邮件发送**：在结账请求里同步发，占 9%。应该放到队列。\n\n## 建议\n\n- 库存先在 Redis 里预扣，异步写回数据库（预计 p95 降到 0.9 秒）。\n- 优惠规则缓存 60 秒。\n- 确认邮件改成队列发送。\n\n> 三项都做完后再压一轮，目标是 1,000 个虚拟用户时 p95 小于 2 秒。\n\n## 风险\n\nRedis 预扣如果和数据库对不上，可能超卖。需要每 5 分钟对一次账，对不上的单自动标记给客服。",
+      "title": "Load test plan and results",
+      "md": "Load test plan and results\n\n**Conclusion**: the checkout API handles 4× normal traffic today; the sale is expected to bring 6×, so it is **not enough**. The slowest part is the stock update; with a cache it should reach about 9×.\n\n## Goal\n\nThe sale starts Nov 28, with an expected peak of 1,800 orders a minute, 6× normal (300 orders a minute). Checkout must stay under 2 s at p95, with an error rate under 0.1%.\n\n## Method\n\nk6 simulates shoppers: view 3 product pages, add to cart, check out. Each run lasts 10 minutes, ramping from 100 to 1,000 virtual users.\n\n```\nk6 run --vus 500 --duration 10m checkout.js\n```\n\nThe test environment is set up like production: 4 app servers, one primary and one replica database.\n\n## Results\n\n| Virtual users | Orders/min | Checkout p95 | Errors |\n|---|---|---|---|\n| 100 | 310 | 0.6 s | 0% |\n| 300 | 920 | 1.1 s | 0% |\n| 500 | 1,240 | 1.8 s | 0.02% |\n| 800 | 1,390 | 4.7 s | 1.3% |\n| 1,000 | 1,410 | 8.2 s | 6.8% |\n\nAbove 500 virtual users p95 slows down sharply; at 800 errors start, all of them database lock wait timeouts.\n\n## Bottlenecks\n\n1. **Stock update**: every order locks the product's row, so popular products queue up. 61% of checkout time.\n2. **Discounts**: every checkout reads all discount rules again, with no cache. 18%.\n3. **Email**: sent synchronously inside the checkout request. 9%. It belongs in a queue.\n\n## Recommendations\n\n- Reserve stock in Redis first and write it back to the database asynchronously (p95 expected to drop to 0.9 s).\n- Cache discount rules for 60 seconds.\n- Send confirmation emails from a queue.\n\n> Once all three are done, run another round; the goal is p95 under 2 s at 1,000 virtual users.\n\n## Risks\n\nIf the Redis reservations drift from the database, we could oversell. Reconcile every 5 minutes and flag mismatched orders for support automatically.",
       "t0": "2026-10-20T09:55:10-07:00",
       "t1": "2026-10-20T09:55:10-07:00",
       "by": "codex",
@@ -2926,39 +3167,39 @@
       "fmt": "md",
       "blocks": [
        {
-        "key": "ff8ebf7c11",
+        "key": "fa809130d5",
         "kind": "para",
-        "text": "压测方案和结果",
+        "text": "Load test plan and results",
         "comments": []
        },
        {
-        "key": "6cdf696cf8",
+        "key": "45f5bfb5ef",
         "kind": "para",
-        "text": "**结论**：现在的结账接口能扛平时 4 倍的流量，大促预计 6 倍，**不够**。最慢的是库存扣减，加缓存后预计能到 9 倍。",
+        "text": "**Conclusion**: the checkout API handles 4× normal traffic today; the sale is expected to bring 6×, so it is **not enough**. The slowest part is the stock update; with a cache it should reach about 9×.",
         "comments": []
        },
        {
-        "key": "945a95747a",
+        "key": "3b88cb7069",
         "kind": "heading",
-        "text": "## 目标",
+        "text": "## Goal",
         "comments": []
        },
        {
-        "key": "a2182c48ee",
+        "key": "a45a9287a1",
         "kind": "para",
-        "text": "11 月 28 日大促，预计峰值每分钟 1,800 单，是平时（300 单/分钟）的 6 倍。要求结账接口 p95 小于 2 秒，错误率小于 0.1%。",
+        "text": "The sale starts Nov 28, with an expected peak of 1,800 orders a minute, 6× normal (300 orders a minute). Checkout must stay under 2 s at p95, with an error rate under 0.1%.",
         "comments": []
        },
        {
-        "key": "dd242c5ea0",
+        "key": "ae518c901a",
         "kind": "heading",
-        "text": "## 方法",
+        "text": "## Method",
         "comments": []
        },
        {
-        "key": "eac819b401",
+        "key": "b55979e5fb",
         "kind": "para",
-        "text": "用 k6 模拟顾客：浏览 3 个商品页、加购物车、结账。每轮 10 分钟，虚拟用户从 100 加到 1,000。",
+        "text": "k6 simulates shoppers: view 3 product pages, add to cart, check out. Each run lasts 10 minutes, ramping from 100 to 1,000 virtual users.",
         "comments": []
        },
        {
@@ -2968,69 +3209,69 @@
         "comments": []
        },
        {
-        "key": "ea83bb48ae",
+        "key": "60cf13adbc",
         "kind": "para",
-        "text": "测试环境和生产一样配置：4 台应用服务器，1 主 1 从数据库。",
+        "text": "The test environment is set up like production: 4 app servers, one primary and one replica database.",
         "comments": []
        },
        {
-        "key": "f323214de2",
+        "key": "bd79c905c5",
         "kind": "heading",
-        "text": "## 结果",
+        "text": "## Results",
         "comments": []
        },
        {
-        "key": "2464acf35b",
+        "key": "3c40109b6c",
         "kind": "table",
-        "text": "| 虚拟用户 | 每分钟订单 | p95 结账 | 错误率 |\n|---|---|---|---|\n| 100 | 310 | 0.6 s | 0% |\n| 300 | 920 | 1.1 s | 0% |\n| 500 | 1,240 | 1.8 s | 0.02% |\n| 800 | 1,390 | 4.7 s | 1.3% |\n| 1,000 | 1,410 | 8.2 s | 6.8% |",
+        "text": "| Virtual users | Orders/min | Checkout p95 | Errors |\n|---|---|---|---|\n| 100 | 310 | 0.6 s | 0% |\n| 300 | 920 | 1.1 s | 0% |\n| 500 | 1,240 | 1.8 s | 0.02% |\n| 800 | 1,390 | 4.7 s | 1.3% |\n| 1,000 | 1,410 | 8.2 s | 6.8% |",
         "comments": []
        },
        {
-        "key": "b1ab950b69",
+        "key": "684367027d",
         "kind": "para",
-        "text": "500 个虚拟用户以上，p95 明显变慢；800 个时开始出错，错误都是数据库锁等待超时。",
+        "text": "Above 500 virtual users p95 slows down sharply; at 800 errors start, all of them database lock wait timeouts.",
         "comments": []
        },
        {
-        "key": "237c083432",
+        "key": "1a9e8e9d57",
         "kind": "heading",
-        "text": "## 瓶颈",
+        "text": "## Bottlenecks",
         "comments": []
        },
        {
-        "key": "169610cf28",
+        "key": "a9d27d1163",
         "kind": "list",
-        "text": "1. **库存扣减**：每单都对商品行加锁，热门商品排队。占结账时间的 61%。\n2. **优惠计算**：每次都重新读全部优惠规则，没有缓存。占 18%。\n3. **邮件发送**：在结账请求里同步发，占 9%。应该放到队列。",
+        "text": "1. **Stock update**: every order locks the product's row, so popular products queue up. 61% of checkout time.\n2. **Discounts**: every checkout reads all discount rules again, with no cache. 18%.\n3. **Email**: sent synchronously inside the checkout request. 9%. It belongs in a queue.",
         "comments": []
        },
        {
-        "key": "00ca6585c8",
+        "key": "d45c6bd55a",
         "kind": "heading",
-        "text": "## 建议",
+        "text": "## Recommendations",
         "comments": []
        },
        {
-        "key": "77bb453fc9",
+        "key": "bf303df3ac",
         "kind": "list",
-        "text": "- 库存先在 Redis 里预扣，异步写回数据库（预计 p95 降到 0.9 秒）。\n- 优惠规则缓存 60 秒。\n- 确认邮件改成队列发送。",
+        "text": "- Reserve stock in Redis first and write it back to the database asynchronously (p95 expected to drop to 0.9 s).\n- Cache discount rules for 60 seconds.\n- Send confirmation emails from a queue.",
         "comments": []
        },
        {
-        "key": "5d6d7fb709",
+        "key": "88e68e1762",
         "kind": "quote",
-        "text": "> 三项都做完后再压一轮，目标是 1,000 个虚拟用户时 p95 小于 2 秒。",
+        "text": "> Once all three are done, run another round; the goal is p95 under 2 s at 1,000 virtual users.",
         "comments": []
        },
        {
-        "key": "42f87f37da",
+        "key": "ee237ffdf6",
         "kind": "heading",
-        "text": "## 风险",
+        "text": "## Risks",
         "comments": []
        },
        {
-        "key": "d6fa816342",
+        "key": "d93697eed3",
         "kind": "para",
-        "text": "Redis 预扣如果和数据库对不上，可能超卖。需要每 5 分钟对一次账，对不上的单自动标记给客服。",
+        "text": "If the Redis reservations drift from the database, we could oversell. Reconcile every 5 minutes and flag mismatched orders for support automatically.",
         "comments": []
        }
       ],
@@ -3042,8 +3283,8 @@
      {
       "d": 4,
       "n": 9,
-      "title": "西班牙语翻译计划",
-      "md": "西班牙语翻译计划\n\n先翻译西班牙语，法语下个季度再说。勾选第一版要包含的部分。\n\n- [ ] 商品页（标题、描述、尺码表）\n- [ ] 结账流程\n- [ ] 订单邮件\n- [ ] 帮助中心（42 篇文章）\n\n预计：商品页用机器翻译加人工校对，3 天；其余每部分 1–2 天。",
+      "title": "Spanish translation plan",
+      "md": "Spanish translation plan\n\nSpanish first; French can wait until next quarter. Tick the parts the first version should include.\n\n- [ ] Product pages (titles, descriptions, size charts)\n- [ ] Checkout\n- [ ] Order emails\n- [ ] Help center (42 articles)\n\nEstimate: product pages by machine translation plus human review, 3 days; the rest 1–2 days each.",
       "t0": "2026-10-23T05:55:10-07:00",
       "t1": "2026-10-23T05:55:10-07:00",
       "by": "codex",
@@ -3051,27 +3292,27 @@
       "fmt": "md",
       "blocks": [
        {
-        "key": "f08d7b8acb",
+        "key": "e3b46e9b8b",
         "kind": "para",
-        "text": "西班牙语翻译计划",
+        "text": "Spanish translation plan",
         "comments": []
        },
        {
-        "key": "411dd314cc",
+        "key": "281b9e79a1",
         "kind": "para",
-        "text": "先翻译西班牙语，法语下个季度再说。勾选第一版要包含的部分。",
+        "text": "Spanish first; French can wait until next quarter. Tick the parts the first version should include.",
         "comments": []
        },
        {
-        "key": "f32cdd5603",
+        "key": "23f2b8de3d",
         "kind": "list",
-        "text": "- [ ] 商品页（标题、描述、尺码表）\n- [ ] 结账流程\n- [ ] 订单邮件\n- [ ] 帮助中心（42 篇文章）",
+        "text": "- [ ] Product pages (titles, descriptions, size charts)\n- [ ] Checkout\n- [ ] Order emails\n- [ ] Help center (42 articles)",
         "comments": []
        },
        {
-        "key": "f15927ef58",
+        "key": "631b364451",
         "kind": "para",
-        "text": "预计：商品页用机器翻译加人工校对，3 天；其余每部分 1–2 天。",
+        "text": "Estimate: product pages by machine translation plus human review, 3 days; the rest 1–2 days each.",
         "comments": []
        }
       ],
@@ -3087,7 +3328,7 @@
         "id": 271,
         "by": "claude-code",
         "t": "2026-10-23T11:50:10-07:00",
-        "why": "改到结账流程的，上线前先在真 iPhone Safari 上测一遍",
+        "why": "Checkout changes are tested on a real iPhone in Safari before they ship",
         "state": "approved",
         "on": 1,
         "comments": [],
@@ -3097,12 +3338,12 @@
         "id": 284,
         "by": "claude-code",
         "t": "2026-10-23T11:53:00-07:00",
-        "why": "B22 和 B02 都只在手机浏览器上出问题，只测 iPhone Safari 不够",
+        "why": "T22 and T02 both broke only in phone browsers; testing iPhone Safari alone is not enough",
         "state": "wait",
         "on": 2,
         "comments": [],
         "ses": "worker",
-        "md": "## 提交说明写清楚对顾客有什么变化\n\n一行，大白话；事项编号放在最后，比如 (T12)。不写“refactor”“fix bug”这种看不出变化的话。\n\n## 新功能先在 5% 的顾客上打开，看一天数据再全量\n\n用 feature flag 控制。打开前在事项里写好要看哪个数字。\n\n## Never log full card numbers or CVV, even in debug mode\n\n## 改到结账流程的，上线前先在真 iPhone Safari 上测一遍\n\n模拟器不算。iPhone Safari 之外，安卓 Chrome 也要走一次完整的下单和付款。测完在事项里贴截图。"
+        "md": "## Commit messages say what changes for customers\n\nOne line, plain words; the task's code at the end, like (B12). No “refactor” or “fix bug” that hides what changed.\n\n## Turn new features on for 5% of customers first; go to everyone after a day of data\n\nUse a feature flag. Before turning it on, write in the task which number to watch.\n\n## Never log full card numbers or CVV, even in debug mode\n\n## Checkout changes are tested on a real iPhone in Safari before they ship\n\nThe simulator doesn't count. Besides iPhone Safari, also go through a full order and payment on Android Chrome. Post screenshots in the task when done."
        }
       ],
       "history": [
@@ -3111,7 +3352,7 @@
         "by": "taska",
         "t0": "2026-10-23T11:50:10-07:00",
         "t": "2026-10-23T11:50:10-07:00",
-        "md": "## 提交说明写清楚对顾客有什么变化\n\n一行，大白话；事项编号放在最后，比如 (T12)。不写“refactor”“fix bug”这种看不出变化的话。\n\n## 新功能先在 5% 的顾客上打开，看一天数据再全量\n\n用 feature flag 控制。打开前在事项里写好要看哪个数字。\n\n## Never log full card numbers or CVV, even in debug mode",
+        "md": "## Commit messages say what changes for customers\n\nOne line, plain words; the task's code at the end, like (B12). No “refactor” or “fix bug” that hides what changed.\n\n## Turn new features on for 5% of customers first; go to everyone after a day of data\n\nUse a feature flag. Before turning it on, write in the task which number to watch.\n\n## Never log full card numbers or CVV, even in debug mode",
         "whys": [
          "Rules moved into one document"
         ],
@@ -3123,9 +3364,9 @@
         "by": "claude-code",
         "t0": "2026-10-23T11:51:00-07:00",
         "t": "2026-10-23T11:51:00-07:00",
-        "md": "## 提交说明写清楚对顾客有什么变化\n\n一行，大白话；事项编号放在最后，比如 (T12)。不写“refactor”“fix bug”这种看不出变化的话。\n\n## 新功能先在 5% 的顾客上打开，看一天数据再全量\n\n用 feature flag 控制。打开前在事项里写好要看哪个数字。\n\n## Never log full card numbers or CVV, even in debug mode\n\n## 改到结账流程的，上线前先在真 iPhone Safari 上测一遍\n\n模拟器不算。测完在事项里贴截图。",
+        "md": "## Commit messages say what changes for customers\n\nOne line, plain words; the task's code at the end, like (B12). No “refactor” or “fix bug” that hides what changed.\n\n## Turn new features on for 5% of customers first; go to everyone after a day of data\n\nUse a feature flag. Before turning it on, write in the task which number to watch.\n\n## Never log full card numbers or CVV, even in debug mode\n\n## Checkout changes are tested on a real iPhone in Safari before they ship\n\nThe simulator doesn't count. Post screenshots in the task when done.",
         "whys": [
-         "改到结账流程的，上线前先在真 iPhone Safari 上测一遍"
+         "Checkout changes are tested on a real iPhone in Safari before they ship"
         ],
         "srcs": [],
         "seq": 281,
@@ -3135,7 +3376,7 @@
       "d": 5,
       "n": 0,
       "title": "Rules",
-      "md": "## 提交说明写清楚对顾客有什么变化\n\n一行，大白话；事项编号放在最后，比如 (T12)。不写“refactor”“fix bug”这种看不出变化的话。\n\n## 新功能先在 5% 的顾客上打开，看一天数据再全量\n\n用 feature flag 控制。打开前在事项里写好要看哪个数字。\n\n## Never log full card numbers or CVV, even in debug mode\n\n## 改到结账流程的，上线前先在真 iPhone Safari 上测一遍\n\n模拟器不算。测完在事项里贴截图。",
+      "md": "## Commit messages say what changes for customers\n\nOne line, plain words; the task's code at the end, like (B12). No “refactor” or “fix bug” that hides what changed.\n\n## Turn new features on for 5% of customers first; go to everyone after a day of data\n\nUse a feature flag. Before turning it on, write in the task which number to watch.\n\n## Never log full card numbers or CVV, even in debug mode\n\n## Checkout changes are tested on a real iPhone in Safari before they ship\n\nThe simulator doesn't count. Post screenshots in the task when done.",
       "t0": "2026-10-23T11:50:10-07:00",
       "t1": "2026-10-23T11:51:00-07:00",
       "by": "claude-code",
@@ -3143,27 +3384,27 @@
       "fmt": "md",
       "blocks": [
        {
-        "key": "ad02e306b1",
+        "key": "4f57f73d3d",
         "kind": "heading",
-        "text": "## 提交说明写清楚对顾客有什么变化",
+        "text": "## Commit messages say what changes for customers",
         "comments": []
        },
        {
-        "key": "a2750d23e5",
+        "key": "9383f9e4cb",
         "kind": "para",
-        "text": "一行，大白话；事项编号放在最后，比如 (T12)。不写“refactor”“fix bug”这种看不出变化的话。",
+        "text": "One line, plain words; the task's code at the end, like (B12). No “refactor” or “fix bug” that hides what changed.",
         "comments": []
        },
        {
-        "key": "c15c9502da",
+        "key": "cb884f61be",
         "kind": "heading",
-        "text": "## 新功能先在 5% 的顾客上打开，看一天数据再全量",
+        "text": "## Turn new features on for 5% of customers first; go to everyone after a day of data",
         "comments": []
        },
        {
-        "key": "0d9cb58d2f",
+        "key": "65a564ee5d",
         "kind": "para",
-        "text": "用 feature flag 控制。打开前在事项里写好要看哪个数字。",
+        "text": "Use a feature flag. Before turning it on, write in the task which number to watch.",
         "comments": []
        },
        {
@@ -3173,15 +3414,15 @@
         "comments": []
        },
        {
-        "key": "97d8403b9b",
+        "key": "6c24530646",
         "kind": "heading",
-        "text": "## 改到结账流程的，上线前先在真 iPhone Safari 上测一遍",
+        "text": "## Checkout changes are tested on a real iPhone in Safari before they ship",
         "comments": []
        },
        {
-        "key": "7fcbb81358",
+        "key": "cf713f5dd7",
         "kind": "para",
-        "text": "模拟器不算。测完在事项里贴截图。",
+        "text": "The simulator doesn't count. Post screenshots in the task when done.",
         "comments": []
        }
       ],
@@ -3195,31 +3436,36 @@
      {
       "f": "f1-voice_0-15.webm",
       "state": "done",
-      "said": "导出订单的时候，我在列表里筛了只看已付款的，结果导出来的 CSV 还是全部订单，几千行。这个要改，导出应该就是我看到的那些。",
-      "tidied": "导出订单的时候，我在列表里筛了只看已付款的，结果导出来的 CSV 还是全部订单，几千行。这个要改，导出应该就是我看到的那些。"
+      "said": "I filtered the orders list to show only paid orders, but the exported CSV still has every order, thousands of rows. Please fix this: the export should be exactly what I see.",
+      "tidied": "I filtered the orders list to show only paid orders, but the exported CSV still has every order, thousands of rows. Please fix this: the export should be exactly what I see."
      },
      {
       "f": "f3-voice_0-07.webm",
       "state": "done",
-      "said": "日期格式用设置里选的那个，不要 ISO 格式，财务那边看不惯。",
-      "tidied": "日期格式用设置里选的那个，不要 ISO 格式，财务那边看不惯。"
+      "said": "Use the date format chosen in Settings, not ISO. Finance isn't used to ISO dates.",
+      "tidied": "Use the date format chosen in Settings, not ISO. Finance isn't used to ISO dates."
      },
      {
       "f": "f7-voice_0-15.webm",
       "state": "done",
-      "said": "手机上导出也要能用，现在在手机上点 Export 没反应。还有手机上订单列表的筛选按钮太小了，老是点到旁边的搜索框，点了好几次才点中。",
-      "tidied": "手机上导出也要能用，现在在手机上点 Export 没反应。还有手机上订单列表的筛选按钮太小了，老是点到旁边的搜索框，点了好几次才点中。"
+      "said": "Export has to work on the phone too; right now tapping Export on the phone does nothing. And the filter button on the phone's orders list is too small, I keep hitting the search box next to it, it takes several tries.",
+      "tidied": "Export has to work on the phone too; right now tapping Export on the phone does nothing. And the filter button on the phone's orders list is too small, I keep hitting the search box next to it, it takes several tries."
      }
     ],
     "project": {
      "slug": "shop",
      "title": "Shop",
+     "icon": "",
      "width": 2,
-     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-oEEAXq/data/shop/taska.db",
+     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-NgnDHy/data/shop/taska.db",
      "organizer": {
       "on": true,
-      "model": "gemini-3.1-pro-preview + gemini-3.8-flash",
-      "busy": []
+      "model": "gemini-4-hydrogen + gemini-3.8-flash",
+      "busy": [],
+      "key": {
+       "from": "",
+       "tail": ""
+      }
      },
      "agents": [
       {
@@ -3292,7 +3538,7 @@
        "id": "r18",
        "t": "2026-10-21T08:55:10-07:00",
        "at": "2026-10-21T08:57:10-07:00",
-       "text": "测试一下，忽略",
+       "text": "Just a test, ignore",
        "files": 0,
        "scope": null,
        "tasks": [],
@@ -3301,32 +3547,36 @@
      ],
      "deleted": [],
      "phone": false,
-     "base": "http://127.0.0.1:59729/p/shop",
-     "key": "vuc3-2vnh",
+     "base": "http://127.0.0.1:63131/p/shop",
+     "key": "g6eu-r5qu",
      "remote": "",
-     "lan": ""
+     "lan": "",
+     "filesCap": "8fe51fbf9248534a4a2e10a6"
     },
     "server": {
-     "page": "index-C_JmIYj_.js",
-     "update": false
+     "page": "da39a3ee5e",
+     "update": false,
+     "dev": false
     }
    },
-   "sent": 362,
-   "at": 373
+   "sent": 352,
+   "at": 359
   },
   {
    "method": "GET",
-   "url": "/p/shop/api/changes?cursor=1a16a1df380.69.284.0&wait=25",
+   "url": "/p/shop/api/changes?cursor=1a16a1df3d6.69.284.0&wait=25",
    "status": 200,
    "json": {
-    "cursor": "1a16a1df380.71.285.0",
+    "cursor": "1a16a1df3d6.71.285.0",
     "full": false,
     "tasks": [
      {
       "n": 7,
       "code": "T07",
-      "type": "task",
-      "title": "选导出的文件格式",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Pick the file format for exports",
       "body": "",
       "pri": "P2",
       "when": "now",
@@ -3346,7 +3596,7 @@
         "id": 260,
         "by": "claude-code",
         "kind": "ask",
-        "text": "导出用哪个格式？CSV 用 Excel 打开中文会乱码，要加 BOM；Excel 格式没有这个问题，但文件大一些。\n- ( ) CSV（加 BOM，Excel 打开不乱码）\n- ( ) Excel（.xlsx）\n- ( ) 两个都提供，导出时选",
+        "text": "Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.\n- ( ) CSV (with a BOM, so Excel opens it cleanly)\n- ( ) Excel (.xlsx)\n- ( ) Both, picked when exporting",
         "t": "2026-10-23T09:25:10-07:00",
         "src": null,
         "files": [],
@@ -3356,7 +3606,7 @@
         "id": 285,
         "by": "you",
         "kind": "say",
-        "text": "✓ 两个都提供，导出时选",
+        "text": "✓ Both, picked when exporting",
         "t": "2026-10-23T11:55:16-07:00",
         "src": "r22",
         "files": []
@@ -3382,7 +3632,7 @@
       "id": "r22",
       "t": "2026-10-23T11:55:16-07:00",
       "by": "you",
-      "text": "✓ 两个都提供，导出时选",
+      "text": "✓ Both, picked when exporting",
       "scope": 7,
       "files": [],
       "acked": true,
@@ -3392,7 +3642,8 @@
       "org": null,
       "seq": 285,
       "v": 0,
-      "kind": "answer"
+      "kind": "answer",
+      "q": "mvlby0rzhr842e1t"
      }
     ],
     "docs": [],
@@ -3406,12 +3657,17 @@
     "project": {
      "slug": "shop",
      "title": "Shop",
+     "icon": "",
      "width": 2,
-     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-oEEAXq/data/shop/taska.db",
+     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-NgnDHy/data/shop/taska.db",
      "organizer": {
       "on": true,
-      "model": "gemini-3.1-pro-preview + gemini-3.8-flash",
-      "busy": []
+      "model": "gemini-4-hydrogen + gemini-3.8-flash",
+      "busy": [],
+      "key": {
+       "from": "",
+       "tail": ""
+      }
      },
      "agents": [
       {
@@ -3484,7 +3740,7 @@
        "id": "r18",
        "t": "2026-10-21T08:55:10-07:00",
        "at": "2026-10-21T08:57:10-07:00",
-       "text": "测试一下，忽略",
+       "text": "Just a test, ignore",
        "files": 0,
        "scope": null,
        "tasks": [],
@@ -3493,22 +3749,34 @@
      ],
      "deleted": [],
      "phone": false,
-     "base": "http://127.0.0.1:59729/p/shop",
-     "key": "vuc3-2vnh",
+     "base": "http://127.0.0.1:63131/p/shop",
+     "key": "g6eu-r5qu",
      "remote": "",
-     "lan": ""
+     "lan": "",
+     "filesCap": "8fe51fbf9248534a4a2e10a6"
     },
     "server": {
-     "page": "index-C_JmIYj_.js",
-     "update": false
+     "page": "da39a3ee5e",
+     "update": false,
+     "dev": false
     }
    },
-   "sent": 394,
-   "at": 5746
+   "sent": 378,
+   "at": 5842
   },
   {
    "method": "POST",
-   "url": "/p/shop/api/commands?cursor=1a16a1df380.69.284.0",
+   "url": "/p/shop/api/page-log",
+   "status": 200,
+   "json": {
+    "ok": true
+   },
+   "sent": 5324,
+   "at": 5328
+  },
+  {
+   "method": "POST",
+   "url": "/p/shop/api/commands?cursor=1a16a1df3d6.69.284.0",
    "status": 200,
    "json": {
     "ok": true,
@@ -3516,14 +3784,16 @@
      "ok r22"
     ],
     "changes": {
-     "cursor": "1a16a1df380.71.285.0",
+     "cursor": "1a16a1df3d6.71.285.0",
      "full": false,
      "tasks": [
       {
        "n": 7,
        "code": "T07",
-       "type": "task",
-       "title": "选导出的文件格式",
+       "tags": [],
+       "group": false,
+       "after": [],
+       "title": "Pick the file format for exports",
        "body": "",
        "pri": "P2",
        "when": "now",
@@ -3543,7 +3813,7 @@
          "id": 260,
          "by": "claude-code",
          "kind": "ask",
-         "text": "导出用哪个格式？CSV 用 Excel 打开中文会乱码，要加 BOM；Excel 格式没有这个问题，但文件大一些。\n- ( ) CSV（加 BOM，Excel 打开不乱码）\n- ( ) Excel（.xlsx）\n- ( ) 两个都提供，导出时选",
+         "text": "Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.\n- ( ) CSV (with a BOM, so Excel opens it cleanly)\n- ( ) Excel (.xlsx)\n- ( ) Both, picked when exporting",
          "t": "2026-10-23T09:25:10-07:00",
          "src": null,
          "files": [],
@@ -3553,7 +3823,7 @@
          "id": 285,
          "by": "you",
          "kind": "say",
-         "text": "✓ 两个都提供，导出时选",
+         "text": "✓ Both, picked when exporting",
          "t": "2026-10-23T11:55:16-07:00",
          "src": "r22",
          "files": []
@@ -3579,7 +3849,7 @@
        "id": "r22",
        "t": "2026-10-23T11:55:16-07:00",
        "by": "you",
-       "text": "✓ 两个都提供，导出时选",
+       "text": "✓ Both, picked when exporting",
        "scope": 7,
        "files": [],
        "acked": true,
@@ -3589,7 +3859,8 @@
        "org": null,
        "seq": 285,
        "v": 0,
-       "kind": "answer"
+       "kind": "answer",
+       "q": "mvlby0rzhr842e1t"
       }
      ],
      "docs": [],
@@ -3603,12 +3874,17 @@
      "project": {
       "slug": "shop",
       "title": "Shop",
+      "icon": "",
       "width": 2,
-      "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-oEEAXq/data/shop/taska.db",
+      "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-NgnDHy/data/shop/taska.db",
       "organizer": {
        "on": true,
-       "model": "gemini-3.1-pro-preview + gemini-3.8-flash",
-       "busy": []
+       "model": "gemini-4-hydrogen + gemini-3.8-flash",
+       "busy": [],
+       "key": {
+        "from": "",
+        "tail": ""
+       }
       },
       "agents": [
        {
@@ -3681,7 +3957,7 @@
         "id": "r18",
         "t": "2026-10-21T08:55:10-07:00",
         "at": "2026-10-21T08:57:10-07:00",
-        "text": "测试一下，忽略",
+        "text": "Just a test, ignore",
         "files": 0,
         "scope": null,
         "tasks": [],
@@ -3690,34 +3966,38 @@
       ],
       "deleted": [],
       "phone": false,
-      "base": "http://127.0.0.1:59729/p/shop",
-      "key": "vuc3-2vnh",
+      "base": "http://127.0.0.1:63131/p/shop",
+      "key": "g6eu-r5qu",
       "remote": "",
-      "lan": ""
+      "lan": "",
+      "filesCap": "8fe51fbf9248534a4a2e10a6"
      },
      "server": {
-      "page": "index-C_JmIYj_.js",
-      "update": false
+      "page": "da39a3ee5e",
+      "update": false,
+      "dev": false
      }
     }
    },
-   "sent": 5721,
-   "at": 5746
+   "sent": 5630,
+   "at": 5841
   },
   {
    "method": "GET",
-   "url": "/p/shop/api/changes?cursor=1a16a1df380.71.285.0&wait=25",
+   "url": "/p/shop/api/changes?cursor=1a16a1df3d6.71.285.0&wait=25",
    "status": 200,
    "json": {
-    "cursor": "1a16a1df380.72.286.0",
+    "cursor": "1a16a1df3d6.72.286.0",
     "full": false,
     "tasks": [
      {
       "n": 3,
       "code": "T03",
-      "type": "task",
-      "title": "写退货政策页（returns policy）",
-      "body": "新的退货规则 11 月 1 日生效：30 天内无理由退货，定制商品除外。页面放在 /returns，结账页和订单邮件里加链接。",
+      "tags": [],
+      "group": false,
+      "after": [],
+      "title": "Write the returns policy page",
+      "body": "The new returns rules start Nov 1: returns for any reason within 30 days, except custom-made items. Put the page at /returns and link it from checkout and the order emails.",
       "pri": "P2",
       "when": "now",
       "status": "done",
@@ -3734,7 +4014,7 @@
         "id": 94,
         "by": "claude-code",
         "kind": "progress",
-        "text": "初稿写好了，在 `docs/returns.md`，包括：30 天无理由退货的条件、退款到账时间（原路退回，3–5 个工作日）、运费谁出（质量问题我们出，其他顾客出）、怎么申请（账户页 › 订单 › 申请退货）。\n还差定制商品的例外条款，要等法务给原文。结账页和订单邮件里的链接已经加好，等页面上线一起发。",
+        "text": "The first draft is in `docs/returns.md`: the terms for 30-day returns, when refunds arrive (to the original payment method, 3–5 business days), who pays shipping (we do for defects, the customer otherwise), and how to ask (Account › Orders › Return items).\nStill missing: the exception for custom-made items; waiting on Legal for the wording. The links in checkout and the order emails are in place and go out with the page.",
         "t": "2026-10-04T07:55:10-07:00",
         "src": null,
         "files": [],
@@ -3744,7 +4024,7 @@
         "id": 283,
         "by": "claude-code",
         "kind": "progress",
-        "text": "退货政策页做好了，法务给的定制商品条款也加上了。\n**结果**：/returns 上线到 staging，结账页和订单确认邮件里都有链接。\n**怎么验证**：打开 staging 的 /returns，再下一个测试订单，看邮件底部的“退货政策”链接。\n**改了什么**：\n- 30 天无理由退货；定制商品（刻字、改尺寸）不退不换，质量问题除外\n- 退款原路退回，3–5 个工作日到账\n- 账户页 › 订单 里加了“申请退货”按钮",
+        "text": "The returns policy page is done, with Legal's wording for custom-made items.\n**Result**: /returns is on staging, linked from checkout and the order confirmation email.\n**How to check**: open /returns on staging, then place a test order and find the “Returns policy” link at the bottom of the email.\n**What changed**:\n- Returns for any reason within 30 days; custom-made items (engraved, resized) can't be returned unless faulty\n- Refunds go to the original payment method within 3–5 business days\n- A “Return items” button under Account › Orders",
         "t": "2026-10-23T11:52:00-07:00",
         "src": null,
         "files": [],
@@ -3778,12 +4058,17 @@
     "project": {
      "slug": "shop",
      "title": "Shop",
+     "icon": "",
      "width": 2,
-     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-oEEAXq/data/shop/taska.db",
+     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-NgnDHy/data/shop/taska.db",
      "organizer": {
       "on": true,
-      "model": "gemini-3.1-pro-preview + gemini-3.8-flash",
-      "busy": []
+      "model": "gemini-4-hydrogen + gemini-3.8-flash",
+      "busy": [],
+      "key": {
+       "from": "",
+       "tail": ""
+      }
      },
      "agents": [
       {
@@ -3856,7 +4141,7 @@
        "id": "r18",
        "t": "2026-10-21T08:55:10-07:00",
        "at": "2026-10-21T08:57:10-07:00",
-       "text": "测试一下，忽略",
+       "text": "Just a test, ignore",
        "files": 0,
        "scope": null,
        "tasks": [],
@@ -3865,22 +4150,34 @@
      ],
      "deleted": [],
      "phone": false,
-     "base": "http://127.0.0.1:59729/p/shop",
-     "key": "vuc3-2vnh",
+     "base": "http://127.0.0.1:63131/p/shop",
+     "key": "g6eu-r5qu",
      "remote": "",
-     "lan": ""
+     "lan": "",
+     "filesCap": "8fe51fbf9248534a4a2e10a6"
     },
     "server": {
-     "page": "index-C_JmIYj_.js",
-     "update": false
+     "page": "da39a3ee5e",
+     "update": false,
+     "dev": false
     }
    },
-   "sent": 5749,
-   "at": 11698
+   "sent": 5852,
+   "at": 11607
   },
   {
    "method": "POST",
-   "url": "/p/shop/api/commands?cursor=1a16a1df380.71.285.0",
+   "url": "/p/shop/api/page-log",
+   "status": 200,
+   "json": {
+    "ok": true
+   },
+   "sent": 10326,
+   "at": 10327
+  },
+  {
+   "method": "POST",
+   "url": "/p/shop/api/commands?cursor=1a16a1df3d6.71.285.0",
    "status": 200,
    "json": {
     "ok": true,
@@ -3888,15 +4185,17 @@
      "ok T03 status=done"
     ],
     "changes": {
-     "cursor": "1a16a1df380.72.286.0",
+     "cursor": "1a16a1df3d6.72.286.0",
      "full": false,
      "tasks": [
       {
        "n": 3,
        "code": "T03",
-       "type": "task",
-       "title": "写退货政策页（returns policy）",
-       "body": "新的退货规则 11 月 1 日生效：30 天内无理由退货，定制商品除外。页面放在 /returns，结账页和订单邮件里加链接。",
+       "tags": [],
+       "group": false,
+       "after": [],
+       "title": "Write the returns policy page",
+       "body": "The new returns rules start Nov 1: returns for any reason within 30 days, except custom-made items. Put the page at /returns and link it from checkout and the order emails.",
        "pri": "P2",
        "when": "now",
        "status": "done",
@@ -3913,7 +4212,7 @@
          "id": 94,
          "by": "claude-code",
          "kind": "progress",
-         "text": "初稿写好了，在 `docs/returns.md`，包括：30 天无理由退货的条件、退款到账时间（原路退回，3–5 个工作日）、运费谁出（质量问题我们出，其他顾客出）、怎么申请（账户页 › 订单 › 申请退货）。\n还差定制商品的例外条款，要等法务给原文。结账页和订单邮件里的链接已经加好，等页面上线一起发。",
+         "text": "The first draft is in `docs/returns.md`: the terms for 30-day returns, when refunds arrive (to the original payment method, 3–5 business days), who pays shipping (we do for defects, the customer otherwise), and how to ask (Account › Orders › Return items).\nStill missing: the exception for custom-made items; waiting on Legal for the wording. The links in checkout and the order emails are in place and go out with the page.",
          "t": "2026-10-04T07:55:10-07:00",
          "src": null,
          "files": [],
@@ -3923,7 +4222,7 @@
          "id": 283,
          "by": "claude-code",
          "kind": "progress",
-         "text": "退货政策页做好了，法务给的定制商品条款也加上了。\n**结果**：/returns 上线到 staging，结账页和订单确认邮件里都有链接。\n**怎么验证**：打开 staging 的 /returns，再下一个测试订单，看邮件底部的“退货政策”链接。\n**改了什么**：\n- 30 天无理由退货；定制商品（刻字、改尺寸）不退不换，质量问题除外\n- 退款原路退回，3–5 个工作日到账\n- 账户页 › 订单 里加了“申请退货”按钮",
+         "text": "The returns policy page is done, with Legal's wording for custom-made items.\n**Result**: /returns is on staging, linked from checkout and the order confirmation email.\n**How to check**: open /returns on staging, then place a test order and find the “Returns policy” link at the bottom of the email.\n**What changed**:\n- Returns for any reason within 30 days; custom-made items (engraved, resized) can't be returned unless faulty\n- Refunds go to the original payment method within 3–5 business days\n- A “Return items” button under Account › Orders",
          "t": "2026-10-23T11:52:00-07:00",
          "src": null,
          "files": [],
@@ -3957,12 +4256,17 @@
      "project": {
       "slug": "shop",
       "title": "Shop",
+      "icon": "",
       "width": 2,
-      "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-oEEAXq/data/shop/taska.db",
+      "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-NgnDHy/data/shop/taska.db",
       "organizer": {
        "on": true,
-       "model": "gemini-3.1-pro-preview + gemini-3.8-flash",
-       "busy": []
+       "model": "gemini-4-hydrogen + gemini-3.8-flash",
+       "busy": [],
+       "key": {
+        "from": "",
+        "tail": ""
+       }
       },
       "agents": [
        {
@@ -4035,7 +4339,7 @@
         "id": "r18",
         "t": "2026-10-21T08:55:10-07:00",
         "at": "2026-10-21T08:57:10-07:00",
-        "text": "测试一下，忽略",
+        "text": "Just a test, ignore",
         "files": 0,
         "scope": null,
         "tasks": [],
@@ -4044,19 +4348,21 @@
       ],
       "deleted": [],
       "phone": false,
-      "base": "http://127.0.0.1:59729/p/shop",
-      "key": "vuc3-2vnh",
+      "base": "http://127.0.0.1:63131/p/shop",
+      "key": "g6eu-r5qu",
       "remote": "",
-      "lan": ""
+      "lan": "",
+      "filesCap": "8fe51fbf9248534a4a2e10a6"
      },
      "server": {
-      "page": "index-C_JmIYj_.js",
-      "update": false
+      "page": "da39a3ee5e",
+      "update": false,
+      "dev": false
      }
     }
    },
-   "sent": 11691,
-   "at": 11698
+   "sent": 11596,
+   "at": 11607
   }
  ]
 }
