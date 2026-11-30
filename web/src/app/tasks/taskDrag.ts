@@ -4,7 +4,7 @@
 
 import { closed, dropOn } from '../../model/tasks'
 import { codeOf, type ProjectModel } from '../../model/project'
-import type { DragStore } from '../../stores/drag'
+import type { DragState, DragStore } from '../../stores/drag'
 import type { TaskActions } from './taskActions'
 import type { Moves } from './moves'
 
@@ -33,15 +33,18 @@ export class TaskDrag {
     return codeOf(m, n)
   }
 
-  /** Over a row (`t`, at `y` from its top 0 to its bottom 1; `below`: the task drawn just under it) or over no row
-   * (`t` null). -> it can go there */
-  over(t: number | null, y: number, below: number | null = null): boolean {
+  /** Over a row (`t`, at `y` from its top 0 to its bottom 1; `below`: the task drawn just under it; `under`: the task
+   * it is drawn under, none at the left edge) or over no row (`t` null). -> it can go there */
+  over(t: number | null, y: number, below: number | null = null, under: number | null = null): boolean {
     const { n } = this.d.store.getState()
     const m = this.d.model()
     if (n == null || !m) return false
-    const at = dropOn(m.byN, n, t, y, this.d.ordered(), below)
+    const on = dropOn(m.byN, n, t, y, this.d.ordered(), below)
+    // beside a row, it goes under what that row is drawn under (T913: not a parent the list hides); before the subtask
+    // drawn under row `t`, under `t`
+    const at: DragState['at'] = on && (on.how === 'before' || on.how === 'after') ? { ...on, under: on.n === t ? under : t } : on
     const was = this.d.store.getState().at
-    if (was?.n !== at?.n || was?.how !== at?.how) this.d.store.getState().set({ at, project: null })
+    if (was?.n !== at?.n || was?.how !== at?.how || was?.under !== at?.under) this.d.store.getState().set({ at, project: null })
     return !!at
   }
 
@@ -61,7 +64,7 @@ export class TaskDrag {
     if (!at) return
     if (at.how === 'into') return void this.d.tasks.change(n, 'parent', at.n)
     if (at.how === 'out') return void this.d.tasks.change(n, 'parent', null)
-    void this.d.tasks.reorder(n, at.n as number, at.how === 'after')
+    void this.d.tasks.reorder(n, at.n as number, at.how === 'after', at.under ?? null)
   }
 
   end(): void {

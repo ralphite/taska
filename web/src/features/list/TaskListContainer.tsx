@@ -15,7 +15,7 @@ import { EmptyList, TaskList, type DrawnRow, type ListEvents } from './TaskList'
 import { SelBar } from './SelBar'
 import { FiltersButton } from './Filters'
 import { drawRows, listViews } from './drawRows'
-import { heldMark, heldRows, listBody, type Row } from './rows'
+import { drawnParent, heldMark, heldRows, listBody, type Row } from './rows'
 
 /** the list marks no words: searching is the search page's and dialog's (r1092, T689 #2) */
 const NO_WORDS: string[] = []
@@ -120,7 +120,7 @@ export function TaskListContainer({ route }: { route: ProjectRoute }) {
     archiveAll: () => m && app.tasks.archiveAll(visible(m.tasks, route.tab, route.list).filter((it) => !it.archived && closed(it.status)).map((it) => it.n)),
     ownView: (i) => app.views.show(i),
     dragStart: (n) => app.taskDrag.start(n),
-    dragOver: (n, y, below) => app.taskDrag.over(n, y, below),
+    dragOver: (n, y, below) => app.taskDrag.over(n, y, below, n == null ? null : drawnParent(rows, n)),
     drop: () => app.taskDrag.drop(),
     dragEnd: () => app.taskDrag.end(),
     ownMenu: (i, x, y) => app.sheets.open({ kind: 'view-menu', i }, { pop: true, focus: false, at: { x, y } }),

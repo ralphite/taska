@@ -2,7 +2,8 @@
 // near another's top or bottom it goes before or after it, over the middle it goes under it.
 import { describe, expect, test } from 'vitest'
 import { task } from '../stories/fixtures'
-import { dropOn, ranksFor } from './tasks'
+import { dropOn } from './tasks'
+import { beside } from './order'
 import { inWorkOrder } from './visible'
 import { NO_FILTERS } from './route'
 
@@ -29,8 +30,8 @@ describe('putting tasks in order by dragging', () => {
   })
 
   test('the ranks put it there in its group, the others keeping their order', () => {
-    const ranks = ranksFor(all, byN, 2, 1, false)
-    const order = [...ranks].sort((x, y) => x.rank - y.rank).map((p) => p.n)
+    const ranks = beside(all, b, a, false)
+    const order = [...ranks].sort((x, y) => x[1] - y[1]).map((p) => p[0])
     expect(order).toEqual([2, 1, 3])
   })
 })

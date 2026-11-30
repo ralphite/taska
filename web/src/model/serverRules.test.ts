@@ -3,10 +3,11 @@
 // domain/vocab.py (model/vocab.gen.ts).
 
 import { describe, expect, it as test } from 'vitest'
-import { closed, heldTasks, queueHead, queueOrder, userWord } from './tasks'
+import { closed, heldTasks, queueHead, userWord } from './tasks'
+import { queue } from './order'
 import { needsYou } from './needStates'
 import { NEEDS, NEXT, QUEUE, USER_WORDS } from './ruleCases.gen'
-import type { Input, Task } from './types'
+import type { Input } from './types'
 import { CLOSED, STATUSES } from './vocab.gen'
 
 describe("the server's rules, on the server's cases", () => {
@@ -22,11 +23,8 @@ describe("the server's rules, on the server's cases", () => {
     for (const c of USER_WORDS) expect(userWord(c), JSON.stringify(c)).toBe(c.user)
   })
 
-  test('the order agents take the work (queue_order)', () => {
-    for (const c of QUEUE) {
-      const now = c.tasks.filter((it: Task) => it.when === 'now')
-      expect(queueOrder(now).map((it) => it.n)).toEqual(c.order)
-    }
+  test('the order agents take the work (domain/order.py queue): in progress first, then the tree the list draws', () => {
+    for (const c of QUEUE) expect(queue(c.tasks, c.tasks).map((it) => it.n)).toEqual(c.order)
   })
 
   test('the task /next hands out next (next_work): replied on, held for a voice note, the queue', () => {

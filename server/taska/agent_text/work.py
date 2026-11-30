@@ -2,7 +2,7 @@
 T888), then a document's unanswered comments (not a document's another session was given or is on the task of,
 T892), then the tasks the user replied on while an agent is working on them (held for the session it is given to, as
 a queue task is: T909, two sessions were both given one reply and each did the work)
-(in progress), then what another session wrote for it, then the queue (doing first, then by priority, oldest first; subtasks before their parent), skipping what another session
+(in progress), then what another session wrote for it, then the queue (in progress first, then as the list orders the project's tree: domain/order), skipping what another session
 holds and what was left in progress for days with nobody on it (T898: the user looks at it first). Any other task the user replied on (open, proposed, a question answered) waits its turn by priority (T606,
 Yadong's choice): it comes before the queue's next task only when that one is not in progress and is no more
 urgent."""
@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Tuple
 
-from ..domain import history, holds, rules
+from ..domain import history, holds, order, rules
 from ..domain.model import Doc, Input, Task, Message
 from ..domain.state import ident
 from ..domain.vocab import CLOSED
@@ -155,7 +155,7 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
     if left:  # T898 (r1526): in progress for days with nobody on it: the user looks at it first
         out.append("stuck, the user decides (skip): " + " ".join(st.code(i.n) for i in left))
         head = "\n".join(out)
-    queue = rules.queue_order([i for i in work if all(i is not b for b, _ in blocked) and all(i is not x for x in left)])
+    queue = order.queue(st, [i for i in work if all(i is not b for b, _ in blocked) and all(i is not x for x in left)])
     if me:  # what another session is on is theirs; each gets its own next task
         others += [(i, c[0]) for i in queue for c in [asker.holder(i)] if c and c[0] != me and all(i is not x for x, _ in others)]
         queue = [i for i in queue if all(i is not x for x, _ in others)]
@@ -168,7 +168,7 @@ def next_work(rd: Reading, project_name: str, gone: bool, asker: Asker) -> Work:
     if queue:
         it = queue[0]
         waited = f": {' '.join(st.code(n) for n in it.after)} it waited for {'is' if len(it.after) == 1 else 'are'} done" if it.after else ""
-        return Work(f"{head}\nnext {st.code(it.n)}{waited} ({len(queue)} in queue: doing first, then P0→P3, oldest first)\n"
+        return Work(f"{head}\nnext {st.code(it.n)}{waited} ({len(queue)} in queue: in progress first, then the list's order)\n"
                     + card(rd, it), True, given=it.n, claim=(it.n, me) if me else None)
     end = "nothing to do now. End your turn (Claude Code: with the background wait from /agent running; never wait, poll or set a timer in the foreground)."
     if asker.who and asker.who.startswith("claude"):

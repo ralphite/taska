@@ -82,6 +82,18 @@ function tree(group: Task[], st: ListState, opts: { needs?: boolean; hidden?: Ma
   return out
 }
 
+/** The task row `n` is drawn under (the nearest row above it one step to the left), none for a row at the left edge. */
+export function drawnParent(rows: readonly Row[], n: number): number | null {
+  const i = rows.findIndex((r) => (r.kind === 'task' || r.kind === 'needs') && r.it.n === n)
+  const r = rows[i]
+  if (!r || (r.kind !== 'task' && r.kind !== 'needs') || r.depth === 0) return null
+  for (let k = i - 1; k >= 0; k--) {
+    const up = rows[k]
+    if ((up.kind === 'task' || up.kind === 'needs') && up.depth < r.depth) return up.it.n
+  }
+  return null
+}
+
 /** While a row you acted on holds still, the list keeps the rows it had, each showing its task as it is now. A row you
  * acted on that no longer belongs in the list, or no longer waits on you, stays the row it was, its title struck and
  * its button saying what you did: same place, same height, nothing jumps (T699). A Needs-you row someone else

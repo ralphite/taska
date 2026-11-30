@@ -7,7 +7,7 @@ web/src/model/vocab.gen.ts, which the page imports instead of lists of its own.
   (model/commands.ts), and the project after the server ran them. model/optimistic.test.ts holds each preview to it.
 - NEEDS: tasks in every status, asked or not, answered or not, archived or not, and whether they need you
   (domain/rules.py needs_you). USER_WORDS: messages by everyone, of every kind, and whether they are the user's
-  words (user_word). QUEUE: tasks and the order agents take them (queue_order). NEXT: projects and the task /next
+  words (user_word). QUEUE: tasks and the order agents take them (domain/order.py queue). NEXT: projects and the task /next
   hands out next (agent_text/work.py next_work), with the inputs whose voice notes are still being worked out.
   model/rules.test.ts holds the page's rules to them.
 
@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(ROOT, "server"))
 
 from taska.agent_text.render import Reading  # noqa: E402
 from taska.agent_text.work import Asker, next_work  # noqa: E402
-from taska.domain import rules, vocab  # noqa: E402
+from taska.domain import order as domain_order, rules, vocab  # noqa: E402
 from taska.domain.model import Message  # noqa: E402
 from taska.page_api import views  # noqa: E402
 from taska.services import project as project_module  # noqa: E402
@@ -106,6 +106,10 @@ def _effects() -> List[Tuple[str, Seed, Callable[[Place, Any], List[Dict[str, An
     def three(x: Place) -> None:
         x.you(task("One"), task("Two"), task("Three"))
 
+    def placed(x: Place) -> None:  # you dragged a P0 and a P1 into order; a P3 and a P1 you never placed
+        x.you(task("Urgent", pri="P0"), task("Soon", pri="P1"), task("Some day", pri="P3"), task("Also soon", pri="P1"))
+        x.you({"op": "move", "ref": "T2", "to": "T1", "after": True})
+
     def input_with_task(x: Place) -> None:
         x.you({"op": "input", "text": "Export to Excel"})
         x.run("org", {"op": "new", "title": "Export to Excel"}, src="r1")
@@ -154,8 +158,23 @@ def _effects() -> List[Tuple[str, Seed, Callable[[Place, Any], List[Dict[str, An
          lambda x, _: [{"op": "set", "ref": "T2", "f": {"parent": "1"}}, {"op": "set", "ref": "T3", "f": {"parent": "T2"}},
                        {"op": "set", "ref": "T2", "f": {"parent": "none"}}]),
         ("next in its priority, and back in order", three,
-         lambda x, _: [{"op": "set", "ref": "T1", "f": {"rank": -100}}, {"op": "set", "ref": "T2", "f": {"rank": -50}},
+         lambda x, _: [{"op": "move", "ref": "T3", "first": True}, {"op": "move", "ref": "T2", "first": True},
                        {"op": "set", "ref": "T2", "f": {"rank": None}}]),
+        ("next in its priority, after the more urgent ones you placed (T913: never before them)", placed,
+         lambda x, _: [{"op": "move", "ref": "T4", "first": True}]),
+        ("a subtask next: its parent goes first too", lambda x: (family(x), x.you(task("Fix the gate", pri="P0"))),
+         lambda x, _: [{"op": "move", "ref": "T2", "first": True}]),
+        ("before another task: the group numbered again", three, lambda x, _: [{"op": "move", "ref": "T3", "to": "T1"}]),
+        ("beside a subtask: under its parent (T911)", lambda x: (family(x), x.you(task("Sand it"))),
+         lambda x, _: [{"op": "move", "ref": "T4", "to": "T2", "after": True}]),
+        ("beside a subtask drawn on its own (its parent hidden): on its own, as the list drew it",
+         lambda x: (family(x), x.you(task("Sand it"))),
+         lambda x, _: [{"op": "move", "ref": "T4", "to": "T2", "parent": None}]),
+        ("a subtask beside a task on its own: out from under its parent", lambda x: (family(x), x.you(task("Sand it"))),
+         lambda x, _: [{"op": "move", "ref": "T2", "to": "T4"}]),
+        ("a move put back", three,
+         lambda x, _: [{"op": "move", "ref": "T3", "to": "T1"},
+                       {"op": "move", "ref": "T3", "back": {"T1": None, "T2": None, "T3": None}}]),
         ("archiving many: the finished ones, with their finished subtasks",
          lambda x: (done_family(x), x.you(task("Open one"), task("Done one")), x.you({"op": "set", "ref": "T5", "f": {"status": "done"}})),
          lambda x, _: [{"op": "archive", "refs": ["T1", "T4", "T5"], "on": True}]),
@@ -255,22 +274,26 @@ def user_words() -> List[Dict[str, Any]]:
 
 
 def queue(ws: Workspace) -> List[Dict[str, Any]]:
-    """Tasks in progress or not, placed by you (rank) or not, by priority: the order agents take them."""
+    """Tasks in progress or not, placed by you (rank) or not, by priority, under a parent or not: the order agents
+    take them."""
     out: List[Dict[str, Any]] = []
     for i, rows in enumerate([
         [("P2", None, False), ("P1", None, False), ("P2", None, True), ("P3", 1, False), ("P0", None, False)],
         [("P1", -5, False), ("P1", None, False), ("P0", None, False), ("P2", -9, False), ("P3", None, False), ("P1", 3, False)],
         [("P2", 2, True), ("P0", None, True), ("P1", 1, False), ("P1", None, False), ("P1", 1, True)],
+        # T913: the list is a tree, and agents take the work as it lists it: a parent's subtasks under it
+        [("P2", None, False), ("P0", None, False, 1), ("P1", None, False), ("P3", None, False, 1), ("P1", 0, False, 3)],
+        [("P1", 1, False), ("P3", 0, False, 1), ("P0", None, False), ("P2", None, True, 1), ("P0", None, False, 3)],
     ]):
         x = Place(ws, f"queue-{i}")
-        for k, (pri, rank, doing) in enumerate(rows, 1):
-            x.you(task(f"Task {k}", pri=pri))
+        for k, (pri, rank, doing, *up) in enumerate(rows, 1):
+            x.you(task(f"Task {k}", pri=pri, **({"parent": str(up[0])} if up else {})))
             if rank is not None:
                 x.you({"op": "set", "ref": str(k), "f": {"rank": rank}})
             if doing:
                 x.agent({"op": "set", "ref": str(k), "f": {"status": "doing"}})
         with x.p.lock:
-            order = [it.n for it in rules.queue_order(list(x.p.state.tasks.values()))]
+            order = [it.n for it in domain_order.queue(x.p.state, list(x.p.state.tasks.values()))]
         out.append({"tasks": _views(x), "order": order})
     return out
 
@@ -396,7 +419,7 @@ def render() -> Tuple[str, str]:
         "export interface NeedsCase {\n  tasks: Task[]\n  needs: Record<string, boolean>\n}\n\n"
         "/** A message, and whether it is the user's own words (user_word). */\n"
         "export interface UserWordCase {\n  by: string\n  kind: Kind\n  src: string | null\n  user: boolean\n}\n\n"
-        "/** Tasks, and the order agents take them (queue_order). */\n"
+        "/** Tasks, and the order agents take them (domain/order.py queue). */\n"
         "export interface QueueCase {\n  tasks: Task[]\n  order: number[]\n}\n\n"
         "/** A project, the inputs whose voice notes are still being worked out, and the task /next hands out next. */\n"
         "export interface NextCase {\n  tasks: Task[]\n  inputs: Input[]\n  held: string[]\n  next: number | null\n}\n\n"

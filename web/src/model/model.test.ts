@@ -3,7 +3,8 @@
 
 import { describe, expect, it as test } from 'vitest'
 import { input, task, message, modelOf, projectFacts } from '../stories/fixtures'
-import { queueHead, queueOrder } from './tasks'
+import { queueHead } from './tasks'
+import { flat } from './order'
 import { needsYou } from './needStates'
 import { merge, patched, project } from './project'
 import { inputOf, inputPath, NO_FILTERS, parseRoute, projectPath } from './route'
@@ -79,7 +80,7 @@ describe('what needs you and the queue', () => {
       task({ n: 4, pri: 'P0', when: 'later' }),
       task({ n: 5, pri: 'P3', rank: 1 }),
     ]
-    expect(queueOrder(tasks).map((x) => x.n)).toEqual([3, 2, 1, 5, 4])
+    expect(flat(tasks).map((x) => x.n)).toEqual([3, 2, 1, 5, 4])
     expect(queueHead(tasks)).toBe(2)
   })
 })

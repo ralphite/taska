@@ -2109,18 +2109,14 @@ export const EFFECTS: EffectCase[] = [
   },
   "commands": [
    {
-    "op": "set",
-    "ref": "T1",
-    "f": {
-     "rank": -100
-    }
+    "op": "move",
+    "ref": "T3",
+    "first": true
    },
    {
-    "op": "set",
+    "op": "move",
     "ref": "T2",
-    "f": {
-     "rank": -50
-    }
+    "first": true
    },
    {
     "op": "set",
@@ -2153,8 +2149,1775 @@ export const EFFECTS: EffectCase[] = [
      "by": "you",
      "thread": [],
      "wait": null,
+     "talked": false
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Two",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Three",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
      "talked": false,
-     "rank": -100.0
+     "rank": 0.0
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 6,
+     "n": 2,
+     "f": {
+      "rank": null
+     },
+     "was": {
+      "rank": -1.0
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "rank": 0.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  }
+ },
+ {
+  "name": "next in its priority, after the more urgent ones you placed (T913: never before them)",
+  "before": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Urgent",
+     "body": "",
+     "pri": "P0",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 0.0
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Soon",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 1.0
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Some day",
+     "body": "",
+     "pri": "P3",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 3.0
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Also soon",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 2.0
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 8,
+     "n": 3,
+     "f": {
+      "rank": 3.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 7,
+     "n": 4,
+     "f": {
+      "rank": 2.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 6,
+     "n": 1,
+     "f": {
+      "rank": 0.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 5,
+     "n": 2,
+     "f": {
+      "rank": 1.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  },
+  "commands": [
+   {
+    "op": "move",
+    "ref": "T4",
+    "first": true
+   }
+  ],
+  "after": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Urgent",
+     "body": "",
+     "pri": "P0",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 0.0
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Soon",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 1.0
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Some day",
+     "body": "",
+     "pri": "P3",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 3.0
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Also soon",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 0.5
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 9,
+     "n": 4,
+     "f": {
+      "rank": 0.5
+     },
+     "was": {
+      "rank": 2.0
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 8,
+     "n": 3,
+     "f": {
+      "rank": 3.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 6,
+     "n": 1,
+     "f": {
+      "rank": 0.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 5,
+     "n": 2,
+     "f": {
+      "rank": 1.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  }
+ },
+ {
+  "name": "a subtask next: its parent goes first too",
+  "before": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Paint the fence",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Buy the paint",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Pick a colour",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "done",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Fix the gate",
+     "body": "",
+     "pri": "P0",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "status": "done"
+     },
+     "was": {
+      "status": "open"
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  },
+  "commands": [
+   {
+    "op": "move",
+    "ref": "T2",
+    "first": true
+   }
+  ],
+  "after": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Paint the fence",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Buy the paint",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 0.0
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Pick a colour",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "done",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Fix the gate",
+     "body": "",
+     "pri": "P0",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 6,
+     "n": 2,
+     "f": {
+      "rank": 0.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "status": "done"
+     },
+     "was": {
+      "status": "open"
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  }
+ },
+ {
+  "name": "before another task: the group numbered again",
+  "before": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "One",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Two",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Three",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": []
+  },
+  "commands": [
+   {
+    "op": "move",
+    "ref": "T3",
+    "to": "T1"
+   }
+  ],
+  "after": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "One",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 1.0
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Two",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 2.0
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Three",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 0.0
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 6,
+     "n": 2,
+     "f": {
+      "rank": 2.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 5,
+     "n": 1,
+     "f": {
+      "rank": 1.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "rank": 0.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  }
+ },
+ {
+  "name": "beside a subtask: under its parent (T911)",
+  "before": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Paint the fence",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Buy the paint",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Pick a colour",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "done",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Sand it",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "status": "done"
+     },
+     "was": {
+      "status": "open"
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  },
+  "commands": [
+   {
+    "op": "move",
+    "ref": "T4",
+    "to": "T2",
+    "after": true
+   }
+  ],
+  "after": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Paint the fence",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 0.0
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Buy the paint",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 1.0
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Pick a colour",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "done",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Sand it",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 2.0
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 8,
+     "n": 2,
+     "f": {
+      "rank": 1.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 7,
+     "n": 1,
+     "f": {
+      "rank": 0.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 6,
+     "n": 4,
+     "f": {
+      "parent": 1,
+      "rank": 2.0
+     },
+     "was": {
+      "parent": null,
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "status": "done"
+     },
+     "was": {
+      "status": "open"
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  }
+ },
+ {
+  "name": "beside a subtask drawn on its own (its parent hidden): on its own, as the list drew it",
+  "before": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Paint the fence",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Buy the paint",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Pick a colour",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "done",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Sand it",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "status": "done"
+     },
+     "was": {
+      "status": "open"
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  },
+  "commands": [
+   {
+    "op": "move",
+    "ref": "T4",
+    "to": "T2",
+    "parent": null
+   }
+  ],
+  "after": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Paint the fence",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 0.0
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Buy the paint",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 2.0
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Pick a colour",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "done",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Sand it",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 1.0
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 8,
+     "n": 2,
+     "f": {
+      "rank": 2.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 7,
+     "n": 1,
+     "f": {
+      "rank": 0.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 6,
+     "n": 4,
+     "f": {
+      "rank": 1.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "status": "done"
+     },
+     "was": {
+      "status": "open"
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  }
+ },
+ {
+  "name": "a subtask beside a task on its own: out from under its parent",
+  "before": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Paint the fence",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Buy the paint",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Pick a colour",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "done",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Sand it",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "status": "done"
+     },
+     "was": {
+      "status": "open"
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  },
+  "commands": [
+   {
+    "op": "move",
+    "ref": "T2",
+    "to": "T4"
+   }
+  ],
+  "after": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Paint the fence",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 0.0
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Buy the paint",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 1.0
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Pick a colour",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "done",
+     "parent": 1,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 4,
+     "code": "T4",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Sand it",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false,
+     "rank": 2.0
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": [
+    {
+     "seq": 8,
+     "n": 4,
+     "f": {
+      "rank": 2.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 7,
+     "n": 1,
+     "f": {
+      "rank": 0.0
+     },
+     "was": {
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 6,
+     "n": 2,
+     "f": {
+      "parent": null,
+      "rank": 1.0
+     },
+     "was": {
+      "parent": 1,
+      "rank": null
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 4,
+     "n": 3,
+     "f": {
+      "status": "done"
+     },
+     "was": {
+      "status": "open"
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    }
+   ]
+  }
+ },
+ {
+  "name": "a move put back",
+  "before": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "One",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 2,
+     "code": "T2",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Two",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    },
+    {
+     "n": 3,
+     "code": "T3",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "Three",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
+    }
+   ],
+   "inputs": [],
+   "docs": [],
+   "voices": [],
+   "undo": []
+  },
+  "commands": [
+   {
+    "op": "move",
+    "ref": "T3",
+    "to": "T1"
+   },
+   {
+    "op": "move",
+    "ref": "T3",
+    "back": {
+     "T1": null,
+     "T2": null,
+     "T3": null
+    }
+   }
+  ],
+  "after": {
+   "tasks": [
+    {
+     "n": 1,
+     "code": "T1",
+     "tags": [],
+     "group": false,
+     "after": [],
+     "title": "One",
+     "body": "",
+     "pri": "P1",
+     "when": "now",
+     "status": "open",
+     "parent": null,
+     "next": "",
+     "srcs": [],
+     "mergedInto": null,
+     "archived": false,
+     "t0": "2026-11-06T09:00:00-08:00",
+     "t1": "2026-11-06T09:00:00-08:00",
+     "by": "you",
+     "thread": [],
+     "wait": null,
+     "talked": false
     },
     {
      "n": 2,
@@ -2208,24 +3971,35 @@ export const EFFECTS: EffectCase[] = [
    "voices": [],
    "undo": [
     {
-     "seq": 6,
+     "seq": 9,
      "n": 2,
      "f": {
       "rank": null
      },
      "was": {
-      "rank": -50.0
+      "rank": 2.0
      },
      "t": "2026-11-06T09:00:00-08:00"
     },
     {
-     "seq": 4,
+     "seq": 8,
      "n": 1,
      "f": {
-      "rank": -100.0
+      "rank": null
      },
      "was": {
+      "rank": 1.0
+     },
+     "t": "2026-11-06T09:00:00-08:00"
+    },
+    {
+     "seq": 7,
+     "n": 3,
+     "f": {
       "rank": null
+     },
+     "was": {
+      "rank": 0.0
      },
      "t": "2026-11-06T09:00:00-08:00"
     }
@@ -6698,7 +8472,7 @@ export interface UserWordCase {
   user: boolean
 }
 
-/** Tasks, and the order agents take them (queue_order). */
+/** Tasks, and the order agents take them (domain/order.py queue). */
 export interface QueueCase {
   tasks: Task[]
   order: number[]
@@ -6730,8 +8504,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:11-08:00",
-   "t1": "2026-11-06T09:06:32-08:00",
+   "t0": "2026-11-06T09:04:05-08:00",
+   "t1": "2026-11-06T09:07:26-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -6739,7 +8513,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "progress",
      "text": "Merged in T49: merged",
-     "t": "2026-11-06T09:06:32-08:00",
+     "t": "2026-11-06T09:07:26-08:00",
      "src": null,
      "files": []
     }
@@ -6748,7 +8522,7 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:11-08:00",
+    "t": "2026-11-06T09:04:05-08:00",
     "ses": null
    }
   },
@@ -6768,15 +8542,15 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:03:12-08:00",
-   "t1": "2026-11-06T09:03:13-08:00",
+   "t0": "2026-11-06T09:04:06-08:00",
+   "t1": "2026-11-06T09:04:07-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:12-08:00",
+    "t": "2026-11-06T09:04:06-08:00",
     "ses": null
    }
   },
@@ -6796,8 +8570,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:14-08:00",
-   "t1": "2026-11-06T09:03:15-08:00",
+   "t0": "2026-11-06T09:04:08-08:00",
+   "t1": "2026-11-06T09:04:09-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -6805,7 +8579,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:03:15-08:00",
+     "t": "2026-11-06T09:04:09-08:00",
      "src": null,
      "files": []
     }
@@ -6814,7 +8588,7 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:14-08:00",
+    "t": "2026-11-06T09:04:08-08:00",
     "ses": null
    }
   },
@@ -6834,8 +8608,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:03:16-08:00",
-   "t1": "2026-11-06T09:03:18-08:00",
+   "t0": "2026-11-06T09:04:10-08:00",
+   "t1": "2026-11-06T09:04:12-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -6843,7 +8617,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:03:17-08:00",
+     "t": "2026-11-06T09:04:11-08:00",
      "src": null,
      "files": []
     }
@@ -6852,7 +8626,7 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:16-08:00",
+    "t": "2026-11-06T09:04:10-08:00",
     "ses": null
    }
   },
@@ -6872,8 +8646,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:19-08:00",
-   "t1": "2026-11-06T09:03:20-08:00",
+   "t0": "2026-11-06T09:04:13-08:00",
+   "t1": "2026-11-06T09:04:14-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -6881,7 +8655,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:03:20-08:00",
+     "t": "2026-11-06T09:04:14-08:00",
      "src": null,
      "files": []
     }
@@ -6897,7 +8671,7 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:20-08:00",
+    "t": "2026-11-06T09:04:14-08:00",
     "ses": null
    }
   },
@@ -6917,8 +8691,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:03:21-08:00",
-   "t1": "2026-11-06T09:03:23-08:00",
+   "t0": "2026-11-06T09:04:15-08:00",
+   "t1": "2026-11-06T09:04:17-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -6926,7 +8700,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:03:22-08:00",
+     "t": "2026-11-06T09:04:16-08:00",
      "src": null,
      "files": []
     }
@@ -6942,7 +8716,7 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:22-08:00",
+    "t": "2026-11-06T09:04:16-08:00",
     "ses": null
    }
   },
@@ -6962,8 +8736,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:24-08:00",
-   "t1": "2026-11-06T09:03:26-08:00",
+   "t0": "2026-11-06T09:04:18-08:00",
+   "t1": "2026-11-06T09:04:20-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -6971,7 +8745,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:03:25-08:00",
+     "t": "2026-11-06T09:04:19-08:00",
      "src": null,
      "files": []
     },
@@ -6980,7 +8754,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:03:26-08:00",
+     "t": "2026-11-06T09:04:20-08:00",
      "src": null,
      "files": []
     }
@@ -6989,7 +8763,7 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:25-08:00",
+    "t": "2026-11-06T09:04:19-08:00",
     "ses": null
    }
   },
@@ -7009,8 +8783,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:03:27-08:00",
-   "t1": "2026-11-06T09:03:30-08:00",
+   "t0": "2026-11-06T09:04:21-08:00",
+   "t1": "2026-11-06T09:04:24-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7018,7 +8792,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:03:28-08:00",
+     "t": "2026-11-06T09:04:22-08:00",
      "src": null,
      "files": []
     },
@@ -7027,7 +8801,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:03:29-08:00",
+     "t": "2026-11-06T09:04:23-08:00",
      "src": null,
      "files": []
     }
@@ -7036,7 +8810,7 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:28-08:00",
+    "t": "2026-11-06T09:04:22-08:00",
     "ses": null
    }
   },
@@ -7056,22 +8830,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:31-08:00",
-   "t1": "2026-11-06T09:03:32-08:00",
+   "t0": "2026-11-06T09:04:25-08:00",
+   "t1": "2026-11-06T09:04:26-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:31-08:00",
+    "t": "2026-11-06T09:04:25-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:03:32-08:00"
+    "t": "2026-11-06T09:04:26-08:00"
    }
   },
   {
@@ -7090,22 +8864,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:03:33-08:00",
-   "t1": "2026-11-06T09:03:35-08:00",
+   "t0": "2026-11-06T09:04:27-08:00",
+   "t1": "2026-11-06T09:04:29-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:33-08:00",
+    "t": "2026-11-06T09:04:27-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:03:34-08:00"
+    "t": "2026-11-06T09:04:28-08:00"
    }
   },
   {
@@ -7124,8 +8898,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:36-08:00",
-   "t1": "2026-11-06T09:03:38-08:00",
+   "t0": "2026-11-06T09:04:30-08:00",
+   "t1": "2026-11-06T09:04:32-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7133,7 +8907,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:03:38-08:00",
+     "t": "2026-11-06T09:04:32-08:00",
      "src": null,
      "files": []
     }
@@ -7142,14 +8916,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:36-08:00",
+    "t": "2026-11-06T09:04:30-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:03:37-08:00"
+    "t": "2026-11-06T09:04:31-08:00"
    }
   },
   {
@@ -7168,8 +8942,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:03:39-08:00",
-   "t1": "2026-11-06T09:03:42-08:00",
+   "t0": "2026-11-06T09:04:33-08:00",
+   "t1": "2026-11-06T09:04:36-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7177,7 +8951,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:03:41-08:00",
+     "t": "2026-11-06T09:04:35-08:00",
      "src": null,
      "files": []
     }
@@ -7186,14 +8960,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:39-08:00",
+    "t": "2026-11-06T09:04:33-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:03:40-08:00"
+    "t": "2026-11-06T09:04:34-08:00"
    }
   },
   {
@@ -7212,8 +8986,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:43-08:00",
-   "t1": "2026-11-06T09:03:45-08:00",
+   "t0": "2026-11-06T09:04:37-08:00",
+   "t1": "2026-11-06T09:04:39-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7221,7 +8995,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:03:45-08:00",
+     "t": "2026-11-06T09:04:39-08:00",
      "src": null,
      "files": []
     }
@@ -7237,14 +9011,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:45-08:00",
+    "t": "2026-11-06T09:04:39-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:03:44-08:00"
+    "t": "2026-11-06T09:04:38-08:00"
    }
   },
   {
@@ -7263,8 +9037,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:03:46-08:00",
-   "t1": "2026-11-06T09:03:49-08:00",
+   "t0": "2026-11-06T09:04:40-08:00",
+   "t1": "2026-11-06T09:04:43-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7272,7 +9046,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:03:48-08:00",
+     "t": "2026-11-06T09:04:42-08:00",
      "src": null,
      "files": []
     }
@@ -7288,14 +9062,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:48-08:00",
+    "t": "2026-11-06T09:04:42-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:03:47-08:00"
+    "t": "2026-11-06T09:04:41-08:00"
    }
   },
   {
@@ -7314,8 +9088,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:50-08:00",
-   "t1": "2026-11-06T09:03:53-08:00",
+   "t0": "2026-11-06T09:04:44-08:00",
+   "t1": "2026-11-06T09:04:47-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7323,7 +9097,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:03:52-08:00",
+     "t": "2026-11-06T09:04:46-08:00",
      "src": null,
      "files": []
     },
@@ -7332,7 +9106,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:03:53-08:00",
+     "t": "2026-11-06T09:04:47-08:00",
      "src": null,
      "files": []
     }
@@ -7341,14 +9115,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:52-08:00",
+    "t": "2026-11-06T09:04:46-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:03:51-08:00"
+    "t": "2026-11-06T09:04:45-08:00"
    }
   },
   {
@@ -7367,8 +9141,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:03:54-08:00",
-   "t1": "2026-11-06T09:03:58-08:00",
+   "t0": "2026-11-06T09:04:48-08:00",
+   "t1": "2026-11-06T09:04:52-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7376,7 +9150,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:03:56-08:00",
+     "t": "2026-11-06T09:04:50-08:00",
      "src": null,
      "files": []
     },
@@ -7385,7 +9159,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:03:57-08:00",
+     "t": "2026-11-06T09:04:51-08:00",
      "src": null,
      "files": []
     }
@@ -7394,14 +9168,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:03:56-08:00",
+    "t": "2026-11-06T09:04:50-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:03:55-08:00"
+    "t": "2026-11-06T09:04:49-08:00"
    }
   },
   {
@@ -7420,22 +9194,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:03:59-08:00",
-   "t1": "2026-11-06T09:04:01-08:00",
+   "t0": "2026-11-06T09:04:53-08:00",
+   "t1": "2026-11-06T09:04:55-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:01-08:00",
+    "t": "2026-11-06T09:04:55-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:00-08:00"
+    "t": "2026-11-06T09:04:54-08:00"
    }
   },
   {
@@ -7454,22 +9228,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:04:02-08:00",
-   "t1": "2026-11-06T09:04:05-08:00",
+   "t0": "2026-11-06T09:04:56-08:00",
+   "t1": "2026-11-06T09:04:59-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:04-08:00",
+    "t": "2026-11-06T09:04:58-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:03-08:00"
+    "t": "2026-11-06T09:04:57-08:00"
    }
   },
   {
@@ -7488,8 +9262,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:04:06-08:00",
-   "t1": "2026-11-06T09:04:09-08:00",
+   "t0": "2026-11-06T09:05:00-08:00",
+   "t1": "2026-11-06T09:05:03-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7497,7 +9271,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:04:09-08:00",
+     "t": "2026-11-06T09:05:03-08:00",
      "src": null,
      "files": []
     }
@@ -7506,14 +9280,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:08-08:00",
+    "t": "2026-11-06T09:05:02-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:07-08:00"
+    "t": "2026-11-06T09:05:01-08:00"
    }
   },
   {
@@ -7532,8 +9306,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:04:10-08:00",
-   "t1": "2026-11-06T09:04:14-08:00",
+   "t0": "2026-11-06T09:05:04-08:00",
+   "t1": "2026-11-06T09:05:08-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7541,7 +9315,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:04:13-08:00",
+     "t": "2026-11-06T09:05:07-08:00",
      "src": null,
      "files": []
     }
@@ -7550,14 +9324,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:12-08:00",
+    "t": "2026-11-06T09:05:06-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:11-08:00"
+    "t": "2026-11-06T09:05:05-08:00"
    }
   },
   {
@@ -7576,8 +9350,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:04:15-08:00",
-   "t1": "2026-11-06T09:04:18-08:00",
+   "t0": "2026-11-06T09:05:09-08:00",
+   "t1": "2026-11-06T09:05:12-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7585,7 +9359,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:04:18-08:00",
+     "t": "2026-11-06T09:05:12-08:00",
      "src": null,
      "files": []
     }
@@ -7601,14 +9375,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:18-08:00",
+    "t": "2026-11-06T09:05:12-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:16-08:00"
+    "t": "2026-11-06T09:05:10-08:00"
    }
   },
   {
@@ -7627,8 +9401,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:04:19-08:00",
-   "t1": "2026-11-06T09:04:23-08:00",
+   "t0": "2026-11-06T09:05:13-08:00",
+   "t1": "2026-11-06T09:05:17-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7636,7 +9410,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:04:22-08:00",
+     "t": "2026-11-06T09:05:16-08:00",
      "src": null,
      "files": []
     }
@@ -7652,14 +9426,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:22-08:00",
+    "t": "2026-11-06T09:05:16-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:20-08:00"
+    "t": "2026-11-06T09:05:14-08:00"
    }
   },
   {
@@ -7678,8 +9452,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:04:24-08:00",
-   "t1": "2026-11-06T09:04:28-08:00",
+   "t0": "2026-11-06T09:05:18-08:00",
+   "t1": "2026-11-06T09:05:22-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7687,7 +9461,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:04:27-08:00",
+     "t": "2026-11-06T09:05:21-08:00",
      "src": null,
      "files": []
     },
@@ -7696,7 +9470,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:04:28-08:00",
+     "t": "2026-11-06T09:05:22-08:00",
      "src": null,
      "files": []
     }
@@ -7705,14 +9479,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:27-08:00",
+    "t": "2026-11-06T09:05:21-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:25-08:00"
+    "t": "2026-11-06T09:05:19-08:00"
    }
   },
   {
@@ -7731,8 +9505,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:04:29-08:00",
-   "t1": "2026-11-06T09:04:34-08:00",
+   "t0": "2026-11-06T09:05:23-08:00",
+   "t1": "2026-11-06T09:05:28-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7740,7 +9514,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:04:32-08:00",
+     "t": "2026-11-06T09:05:26-08:00",
      "src": null,
      "files": []
     },
@@ -7749,7 +9523,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:04:33-08:00",
+     "t": "2026-11-06T09:05:27-08:00",
      "src": null,
      "files": []
     }
@@ -7758,14 +9532,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:32-08:00",
+    "t": "2026-11-06T09:05:26-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:30-08:00"
+    "t": "2026-11-06T09:05:24-08:00"
    }
   },
   {
@@ -7784,22 +9558,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:04:35-08:00",
-   "t1": "2026-11-06T09:04:38-08:00",
+   "t0": "2026-11-06T09:05:29-08:00",
+   "t1": "2026-11-06T09:05:32-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:38-08:00",
+    "t": "2026-11-06T09:05:32-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:36-08:00"
+    "t": "2026-11-06T09:05:30-08:00"
    }
   },
   {
@@ -7818,22 +9592,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:04:39-08:00",
-   "t1": "2026-11-06T09:04:43-08:00",
+   "t0": "2026-11-06T09:05:33-08:00",
+   "t1": "2026-11-06T09:05:37-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:42-08:00",
+    "t": "2026-11-06T09:05:36-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:40-08:00"
+    "t": "2026-11-06T09:05:34-08:00"
    }
   },
   {
@@ -7852,8 +9626,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:04:44-08:00",
-   "t1": "2026-11-06T09:04:48-08:00",
+   "t0": "2026-11-06T09:05:38-08:00",
+   "t1": "2026-11-06T09:05:42-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7861,7 +9635,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:04:48-08:00",
+     "t": "2026-11-06T09:05:42-08:00",
      "src": null,
      "files": []
     }
@@ -7870,14 +9644,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:47-08:00",
+    "t": "2026-11-06T09:05:41-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:45-08:00"
+    "t": "2026-11-06T09:05:39-08:00"
    }
   },
   {
@@ -7896,8 +9670,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:04:49-08:00",
-   "t1": "2026-11-06T09:04:54-08:00",
+   "t0": "2026-11-06T09:05:43-08:00",
+   "t1": "2026-11-06T09:05:48-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7905,7 +9679,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:04:53-08:00",
+     "t": "2026-11-06T09:05:47-08:00",
      "src": null,
      "files": []
     }
@@ -7914,14 +9688,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:52-08:00",
+    "t": "2026-11-06T09:05:46-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:50-08:00"
+    "t": "2026-11-06T09:05:44-08:00"
    }
   },
   {
@@ -7940,8 +9714,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:04:55-08:00",
-   "t1": "2026-11-06T09:04:59-08:00",
+   "t0": "2026-11-06T09:05:49-08:00",
+   "t1": "2026-11-06T09:05:53-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -7949,7 +9723,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:04:59-08:00",
+     "t": "2026-11-06T09:05:53-08:00",
      "src": null,
      "files": []
     }
@@ -7965,14 +9739,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:04:59-08:00",
+    "t": "2026-11-06T09:05:53-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:04:56-08:00"
+    "t": "2026-11-06T09:05:50-08:00"
    }
   },
   {
@@ -7991,8 +9765,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:05:00-08:00",
-   "t1": "2026-11-06T09:05:05-08:00",
+   "t0": "2026-11-06T09:05:54-08:00",
+   "t1": "2026-11-06T09:05:59-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8000,7 +9774,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:05:04-08:00",
+     "t": "2026-11-06T09:05:58-08:00",
      "src": null,
      "files": []
     }
@@ -8016,14 +9790,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:04-08:00",
+    "t": "2026-11-06T09:05:58-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:01-08:00"
+    "t": "2026-11-06T09:05:55-08:00"
    }
   },
   {
@@ -8042,8 +9816,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:05:06-08:00",
-   "t1": "2026-11-06T09:05:11-08:00",
+   "t0": "2026-11-06T09:06:00-08:00",
+   "t1": "2026-11-06T09:06:05-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8051,7 +9825,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:05:10-08:00",
+     "t": "2026-11-06T09:06:04-08:00",
      "src": null,
      "files": []
     },
@@ -8060,7 +9834,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:05:11-08:00",
+     "t": "2026-11-06T09:06:05-08:00",
      "src": null,
      "files": []
     }
@@ -8069,14 +9843,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:10-08:00",
+    "t": "2026-11-06T09:06:04-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:07-08:00"
+    "t": "2026-11-06T09:06:01-08:00"
    }
   },
   {
@@ -8095,8 +9869,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:05:12-08:00",
-   "t1": "2026-11-06T09:05:18-08:00",
+   "t0": "2026-11-06T09:06:06-08:00",
+   "t1": "2026-11-06T09:06:12-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8104,7 +9878,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:05:16-08:00",
+     "t": "2026-11-06T09:06:10-08:00",
      "src": null,
      "files": []
     },
@@ -8113,7 +9887,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:05:17-08:00",
+     "t": "2026-11-06T09:06:11-08:00",
      "src": null,
      "files": []
     }
@@ -8122,14 +9896,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:16-08:00",
+    "t": "2026-11-06T09:06:10-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:13-08:00"
+    "t": "2026-11-06T09:06:07-08:00"
    }
   },
   {
@@ -8148,22 +9922,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:05:19-08:00",
-   "t1": "2026-11-06T09:05:21-08:00",
+   "t0": "2026-11-06T09:06:13-08:00",
+   "t1": "2026-11-06T09:06:15-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:19-08:00",
+    "t": "2026-11-06T09:06:13-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:20-08:00"
+    "t": "2026-11-06T09:06:14-08:00"
    }
   },
   {
@@ -8182,22 +9956,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:05:22-08:00",
-   "t1": "2026-11-06T09:05:25-08:00",
+   "t0": "2026-11-06T09:06:16-08:00",
+   "t1": "2026-11-06T09:06:19-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:22-08:00",
+    "t": "2026-11-06T09:06:16-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:23-08:00"
+    "t": "2026-11-06T09:06:17-08:00"
    }
   },
   {
@@ -8216,8 +9990,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:05:26-08:00",
-   "t1": "2026-11-06T09:05:29-08:00",
+   "t0": "2026-11-06T09:06:20-08:00",
+   "t1": "2026-11-06T09:06:23-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8225,7 +9999,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:05:29-08:00",
+     "t": "2026-11-06T09:06:23-08:00",
      "src": null,
      "files": []
     }
@@ -8234,14 +10008,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:26-08:00",
+    "t": "2026-11-06T09:06:20-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:27-08:00"
+    "t": "2026-11-06T09:06:21-08:00"
    }
   },
   {
@@ -8260,8 +10034,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:05:30-08:00",
-   "t1": "2026-11-06T09:05:34-08:00",
+   "t0": "2026-11-06T09:06:24-08:00",
+   "t1": "2026-11-06T09:06:28-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8269,7 +10043,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:05:33-08:00",
+     "t": "2026-11-06T09:06:27-08:00",
      "src": null,
      "files": []
     }
@@ -8278,14 +10052,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:30-08:00",
+    "t": "2026-11-06T09:06:24-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:31-08:00"
+    "t": "2026-11-06T09:06:25-08:00"
    }
   },
   {
@@ -8304,8 +10078,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:05:35-08:00",
-   "t1": "2026-11-06T09:05:38-08:00",
+   "t0": "2026-11-06T09:06:29-08:00",
+   "t1": "2026-11-06T09:06:32-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8313,7 +10087,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:05:38-08:00",
+     "t": "2026-11-06T09:06:32-08:00",
      "src": null,
      "files": []
     }
@@ -8329,14 +10103,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:38-08:00",
+    "t": "2026-11-06T09:06:32-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:36-08:00"
+    "t": "2026-11-06T09:06:30-08:00"
    }
   },
   {
@@ -8355,8 +10129,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:05:39-08:00",
-   "t1": "2026-11-06T09:05:43-08:00",
+   "t0": "2026-11-06T09:06:33-08:00",
+   "t1": "2026-11-06T09:06:37-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8364,7 +10138,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:05:42-08:00",
+     "t": "2026-11-06T09:06:36-08:00",
      "src": null,
      "files": []
     }
@@ -8380,14 +10154,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:42-08:00",
+    "t": "2026-11-06T09:06:36-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:40-08:00"
+    "t": "2026-11-06T09:06:34-08:00"
    }
   },
   {
@@ -8406,8 +10180,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:05:44-08:00",
-   "t1": "2026-11-06T09:05:48-08:00",
+   "t0": "2026-11-06T09:06:38-08:00",
+   "t1": "2026-11-06T09:06:42-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8415,7 +10189,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:05:47-08:00",
+     "t": "2026-11-06T09:06:41-08:00",
      "src": null,
      "files": []
     },
@@ -8424,7 +10198,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:05:48-08:00",
+     "t": "2026-11-06T09:06:42-08:00",
      "src": null,
      "files": []
     }
@@ -8433,14 +10207,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:47-08:00",
+    "t": "2026-11-06T09:06:41-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:45-08:00"
+    "t": "2026-11-06T09:06:39-08:00"
    }
   },
   {
@@ -8459,8 +10233,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:05:49-08:00",
-   "t1": "2026-11-06T09:05:54-08:00",
+   "t0": "2026-11-06T09:06:43-08:00",
+   "t1": "2026-11-06T09:06:48-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8468,7 +10242,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:05:52-08:00",
+     "t": "2026-11-06T09:06:46-08:00",
      "src": null,
      "files": []
     },
@@ -8477,7 +10251,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:05:53-08:00",
+     "t": "2026-11-06T09:06:47-08:00",
      "src": null,
      "files": []
     }
@@ -8486,14 +10260,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:52-08:00",
+    "t": "2026-11-06T09:06:46-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "open",
     "msg": null,
-    "t": "2026-11-06T09:05:50-08:00"
+    "t": "2026-11-06T09:06:44-08:00"
    }
   },
   {
@@ -8512,22 +10286,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:05:55-08:00",
-   "t1": "2026-11-06T09:05:57-08:00",
+   "t0": "2026-11-06T09:06:49-08:00",
+   "t1": "2026-11-06T09:06:51-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:55-08:00",
+    "t": "2026-11-06T09:06:49-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "dropped",
     "msg": null,
-    "t": "2026-11-06T09:05:57-08:00"
+    "t": "2026-11-06T09:06:51-08:00"
    }
   },
   {
@@ -8546,22 +10320,22 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:05:58-08:00",
-   "t1": "2026-11-06T09:06:01-08:00",
+   "t0": "2026-11-06T09:06:52-08:00",
+   "t1": "2026-11-06T09:06:55-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:05:58-08:00",
+    "t": "2026-11-06T09:06:52-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "dropped",
     "msg": null,
-    "t": "2026-11-06T09:06:00-08:00"
+    "t": "2026-11-06T09:06:54-08:00"
    }
   },
   {
@@ -8580,8 +10354,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:06:02-08:00",
-   "t1": "2026-11-06T09:06:05-08:00",
+   "t0": "2026-11-06T09:06:56-08:00",
+   "t1": "2026-11-06T09:06:59-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8589,7 +10363,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:06:05-08:00",
+     "t": "2026-11-06T09:06:59-08:00",
      "src": null,
      "files": []
     }
@@ -8598,14 +10372,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:06:02-08:00",
+    "t": "2026-11-06T09:06:56-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "dropped",
     "msg": null,
-    "t": "2026-11-06T09:06:04-08:00"
+    "t": "2026-11-06T09:06:58-08:00"
    }
   },
   {
@@ -8624,8 +10398,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:06:06-08:00",
-   "t1": "2026-11-06T09:06:10-08:00",
+   "t0": "2026-11-06T09:07:00-08:00",
+   "t1": "2026-11-06T09:07:04-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8633,7 +10407,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:06:09-08:00",
+     "t": "2026-11-06T09:07:03-08:00",
      "src": null,
      "files": []
     }
@@ -8642,14 +10416,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:06:06-08:00",
+    "t": "2026-11-06T09:07:00-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "dropped",
     "msg": null,
-    "t": "2026-11-06T09:06:08-08:00"
+    "t": "2026-11-06T09:07:02-08:00"
    }
   },
   {
@@ -8668,8 +10442,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:06:11-08:00",
-   "t1": "2026-11-06T09:06:14-08:00",
+   "t0": "2026-11-06T09:07:05-08:00",
+   "t1": "2026-11-06T09:07:08-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8677,7 +10451,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:06:14-08:00",
+     "t": "2026-11-06T09:07:08-08:00",
      "src": null,
      "files": []
     }
@@ -8693,14 +10467,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:06:14-08:00",
+    "t": "2026-11-06T09:07:08-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "dropped",
     "msg": null,
-    "t": "2026-11-06T09:06:13-08:00"
+    "t": "2026-11-06T09:07:07-08:00"
    }
   },
   {
@@ -8719,8 +10493,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:06:15-08:00",
-   "t1": "2026-11-06T09:06:19-08:00",
+   "t0": "2026-11-06T09:07:09-08:00",
+   "t1": "2026-11-06T09:07:13-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8728,7 +10502,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:06:18-08:00",
+     "t": "2026-11-06T09:07:12-08:00",
      "src": null,
      "files": []
     }
@@ -8744,14 +10518,14 @@ export const NEEDS: NeedsCase = {
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:06:18-08:00",
+    "t": "2026-11-06T09:07:12-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "dropped",
     "msg": null,
-    "t": "2026-11-06T09:06:17-08:00"
+    "t": "2026-11-06T09:07:11-08:00"
    }
   },
   {
@@ -8770,8 +10544,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": false,
-   "t0": "2026-11-06T09:06:20-08:00",
-   "t1": "2026-11-06T09:06:24-08:00",
+   "t0": "2026-11-06T09:07:14-08:00",
+   "t1": "2026-11-06T09:07:18-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8779,7 +10553,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:06:23-08:00",
+     "t": "2026-11-06T09:07:17-08:00",
      "src": null,
      "files": []
     },
@@ -8788,7 +10562,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:06:24-08:00",
+     "t": "2026-11-06T09:07:18-08:00",
      "src": null,
      "files": []
     }
@@ -8797,14 +10571,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:06:23-08:00",
+    "t": "2026-11-06T09:07:17-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "dropped",
     "msg": null,
-    "t": "2026-11-06T09:06:22-08:00"
+    "t": "2026-11-06T09:07:16-08:00"
    }
   },
   {
@@ -8823,8 +10597,8 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": null,
    "archived": true,
-   "t0": "2026-11-06T09:06:25-08:00",
-   "t1": "2026-11-06T09:06:30-08:00",
+   "t0": "2026-11-06T09:07:19-08:00",
+   "t1": "2026-11-06T09:07:24-08:00",
    "by": "claude-code",
    "thread": [
     {
@@ -8832,7 +10606,7 @@ export const NEEDS: NeedsCase = {
      "by": "claude-code",
      "kind": "ask",
      "text": "Which one?",
-     "t": "2026-11-06T09:06:28-08:00",
+     "t": "2026-11-06T09:07:22-08:00",
      "src": null,
      "files": []
     },
@@ -8841,7 +10615,7 @@ export const NEEDS: NeedsCase = {
      "by": "you",
      "kind": "say",
      "text": "This one.",
-     "t": "2026-11-06T09:06:29-08:00",
+     "t": "2026-11-06T09:07:23-08:00",
      "src": null,
      "files": []
     }
@@ -8850,14 +10624,14 @@ export const NEEDS: NeedsCase = {
    "talked": true,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:06:28-08:00",
+    "t": "2026-11-06T09:07:22-08:00",
     "ses": null
    },
    "decided": {
     "from": "proposed",
     "to": "dropped",
     "msg": null,
-    "t": "2026-11-06T09:06:27-08:00"
+    "t": "2026-11-06T09:07:21-08:00"
    }
   },
   {
@@ -8876,15 +10650,15 @@ export const NEEDS: NeedsCase = {
    "srcs": [],
    "mergedInto": 1,
    "archived": false,
-   "t0": "2026-11-06T09:06:31-08:00",
-   "t1": "2026-11-06T09:06:32-08:00",
+   "t0": "2026-11-06T09:07:25-08:00",
+   "t1": "2026-11-06T09:07:26-08:00",
    "by": "claude-code",
    "thread": [],
    "wait": null,
    "talked": false,
    "agent": {
     "by": "claude-code",
-    "t": "2026-11-06T09:06:31-08:00",
+    "t": "2026-11-06T09:07:25-08:00",
     "ses": null
    }
   }
@@ -9252,8 +11026,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:33-08:00",
-    "t1": "2026-11-06T09:06:33-08:00",
+    "t0": "2026-11-06T09:07:27-08:00",
+    "t1": "2026-11-06T09:07:27-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9275,8 +11049,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:34-08:00",
-    "t1": "2026-11-06T09:06:34-08:00",
+    "t0": "2026-11-06T09:07:28-08:00",
+    "t1": "2026-11-06T09:07:28-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9298,15 +11072,15 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:35-08:00",
-    "t1": "2026-11-06T09:06:36-08:00",
+    "t0": "2026-11-06T09:07:29-08:00",
+    "t1": "2026-11-06T09:07:30-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
     "talked": false,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:06:36-08:00",
+     "t": "2026-11-06T09:07:30-08:00",
      "ses": null
     }
    },
@@ -9326,8 +11100,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:37-08:00",
-    "t1": "2026-11-06T09:06:38-08:00",
+    "t0": "2026-11-06T09:07:31-08:00",
+    "t1": "2026-11-06T09:07:32-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9350,8 +11124,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:39-08:00",
-    "t1": "2026-11-06T09:06:39-08:00",
+    "t0": "2026-11-06T09:07:33-08:00",
+    "t1": "2026-11-06T09:07:33-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9384,8 +11158,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:40-08:00",
-    "t1": "2026-11-06T09:06:41-08:00",
+    "t0": "2026-11-06T09:07:34-08:00",
+    "t1": "2026-11-06T09:07:35-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9408,8 +11182,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:42-08:00",
-    "t1": "2026-11-06T09:06:42-08:00",
+    "t0": "2026-11-06T09:07:36-08:00",
+    "t1": "2026-11-06T09:07:36-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9431,8 +11205,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:43-08:00",
-    "t1": "2026-11-06T09:06:43-08:00",
+    "t0": "2026-11-06T09:07:37-08:00",
+    "t1": "2026-11-06T09:07:37-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9454,8 +11228,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:44-08:00",
-    "t1": "2026-11-06T09:06:45-08:00",
+    "t0": "2026-11-06T09:07:38-08:00",
+    "t1": "2026-11-06T09:07:39-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9478,8 +11252,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:46-08:00",
-    "t1": "2026-11-06T09:06:46-08:00",
+    "t0": "2026-11-06T09:07:40-08:00",
+    "t1": "2026-11-06T09:07:40-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9501,8 +11275,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:47-08:00",
-    "t1": "2026-11-06T09:06:48-08:00",
+    "t0": "2026-11-06T09:07:41-08:00",
+    "t1": "2026-11-06T09:07:42-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9537,15 +11311,15 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:49-08:00",
-    "t1": "2026-11-06T09:06:51-08:00",
+    "t0": "2026-11-06T09:07:43-08:00",
+    "t1": "2026-11-06T09:07:45-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
     "talked": false,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:06:51-08:00",
+     "t": "2026-11-06T09:07:45-08:00",
      "ses": null
     },
     "rank": 2.0
@@ -9566,15 +11340,15 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:52-08:00",
-    "t1": "2026-11-06T09:06:53-08:00",
+    "t0": "2026-11-06T09:07:46-08:00",
+    "t1": "2026-11-06T09:07:47-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
     "talked": false,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:06:53-08:00",
+     "t": "2026-11-06T09:07:47-08:00",
      "ses": null
     }
    },
@@ -9594,8 +11368,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:54-08:00",
-    "t1": "2026-11-06T09:06:55-08:00",
+    "t0": "2026-11-06T09:07:48-08:00",
+    "t1": "2026-11-06T09:07:49-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9618,8 +11392,8 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:56-08:00",
-    "t1": "2026-11-06T09:06:56-08:00",
+    "t0": "2026-11-06T09:07:50-08:00",
+    "t1": "2026-11-06T09:07:50-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9641,15 +11415,15 @@ export const QUEUE: QueueCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:06:57-08:00",
-    "t1": "2026-11-06T09:06:59-08:00",
+    "t0": "2026-11-06T09:07:51-08:00",
+    "t1": "2026-11-06T09:07:53-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
     "talked": false,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:06:59-08:00",
+     "t": "2026-11-06T09:07:53-08:00",
      "ses": null
     },
     "rank": 1.0
@@ -9661,6 +11435,266 @@ export const QUEUE: QueueCase[] = [
    1,
    3,
    4
+  ]
+ },
+ {
+  "tasks": [
+   {
+    "n": 1,
+    "code": "T1",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 1",
+    "body": "",
+    "pri": "P2",
+    "when": "now",
+    "status": "open",
+    "parent": null,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:07:54-08:00",
+    "t1": "2026-11-06T09:07:54-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   },
+   {
+    "n": 2,
+    "code": "T2",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 2",
+    "body": "",
+    "pri": "P0",
+    "when": "now",
+    "status": "open",
+    "parent": 1,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:07:55-08:00",
+    "t1": "2026-11-06T09:07:55-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   },
+   {
+    "n": 3,
+    "code": "T3",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 3",
+    "body": "",
+    "pri": "P1",
+    "when": "now",
+    "status": "open",
+    "parent": null,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:07:56-08:00",
+    "t1": "2026-11-06T09:07:56-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   },
+   {
+    "n": 4,
+    "code": "T4",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 4",
+    "body": "",
+    "pri": "P3",
+    "when": "now",
+    "status": "open",
+    "parent": 1,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:07:57-08:00",
+    "t1": "2026-11-06T09:07:57-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   },
+   {
+    "n": 5,
+    "code": "T5",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 5",
+    "body": "",
+    "pri": "P1",
+    "when": "now",
+    "status": "open",
+    "parent": 3,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:07:58-08:00",
+    "t1": "2026-11-06T09:07:59-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false,
+    "rank": 0.0
+   }
+  ],
+  "order": [
+   3,
+   5,
+   1,
+   2,
+   4
+  ]
+ },
+ {
+  "tasks": [
+   {
+    "n": 1,
+    "code": "T1",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 1",
+    "body": "",
+    "pri": "P1",
+    "when": "now",
+    "status": "open",
+    "parent": null,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:08:00-08:00",
+    "t1": "2026-11-06T09:08:01-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false,
+    "rank": 1.0
+   },
+   {
+    "n": 2,
+    "code": "T2",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 2",
+    "body": "",
+    "pri": "P3",
+    "when": "now",
+    "status": "open",
+    "parent": 1,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:08:02-08:00",
+    "t1": "2026-11-06T09:08:03-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false,
+    "rank": 0.0
+   },
+   {
+    "n": 3,
+    "code": "T3",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 3",
+    "body": "",
+    "pri": "P0",
+    "when": "now",
+    "status": "open",
+    "parent": null,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:08:04-08:00",
+    "t1": "2026-11-06T09:08:04-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   },
+   {
+    "n": 4,
+    "code": "T4",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 4",
+    "body": "",
+    "pri": "P2",
+    "when": "now",
+    "status": "doing",
+    "parent": 1,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:08:05-08:00",
+    "t1": "2026-11-06T09:08:06-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false,
+    "agent": {
+     "by": "claude-code",
+     "t": "2026-11-06T09:08:06-08:00",
+     "ses": null
+    }
+   },
+   {
+    "n": 5,
+    "code": "T5",
+    "tags": [],
+    "group": false,
+    "after": [],
+    "title": "Task 5",
+    "body": "",
+    "pri": "P0",
+    "when": "now",
+    "status": "open",
+    "parent": 3,
+    "next": "",
+    "srcs": [],
+    "mergedInto": null,
+    "archived": false,
+    "t0": "2026-11-06T09:08:07-08:00",
+    "t1": "2026-11-06T09:08:07-08:00",
+    "by": "you",
+    "thread": [],
+    "wait": null,
+    "talked": false
+   }
+  ],
+  "order": [
+   4,
+   3,
+   5,
+   1,
+   2
   ]
  }
 ]
@@ -9684,8 +11718,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:00-08:00",
-    "t1": "2026-11-06T09:07:00-08:00",
+    "t0": "2026-11-06T09:08:08-08:00",
+    "t1": "2026-11-06T09:08:08-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9709,8 +11743,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:01-08:00",
-    "t1": "2026-11-06T09:07:01-08:00",
+    "t0": "2026-11-06T09:08:09-08:00",
+    "t1": "2026-11-06T09:08:09-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9732,8 +11766,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:02-08:00",
-    "t1": "2026-11-06T09:07:02-08:00",
+    "t0": "2026-11-06T09:08:10-08:00",
+    "t1": "2026-11-06T09:08:10-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9755,8 +11789,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:03-08:00",
-    "t1": "2026-11-06T09:07:03-08:00",
+    "t0": "2026-11-06T09:08:11-08:00",
+    "t1": "2026-11-06T09:08:11-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9785,8 +11819,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:04-08:00",
-    "t1": "2026-11-06T09:07:04-08:00",
+    "t0": "2026-11-06T09:08:12-08:00",
+    "t1": "2026-11-06T09:08:12-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9808,8 +11842,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:05-08:00",
-    "t1": "2026-11-06T09:07:05-08:00",
+    "t0": "2026-11-06T09:08:13-08:00",
+    "t1": "2026-11-06T09:08:13-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9831,8 +11865,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:06-08:00",
-    "t1": "2026-11-06T09:07:08-08:00",
+    "t0": "2026-11-06T09:08:14-08:00",
+    "t1": "2026-11-06T09:08:16-08:00",
     "by": "you",
     "thread": [
      {
@@ -9840,7 +11874,7 @@ export const NEXT: NextCase[] = [
       "by": "claude-code",
       "kind": "say",
       "text": "Started on it.",
-      "t": "2026-11-06T09:07:07-08:00",
+      "t": "2026-11-06T09:08:15-08:00",
       "src": null,
       "files": []
      },
@@ -9849,7 +11883,7 @@ export const NEXT: NextCase[] = [
       "by": "you",
       "kind": "say",
       "text": "Look at this first.",
-      "t": "2026-11-06T09:07:08-08:00",
+      "t": "2026-11-06T09:08:16-08:00",
       "src": null,
       "files": []
      }
@@ -9858,7 +11892,7 @@ export const NEXT: NextCase[] = [
     "talked": true,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:07:07-08:00",
+     "t": "2026-11-06T09:08:15-08:00",
      "ses": null
     }
    }
@@ -9885,8 +11919,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:04-08:00",
-    "t1": "2026-11-06T09:07:09-08:00",
+    "t0": "2026-11-06T09:08:12-08:00",
+    "t1": "2026-11-06T09:08:17-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9908,8 +11942,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:05-08:00",
-    "t1": "2026-11-06T09:07:10-08:00",
+    "t0": "2026-11-06T09:08:13-08:00",
+    "t1": "2026-11-06T09:08:18-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -9931,8 +11965,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:06-08:00",
-    "t1": "2026-11-06T09:07:08-08:00",
+    "t0": "2026-11-06T09:08:14-08:00",
+    "t1": "2026-11-06T09:08:16-08:00",
     "by": "you",
     "thread": [
      {
@@ -9940,7 +11974,7 @@ export const NEXT: NextCase[] = [
       "by": "claude-code",
       "kind": "say",
       "text": "Started on it.",
-      "t": "2026-11-06T09:07:07-08:00",
+      "t": "2026-11-06T09:08:15-08:00",
       "src": null,
       "files": []
      },
@@ -9949,7 +11983,7 @@ export const NEXT: NextCase[] = [
       "by": "you",
       "kind": "say",
       "text": "Look at this first.",
-      "t": "2026-11-06T09:07:08-08:00",
+      "t": "2026-11-06T09:08:16-08:00",
       "src": null,
       "files": []
      }
@@ -9958,7 +11992,7 @@ export const NEXT: NextCase[] = [
     "talked": true,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:07:07-08:00",
+     "t": "2026-11-06T09:08:15-08:00",
      "ses": null
     }
    }
@@ -9985,8 +12019,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:11-08:00",
-    "t1": "2026-11-06T09:07:11-08:00",
+    "t0": "2026-11-06T09:08:19-08:00",
+    "t1": "2026-11-06T09:08:19-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10008,8 +12042,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:12-08:00",
-    "t1": "2026-11-06T09:07:15-08:00",
+    "t0": "2026-11-06T09:08:20-08:00",
+    "t1": "2026-11-06T09:08:23-08:00",
     "by": "you",
     "thread": [
      {
@@ -10017,7 +12051,7 @@ export const NEXT: NextCase[] = [
       "by": "claude-code",
       "kind": "progress",
       "text": "Halfway.",
-      "t": "2026-11-06T09:07:14-08:00",
+      "t": "2026-11-06T09:08:22-08:00",
       "src": null,
       "files": []
      },
@@ -10026,7 +12060,7 @@ export const NEXT: NextCase[] = [
       "by": "you",
       "kind": "say",
       "text": "Stop: not like that.",
-      "t": "2026-11-06T09:07:15-08:00",
+      "t": "2026-11-06T09:08:23-08:00",
       "src": null,
       "files": []
      }
@@ -10035,7 +12069,7 @@ export const NEXT: NextCase[] = [
     "talked": true,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:07:14-08:00",
+     "t": "2026-11-06T09:08:22-08:00",
      "ses": null
     }
    }
@@ -10064,8 +12098,8 @@ export const NEXT: NextCase[] = [
     ],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:16-08:00",
-    "t1": "2026-11-06T09:07:18-08:00",
+    "t0": "2026-11-06T09:08:24-08:00",
+    "t1": "2026-11-06T09:08:26-08:00",
     "by": "you",
     "thread": [
      {
@@ -10073,7 +12107,7 @@ export const NEXT: NextCase[] = [
       "by": "you",
       "kind": "say",
       "text": "",
-      "t": "2026-11-06T09:07:18-08:00",
+      "t": "2026-11-06T09:08:26-08:00",
       "src": "r1",
       "files": []
      }
@@ -10097,8 +12131,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:17-08:00",
-    "t1": "2026-11-06T09:07:17-08:00",
+    "t0": "2026-11-06T09:08:25-08:00",
+    "t1": "2026-11-06T09:08:25-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10108,7 +12142,7 @@ export const NEXT: NextCase[] = [
   "inputs": [
    {
     "id": "r1",
-    "t": "2026-11-06T09:07:18-08:00",
+    "t": "2026-11-06T09:08:26-08:00",
     "by": "you",
     "text": "",
     "scope": 1,
@@ -10152,8 +12186,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:19-08:00",
-    "t1": "2026-11-06T09:07:19-08:00",
+    "t0": "2026-11-06T09:08:27-08:00",
+    "t1": "2026-11-06T09:08:27-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10175,8 +12209,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:20-08:00",
-    "t1": "2026-11-06T09:07:20-08:00",
+    "t0": "2026-11-06T09:08:28-08:00",
+    "t1": "2026-11-06T09:08:28-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10198,8 +12232,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:21-08:00",
-    "t1": "2026-11-06T09:07:23-08:00",
+    "t0": "2026-11-06T09:08:29-08:00",
+    "t1": "2026-11-06T09:08:31-08:00",
     "by": "you",
     "thread": [
      {
@@ -10207,7 +12241,7 @@ export const NEXT: NextCase[] = [
       "by": "claude-code",
       "kind": "ask",
       "text": "Which one?",
-      "t": "2026-11-06T09:07:23-08:00",
+      "t": "2026-11-06T09:08:31-08:00",
       "src": null,
       "files": []
      }
@@ -10223,7 +12257,7 @@ export const NEXT: NextCase[] = [
     "talked": false,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:07:23-08:00",
+     "t": "2026-11-06T09:08:31-08:00",
      "ses": null
     }
    },
@@ -10243,8 +12277,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:22-08:00",
-    "t1": "2026-11-06T09:07:22-08:00",
+    "t0": "2026-11-06T09:08:30-08:00",
+    "t1": "2026-11-06T09:08:30-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10253,7 +12287,7 @@ export const NEXT: NextCase[] = [
   ],
   "inputs": [],
   "held": [],
-  "next": 2
+  "next": 4
  },
  {
   "tasks": [
@@ -10273,8 +12307,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:24-08:00",
-    "t1": "2026-11-06T09:07:26-08:00",
+    "t0": "2026-11-06T09:08:32-08:00",
+    "t1": "2026-11-06T09:08:34-08:00",
     "by": "you",
     "thread": [
      {
@@ -10282,7 +12316,7 @@ export const NEXT: NextCase[] = [
       "by": "claude-code",
       "kind": "say",
       "text": "Done?",
-      "t": "2026-11-06T09:07:25-08:00",
+      "t": "2026-11-06T09:08:33-08:00",
       "src": null,
       "files": []
      },
@@ -10291,7 +12325,7 @@ export const NEXT: NextCase[] = [
       "by": "you",
       "kind": "say",
       "text": "Not yet: one more thing.",
-      "t": "2026-11-06T09:07:26-08:00",
+      "t": "2026-11-06T09:08:34-08:00",
       "src": null,
       "files": []
      }
@@ -10300,7 +12334,7 @@ export const NEXT: NextCase[] = [
     "talked": true,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:07:25-08:00",
+     "t": "2026-11-06T09:08:33-08:00",
      "ses": null
     }
    }
@@ -10327,15 +12361,15 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:27-08:00",
-    "t1": "2026-11-06T09:07:29-08:00",
+    "t0": "2026-11-06T09:08:35-08:00",
+    "t1": "2026-11-06T09:08:37-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
     "talked": false,
     "agent": {
      "by": "claude-code",
-     "t": "2026-11-06T09:07:29-08:00",
+     "t": "2026-11-06T09:08:37-08:00",
      "ses": null
     }
    },
@@ -10355,8 +12389,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:28-08:00",
-    "t1": "2026-11-06T09:07:28-08:00",
+    "t0": "2026-11-06T09:08:36-08:00",
+    "t1": "2026-11-06T09:08:36-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10385,8 +12419,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:30-08:00",
-    "t1": "2026-11-06T09:07:30-08:00",
+    "t0": "2026-11-06T09:08:38-08:00",
+    "t1": "2026-11-06T09:08:38-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10408,8 +12442,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:31-08:00",
-    "t1": "2026-11-06T09:07:33-08:00",
+    "t0": "2026-11-06T09:08:39-08:00",
+    "t1": "2026-11-06T09:08:41-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10431,8 +12465,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:32-08:00",
-    "t1": "2026-11-06T09:07:32-08:00",
+    "t0": "2026-11-06T09:08:40-08:00",
+    "t1": "2026-11-06T09:08:40-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10461,8 +12495,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:34-08:00",
-    "t1": "2026-11-06T09:07:34-08:00",
+    "t0": "2026-11-06T09:08:42-08:00",
+    "t1": "2026-11-06T09:08:42-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10486,8 +12520,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:35-08:00",
-    "t1": "2026-11-06T09:07:37-08:00",
+    "t0": "2026-11-06T09:08:43-08:00",
+    "t1": "2026-11-06T09:08:45-08:00",
     "by": "you",
     "thread": [],
     "wait": null,
@@ -10509,8 +12543,8 @@ export const NEXT: NextCase[] = [
     "srcs": [],
     "mergedInto": null,
     "archived": false,
-    "t0": "2026-11-06T09:07:36-08:00",
-    "t1": "2026-11-06T09:07:36-08:00",
+    "t0": "2026-11-06T09:08:44-08:00",
+    "t1": "2026-11-06T09:08:44-08:00",
     "by": "you",
     "thread": [],
     "wait": null,

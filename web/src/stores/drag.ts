@@ -6,7 +6,8 @@ import type { DropHow } from '../model/tasks'
 
 export interface DragState {
   n: number | null
-  at: { n?: number; how: DropHow } | null
+  /** `under`: before or after a row, the parent it goes under (the one the list drew that row under) */
+  at: { n?: number; how: DropHow; under?: number | null } | null
   project: string | null
   set(p: Partial<Pick<DragState, 'n' | 'at' | 'project'>>): void
 }

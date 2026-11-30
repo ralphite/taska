@@ -340,22 +340,3 @@ def agent_hands(state: ProjectState) -> Set[int]:
             made = e.n if isinstance(e, ev.TaskAdded) else None
             hands.update(m for m in touches(state, e) if m != made)
     return hands
-
-
-def queue_order(tasks: List[Task]) -> List[Task]:
-    """The order agents take the work: in progress first; then the user's own order comes before priority: what
-    they dragged or put next keeps its place (rank), and what they never placed goes in by priority, each just before
-    the first task of their order that has a lower priority."""
-    out: List[Task] = []
-    for doing in (True, False):
-        mine = [i for i in tasks if (i.status == "doing") == doing]
-        ranked = sorted((i for i in mine if i.rank is not None), key=lambda i: (i.rank, i.n))
-        rest = sorted((i for i in mine if i.rank is None), key=lambda i: (i.pri, i.n))
-        k = 0
-        for r in ranked:
-            while k < len(rest) and rest[k].pri < r.pri:
-                out.append(rest[k])
-                k += 1
-            out.append(r)
-        out += rest[k:]
-    return out

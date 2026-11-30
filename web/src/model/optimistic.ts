@@ -9,6 +9,7 @@
 
 import type { Command, CommandOf, Op } from './commands'
 import { allComments, sameText } from './docs'
+import { beside, first, inOrder, sameLine } from './order'
 import { closed } from './tasks'
 import { STAND, type DocPatch, type InputPatch, type TaskPatch, type ProjectModel } from './project'
 import type { Comment, Doc, FileRef, Input, Task, Status } from './types'
@@ -232,6 +233,34 @@ function set(w: Work, c: CommandOf<'set'>): void {
   cascade(w, it, f)
 }
 
+/** A task moved in the order (commands/moves.py): what the server would refuse it leaves to the server's answer. */
+function move(w: Work, c: CommandOf<'move'>): void {
+  const it = w.task(c.ref)
+  if (!it || !inOrder(it)) return
+  const tasks = [...w.byN.values()]
+  const parent = (ref: string | null | undefined) => (ref == null || NONE.includes(String(ref).trim().toLowerCase()) ? null : w.task(ref)?.n)
+  let ranks: Map<number, number | null>
+  let up: number | null | undefined
+  if (c.back) {
+    ranks = new Map(Object.entries(c.back).map(([ref, r]) => [w.task(ref)?.n ?? -1, r]))
+    if (ranks.has(-1)) return
+    if ('parent' in c) up = parent(c.parent)
+  } else if (c.first) ranks = first(tasks, w.byN, it)
+  else {
+    const to = w.task(c.to)
+    if (!to || to.n === it.n || !sameLine(it, to)) return
+    up = 'parent' in c ? parent(c.parent) : (to.parent ?? null)
+    if (up === undefined) return
+    ranks = beside(tasks, it, to, !!c.after)
+  }
+  for (let p = up ?? null, i = 0; p != null && i < 100; p = w.byN.get(p)?.parent ?? null, i++) if (p === it.n) return // a parent loop
+  for (const [n, rank] of ranks) {
+    const x = w.byN.get(n)
+    if (x && !same(x.rank, rank)) w.put(n, { rank })
+  }
+  if (up !== undefined && !same(up, it.parent)) w.put(it.n, { parent: up })
+}
+
 function archive(w: Work, c: CommandOf<'archive'>): void {
   const on = c.on ?? true
   const ns: number[] = []
@@ -420,6 +449,7 @@ const later = () => {}
 const PREVIEW: { [K in Op]: (w: Work, c: CommandOf<K>) => void } = {
   new: newTask,
   set,
+  move,
   tag,
   after,
   say: later,

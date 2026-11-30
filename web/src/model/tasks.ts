@@ -1,9 +1,10 @@
-// The page's rules about tasks, as pure functions: what Done applies to, the order agents take the work, where a
-// dragged row goes (what a task needs from you is model/needStates). They agree with the server's (domain/rules.py), which the page cannot ask at every
+// The page's rules about tasks, as pure functions: what Done applies to, the task agents take next, where a dragged
+// row goes (the order itself is model/order; what a task needs from you is model/needStates). They agree with the server's (domain/rules.py), which the page cannot ask at every
 // keystroke: a change you make shows at once, before the server has it.
 
 import type { Input, Task, Message, Status } from './types'
 import { CLOSED, NOTES, TASKA, USER_KINDS } from './vocab.gen'
+import { flat, queue, sameLine } from './order'
 import { ago } from './time'
 import { STATUS_WORD } from './words'
 
@@ -67,26 +68,6 @@ export const canDone = (it: Task) =>
 export const queuedNow = (it: Task) =>
   !it.mergedInto && !it.archived && it.when === 'now' && !it.group && (it.status === 'open' || it.status === 'doing') && !it.wait
 
-/** The order agents take the work: now before later, in progress first; then the user's own order (rank) before
- * priority: what they never placed goes in by priority, just before the first ranked task of a lower priority. */
-const bucket = (it: Task) => (it.when !== 'now' ? 2 : 0) + (it.status !== 'doing' ? 1 : 0)
-
-export function queueOrder(tasks: Task[]): Task[] {
-  const out: Task[] = []
-  for (const b of [0, 1, 2, 3]) {
-    const mine = tasks.filter((it) => bucket(it) === b)
-    const ranked = mine.filter((it) => it.rank != null).sort((x, y) => (x.rank as number) - (y.rank as number) || x.n - y.n)
-    const rest = mine.filter((it) => it.rank == null).sort((x, y) => x.pri.localeCompare(y.pri) || x.n - y.n)
-    let i = 0
-    for (const r of ranked) {
-      while (i < rest.length && rest[i].pri.localeCompare(r.pri) < 0) out.push(rest[i++])
-      out.push(r)
-    }
-    out.push(...rest.slice(i))
-  }
-  return out
-}
-
 /** The tasks with open subtasks, at any depth (domain/rules.py open_kids): /next does not hand those out (their
  * subtasks come first). */
 export function withOpenKids(tasks: readonly Task[]): Set<number> {
@@ -123,7 +104,7 @@ export function queueHead(tasks: Task[], held: ReadonlySet<number> = new Set()):
   const kids = withOpenKids(tasks)
   // a task waiting for others (T857) is not given until they are finished (T901)
   const byN = new Map(tasks.map((it) => [it.n, it]))
-  const head = queueOrder(live.filter((it) => waitsInQueue(it, kids) && !waitsFor(byN, it).length))[0]
+  const head = queue(tasks, live.filter((it) => waitsInQueue(it, kids) && !waitsFor(byN, it).length))[0]
   return fresh && (!head || fresh.pri <= head.pri) ? fresh.n : head?.n
 }
 
@@ -133,18 +114,14 @@ export const needsOrder = (a: Task, b: Task) =>
 
 export const latestFirst = (a: Task, b: Task) => String(b.t1).localeCompare(String(a.t1)) || b.n - a.n
 
-/** The order of a list of work: the queue's order for what is not finished, then the finished, the latest first. */
+/** The order of a list of work: the work order (model/order flat) for what is not finished, then the finished, the latest
+ * first. */
 export const workOrder = (all: Task[]) => [
-  ...queueOrder(all.filter((it) => !closed(it.status))),
+  ...flat(all.filter((it) => !closed(it.status))),
   ...all.filter((it) => closed(it.status)).sort(latestFirst),
 ]
 
 export type DropHow = 'before' | 'after' | 'into' | 'out'
-
-/** Two tasks the list puts in order among themselves: both unfinished and in one group of the work order (now or
- * later, in progress or not), whatever their status: in review too (T754, Yadong r1258). */
-export const inLine = (a: Task, b: Task) =>
-  [a, b].every((it) => !it.mergedInto && !it.archived && !closed(it.status)) && bucket(a) === bucket(b)
 
 /** Where task `n` dragged over row `t` (at `y`, 0 at its top to 1 at its bottom) would go: before or after it in the
  * work order (both in one group of it, and the list shows that order: `ordered`), else under it; over no row, out
@@ -159,31 +136,9 @@ export function dropOn(byN: ReadonlyMap<number, Task>, n: number, t: number | nu
   // the bottom edge of a row whose subtask is drawn just under it is that subtask's top edge: it goes there (T911)
   const kid = below != null && y > 0.7 ? byN.get(below) : undefined
   if (kid?.n === n) return null // just over itself: it is there already
-  if (kid && kid.parent === t) return ordered && inLine(it, kid) ? { n: kid.n, how: 'before' } : { n: t, how: 'into' }
-  const line = ordered && inLine(it, to)
+  if (kid && kid.parent === t) return ordered && sameLine(it, kid) ? { n: kid.n, how: 'before' } : { n: t, how: 'into' }
+  const line = ordered && sameLine(it, to)
   return { n: t, how: line && y < 0.3 ? 'before' : line && y > 0.7 ? 'after' : 'into' }
-}
-
-/** The ranks that put task `n` before or after `t` in their group of the work order, whatever the priorities (the
- * priority stays). */
-export function ranksFor(tasks: readonly Task[], byN: ReadonlyMap<number, Task>, n: number, t: number, after: boolean): { n: number; rank: number; was: number | null }[] {
-  const it = byN.get(n)
-  const to = byN.get(t)
-  if (!it || !to) return []
-  const group = queueOrder(tasks.filter((x) => x.n !== n && inLine(x, to)))
-  group.splice(group.indexOf(to) + (after ? 1 : 0), 0, it)
-  return group.map((x, i) => ({ n: x.n, rank: i, was: x.rank ?? null })).filter((p) => p.was !== p.rank)
-}
-
-/** What putting task `n` before or after `t` changes (T911): the ranks that put it there in its group of the work
- * order, and, when `t` is under another parent, its parent: the list is a tree, so it goes beside `t`, under the same
- * parent (or on its own). Each change with the value it had, for Undo. */
-export function placeBeside(tasks: readonly Task[], byN: ReadonlyMap<number, Task>, n: number, t: number, after: boolean): { ranks: ReturnType<typeof ranksFor>; parent: { to: number | null; was: number | null } | null } {
-  const it = byN.get(n)
-  const to = byN.get(t)
-  if (!it || !to) return { ranks: [], parent: null }
-  const parent = (to.parent ?? null) !== (it.parent ?? null) ? { to: to.parent ?? null, was: it.parent ?? null } : null
-  return { ranks: ranksFor(tasks, byN, n, t, after), parent }
 }
 
 /** The project's tags (T855): every tag on its tasks, the most used first, then by name. */

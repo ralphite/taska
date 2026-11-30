@@ -63,6 +63,9 @@ export type Command = From &
     // tasks (commands/tasks.py)
     | { op: 'new'; title: string; tags?: string[]; group?: boolean; after?: string[]; pri?: Pri; when?: When; status?: Status; body?: string; next?: string; parent?: string }
     | { op: 'set'; ref: string; f: SetFields; undo_of?: number }
+    /** T913: beside `to` (under its parent, or `parent`: the one the list drew it under); `first`: Do next; `back`:
+     * these ranks (and `parent`) again, for Undo. The server works out the place (domain/order.py). */
+    | { op: 'move'; ref: string; to?: string; after?: boolean; parent?: string | null; first?: boolean; back?: Record<string, number | null> }
     | { op: 'tag'; ref: string; add?: string[]; del?: string[] }
     | { op: 'after'; ref: string; add?: string[]; del?: string[] }
     | { op: 'say'; ref: string; text: string; kind?: Kind; files?: (SentFile | string)[] }
@@ -159,6 +162,7 @@ export const OPS = {
   revert: true,
   cfg: true,
   icon: true,
+  move: true,
 } as const satisfies Record<Op, true>
 
 /** One command of the union, by its op (a member for several ops, as this one). */

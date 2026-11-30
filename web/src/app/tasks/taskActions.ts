@@ -3,7 +3,8 @@
 // same), and the row you acted on holds still so the next row never slides under a second click.
 
 import { field, type Command } from '../../model/commands'
-import { closed, placeBeside } from '../../model/tasks'
+import { closed } from '../../model/tasks'
+import { beside, first } from '../../model/order'
 import { decision } from '../../model/optimistic'
 import { codeOf, type ProjectModel } from '../../model/project'
 import { decidedWord } from '../../model/needStates'
@@ -182,37 +183,46 @@ export class TaskActions {
     )
   }
 
-  /** Dragged before or after another (`placeBeside`): your order comes first, the priority stays; Undo puts back both
-   * its place and its parent. Nothing to change: nothing is sent or said. */
-  reorder(n: number, t: number, after: boolean): Promise<boolean> {
+  /** Dragged before or after another: your order comes first, the priority stays; it goes under `under`, the parent the
+   * list drew that row under (none: on its own). The server works out the place and saves it all at once (T913); Undo
+   * puts back both its place and its parent. Nothing to change: nothing is sent or said. */
+  reorder(n: number, t: number, after: boolean, under: number | null): Promise<boolean> {
     const m = this.d.model()
-    if (!m || !m.byN.has(n) || !m.byN.has(t)) return Promise.resolve(false)
-    const ref = codeOf(m, n)
-    const { ranks, parent } = placeBeside(m.tasks, m.byN, n, t, after)
-    if (!ranks.length && !parent) return Promise.resolve(true)
-    const send = (list: { n: number; rank: number | null }[], under?: number | null) =>
-      this.d.runner.change(
-        this.d.slug(),
-        [
-          ...(under === undefined ? [] : [{ op: 'set', ref, f: field('parent', under) } as Command]),
-          ...list.map((p): Command => ({ op: 'set', ref: codeOf(m, p.n), f: { rank: p.rank } })),
-        ],
-        `moving ${ref}`,
-      )
-    this.d.toasts.show(`${ref} ${after ? 'after' : 'before'} ${codeOf(m, t)}`, async () => {
-      this.d.toasts.show(`${ref} put back`)
-      return send(
-        ranks.map((p) => ({ n: p.n, rank: p.was })),
-        parent ? parent.was : undefined,
-      )
-    })
-    return send(ranks, parent ? parent.to : undefined)
+    const it = m?.byN.get(n)
+    const to = m?.byN.get(t)
+    if (!m || !it || !to) return Promise.resolve(false)
+    const ranks = beside(m.tasks, it, to, after)
+    const up = (it.parent ?? null) !== under ? under : undefined
+    if (!ranks.size && up === undefined) return Promise.resolve(true)
+    const cmd: Command = { op: 'move', ref: codeOf(m, n), to: codeOf(m, t), after, parent: under == null ? null : codeOf(m, under) }
+    return this.moved(m, n, cmd, ranks, up !== undefined, `${after ? 'after' : 'before'} ${codeOf(m, t)}`)
   }
 
-  /** First of its priority in the agents' queue, or back where it was. */
+  /** A move sent, and a toast whose Undo puts back the ranks it changed (and the parent, `parented`). */
+  private moved(m: ProjectModel, n: number, cmd: Command, ranks: ReadonlyMap<number, number>, parented: boolean, said: string): Promise<boolean> {
+    const ref = codeOf(m, n)
+    const it = m.byN.get(n)
+    const back: Command = {
+      op: 'move',
+      ref,
+      back: Object.fromEntries([...ranks.keys()].map((k) => [codeOf(m, k), m.byN.get(k)?.rank ?? null])),
+      ...(parented ? { parent: it?.parent == null ? null : codeOf(m, it.parent) } : {}),
+    }
+    this.d.toasts.show(`${ref} ${said}`, async () => {
+      this.d.toasts.show(`${ref} put back`)
+      return this.d.runner.change(this.d.slug(), back, `putting ${ref} back`)
+    })
+    return this.d.runner.change(this.d.slug(), cmd, `moving ${ref}`)
+  }
+
+  /** First of its priority in the agents' queue (and so in the list, T913), or back where it was. */
   doNext(n: number): Promise<boolean> {
-    const it = this.d.model()?.byN.get(n)
-    if (!it) return Promise.resolve(false)
-    return this.change(n, 'rank', it.rank == null ? -Math.round(Date.now() / 1000) : null)
+    const m = this.d.model()
+    const it = m?.byN.get(n)
+    if (!m || !it) return Promise.resolve(false)
+    if (it.rank != null) return this.change(n, 'rank', null)
+    const ranks = first(m.tasks, m.byN, it)
+    if (!ranks.size) return Promise.resolve(true)
+    return this.moved(m, n, { op: 'move', ref: codeOf(m, n), first: true }, ranks, false, `first ${it.pri} in queue`)
   }
 }
