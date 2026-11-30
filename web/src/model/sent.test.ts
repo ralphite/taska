@@ -52,3 +52,12 @@ describe("in the projects' counts and Home's list", () => {
     expect(got.needs).toBe(needs)
   })
 })
+
+test("reached Taska: Home's list keeps it off until it is asked again (QA: it came back for 17 s)", async () => {
+  const { createDataStore } = await import('../stores/data')
+  const need: Need = { project: 'p', ptitle: 'P', n: 1, code: 'T1', title: 'T1', kind: 'ask', pri: 'P1', t: '' }
+  const d = createDataStore([{ name: 'p', title: 'P', open: 1, needs: 1 }], [need], 1)
+  d.getState().takeSent(out('T1'))
+  expect(d.getState().needs).toEqual([])
+  expect(d.getState().projects?.[0].needs).toBe(0)
+})

@@ -4,6 +4,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { ServerCopy } from '../model/project'
 import type { Need, ProjectRow } from '../model/types'
+import { listedWithSent, type Outgoing } from '../model/outgoing'
 
 export interface DataState {
   copies: Record<string, ServerCopy>
@@ -26,6 +27,8 @@ export interface DataState {
   setCopy(slug: string, copy: ServerCopy): void
   setAway(slug: string, away: number): void
   setProjects(rows: ProjectRow[], needs: Need[] | null, at: number): void
+  /** what you sent reached Taska (T901): what it answered is off the lists until they are asked again */
+  takeSent(sent: Outgoing): void
   setDev(dev: boolean): void
   setListAway(away: number): void
 }
@@ -46,6 +49,11 @@ export function createDataStore(projects: ProjectRow[] | null = null, needs: Nee
     setCopy: (slug, copy) => set((s) => ({ copies: { ...s.copies, [slug]: copy } })),
     setAway: (slug, away) => set((s) => (s.away[slug] === away ? s : { away: { ...s.away, [slug]: away } })),
     setProjects: (rows, needs, at) => set((s) => ({ projects: rows, needs: needs ?? s.needs, listedAt: at, listAway: 0 })),
+    takeSent: (o) =>
+      set((s) => {
+        const got = listedWithSent(s.projects, s.needs, [o])
+        return got.needs === s.needs ? s : { projects: got.rows as ProjectRow[] | null, needs: [...got.needs] }
+      }),
     setDev: (dev) => set((s) => (s.dev === dev ? s : { dev })),
     setListAway: (away) => set((s) => (s.listAway === away ? s : { listAway: away })),
   }))

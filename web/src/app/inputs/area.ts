@@ -36,7 +36,11 @@ export function makeInputs(c: Core, links: InputLinks) {
   const goDraft = (key: DraftKey) => draftPlaces.go(key)
   const delivered = new Delivered({ box: s.box, ui: s.ui, route: s.route, runner, toasts, fields: c.fields, model: c.model, slug: c.slug })
   const inputs = new InputSender(runner, s.outbox, {
-    sent: (o, rid) => delivered.sent(o, rid),
+    sent: (o, rid) => {
+      // Home's list and the projects' counts drop it now, not at their next asking (T901: it came back a while)
+      s.data.getState().takeSent(o)
+      delivered.sent(o, rid)
+    },
     refused: (_o, why) => toasts.show(why ? `err: ${why}` : 'Not saved', null),
     log: () => {},
   })
