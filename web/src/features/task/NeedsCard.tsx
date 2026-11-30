@@ -150,6 +150,8 @@ export function NeedsCard({ it, env, on, remodify, going = null, rowGoing = null
   if (row) return <AskRowCard it={it} row={row} env={env} on={on} going={rowGoing} />
   if (kind === 'question' && it.wait) {
     const w = it.thread.find((x) => x.id === it.wait?.id) ?? ({ ...it.wait, t: '', src: null } as Message)
+    // your answer on its way (T912): your picks, and where it is (Sending…, Not sent) where the time goes
+    if (rowGoing?.answers.some((a) => a.msg === w.id)) return <AnsweredCard it={it} x={w} env={env} on={on} going={rowGoing.card} />
     const choices = !!w.form?.length
     const now = env.form(w)
     const body = (

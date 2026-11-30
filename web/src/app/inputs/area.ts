@@ -60,6 +60,7 @@ export function makeInputs(c: Core, links: InputLinks) {
     recording: c.recording,
     goDraft,
     model: c.model,
+    forms: s.forms,
     kv: c.kv,
     sent: (sl, key) => otherTabs.sent(sl, key),
     refresh: (sl) => c.project().refresh(sl),

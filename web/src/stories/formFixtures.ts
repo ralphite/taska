@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { askTarget, formNow, formSig, questionsOf, withFill, type Fill, type FormDraft, type FormNow } from '../model/forms'
-import type { FormBlock, Message, Question } from '../model/types'
+import type { FormBlock, Message, Question, Values } from '../model/types'
 
 const fenceCount = (text: string) => text.split('\n').filter((l) => /^\s*```/.test(l)).length / 2
 
@@ -28,11 +28,11 @@ export const formOfAsk = (x: Message): FormNow => formNow(questionsOf(x.form), x
 
 /** Forms answered live, as the page keeps them: what is filled in, by what it answers; `start` filled in already;
  * `opened`: an answered ask opened to answer again. */
-export function useLiveForms(start: Record<string, FormDraft> = {}, opened?: number) {
+export function useLiveForms(start: Record<string, FormDraft> = {}, opened?: number, going: Record<string, Values> = {}) {
   const [drafts, setDrafts] = useState<Record<string, FormDraft>>(start)
   const [again, setAgain] = useState<ReadonlySet<string>>(new Set(opened != null ? [askTarget(opened)] : []))
   return {
-    form: (x: Message): FormNow => formNow(questionsOf(x.form), x.answer, drafts[askTarget(x.id)], again.has(askTarget(x.id)), null),
+    form: (x: Message): FormNow => formNow(questionsOf(x.form), x.answer, drafts[askTarget(x.id)], again.has(askTarget(x.id)), going[askTarget(x.id)] ?? null),
     fill: (x: Message, id: string, f: Fill) =>
       setDrafts((d) => {
         const qs = questionsOf(x.form)

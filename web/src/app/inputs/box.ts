@@ -9,6 +9,7 @@ import { Abandoned } from '../../api/http'
 import type { TaskaApi } from '../../api/taska'
 import type { ProjectModel } from '../../model/project'
 import type { Answered } from '../../model/types'
+import { askTarget, docTarget, fillingOf, formSig, questionsOf } from '../../model/forms'
 import { inputCode } from '../../model/words'
 import { draftNotes, shownNotes, splitVoices, wordsByFile } from '../../model/voices'
 import { outgoingText } from '../../model/outgoing'
@@ -19,6 +20,7 @@ import type { BoxMode } from '../../model/boxFoot'
 import type { SentFile } from '../../model/commands'
 import type { DraftsStore } from '../../stores/drafts'
 import type { OutboxStore } from '../../stores/outbox'
+import type { FormFillStore } from '../../stores/formFill'
 import type { KeyValueStore } from '../../stores/storage'
 import type { ChangeRunner } from '../changeRunner'
 import type { InputSender } from './inputSender'
@@ -40,6 +42,8 @@ export interface BoxDeps {
   goDraft?(key: DraftKey): void
   /** the project's model now (Undo puts back what it says then) */
   model?(slug: string): ProjectModel | null
+  /** the forms being filled in: an answer taken back to change is filled in again there */
+  forms?: FormFillStore
   /** this browser's own store: the words an input had when you began an edit of it */
   kv?: KeyValueStore
   /** the project loaded afresh */
@@ -309,8 +313,21 @@ export class Box {
     }
     if (!this.d.inputs.step(q, 'edit', away)) return false
     this.write(slug, key, outgoingText(o)) // what was typed with each voice note's words, as you left them
+    if (o.answers?.length) this.picksBack(slug, o.answers)
     if (o.files.length) this.d.store.getState().putFiles(key, o.files.map((f) => ({ ...f, key: f.key || f.f })))
     return true
+  }
+
+  /** An answer taken back to change (T912): what it picked is back in its forms, to pick again and send. */
+  private picksBack(slug: string, answers: readonly Answered[]): void {
+    const m = this.d.model?.(slug)
+    const forms = this.d.forms
+    if (!m || !forms) return
+    for (const a of answers) {
+      const form = a.msg != null ? m.tasks.flatMap((t) => t.thread).find((x) => x.id === a.msg)?.form : m.docs.find((d) => d.d === a.d)?.form
+      const qs = questionsOf(form)
+      if (qs.length) forms.getState().set(a.msg != null ? askTarget(a.msg) : docTarget(a.d ?? 0), { sig: formSig(qs), filling: fillingOf(qs, a.values) })
+    }
   }
 
   /** What you sent and Taska does not have yet, cancelled (its ×, T666): it does not go; one going out right now is

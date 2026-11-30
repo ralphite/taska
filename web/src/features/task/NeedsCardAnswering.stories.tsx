@@ -12,6 +12,10 @@ const FORMAT = one('format', 'Which format should the export use?', ['CSV', 'Exc
 
 // ---- more states (T636)
 export const QuestionAChoicePicked: Story = { ...at(q('', [FORMAT]), { filled: { format: { kind: 'one', pick: 0 } } }), name: 'Question, a choice picked' }
+/** T912: sent, Taska does not have it yet: what you picked, and Sending… where the time goes */
+export const AnswerSending: Story = { ...at(q('', [FORMAT]), { going: { values: { format: 0 }, phase: 'sending' } }), name: 'Your answer on its way' }
+/** T912: Taska said no: Not sent in red; Retry, Edit (your picks back to change) and × are on the line over the box */
+export const AnswerNotSent: Story = { ...at(q('', [FORMAT]), { going: { values: { format: 0 }, phase: 'notSent' } }), name: 'Your answer not sent' }
 /** T910 (r1528): one form, several questions, each its own state: a pick in one never changes another, even with the
  * same words (Yes to the first, No to the second; tap to try); one to pick, any to pick and words together. Sent, the
  * answer names each question's value. */

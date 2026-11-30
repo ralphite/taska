@@ -1,8 +1,9 @@
 // The helpers NeedsCard's stories share: how each draws its part.
 import type { StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { askTarget, fillingOf, formSig, questionsOf, type Filling } from '../model/forms'
-import type { FormBlock, Question, Task } from '../model/types'
+import { askTarget, fillingOf, formSig, goingOf, questionsOf, type Filling } from '../model/forms'
+import { phaseIn, type OutPhase } from '../model/outgoingStates'
+import type { FormBlock, Question, Task, Values } from '../model/types'
 import { Frames } from './Frames'
 import { T, task, message, modelOf } from './fixtures'
 import { noTaskEvents, talkEnv } from './taskFixtures'
@@ -20,16 +21,22 @@ export const you = message({ id: 9, by: 'you', kind: 'say', text: 'Only the filt
 /** The card with what the page holds for it: its question's form as you fill it in (each question its own state,
  * T910; `filled`: filled in already), Change your decision and its Cancel; deciding and sending show in the Actions
  * panel. */
-function LiveCard({ f, o, desk }: { f: Partial<Task>; o: { remodify?: boolean; filled?: Filling }; desk: boolean }) {
+type CardOpts = { remodify?: boolean; filled?: Filling; going?: { values: Values; phase: OutPhase } }
+function LiveCard({ f, o, desk }: { f: Partial<Task>; o: CardOpts; desk: boolean }) {
   const it = task({ n: 12, ...f })
   const [remodify, setRemodify] = useState(!!o.remodify)
   const asked = it.thread.find((x) => x.id === it.wait?.id)
   const qs = questionsOf(asked?.form)
-  const live = useLiveForms(o.filled && asked ? { [askTarget(asked.id)]: { sig: formSig(qs), filling: { ...fillingOf(qs), ...o.filled } } } : {})
+  // your answer on its way (T912), and where it is
+  const answers = o.going && asked ? [{ msg: asked.id, values: o.going.values }] : []
+  const card = o.going ? phaseIn(o.going.phase, 'card') : null
+  const live = useLiveForms(o.filled && asked ? { [askTarget(asked.id)]: { sig: formSig(qs), filling: { ...fillingOf(qs), ...o.filled } } } : {}, undefined, Object.fromEntries(goingOf(answers)))
   const on = { ...noTaskEvents, modify: () => setRemodify(true), cancelModify: () => setRemodify(false), fill: live.fill, reask: live.reask, cancelReask: live.cancelReask }
-  return <NeedsCard it={it} env={talkEnv(modelOf([it]), desk, { form: live.form })} on={on} remodify={remodify} />
+  return (
+    <NeedsCard it={it} env={talkEnv(modelOf([it]), desk, { form: live.form })} on={on} remodify={remodify} going={answers.length ? goingOf(answers) : null} rowGoing={card && answers.length ? { answers, card } : null} />
+  )
 }
-export const at = (f: Partial<Task>, o: { remodify?: boolean; filled?: Filling } = {}): Story => ({
+export const at = (f: Partial<Task>, o: CardOpts = {}): Story => ({
   render: () => (
     <Frames phoneWidth={393} deskWidth={720}>
       {(layout) => (
