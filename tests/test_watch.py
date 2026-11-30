@@ -167,6 +167,12 @@ class Watching(unittest.TestCase):
         self.assertEqual(self.p.agents.stuck, {1})
         self.assertTrue(view()["stuck"])
         self.assertGreater(self.p.agents.version, v)  # the pages are woken
+        self.do("T1 later\n")
+        self.later(60)
+        self.assertEqual(self.p.agents.stuck, set())  # put off to Later: nobody is expected on it now
+        self.do("T1 now\n")
+        self.later(60)
+        self.assertEqual(self.p.agents.stuck, {1})
         self.p.run(parse("T1 ask Which company first?\n"), "claude-code", session="busy one")
         self.later(60)
         self.assertEqual(self.p.agents.stuck, set())  # waiting on the user is Needs you, not Stuck

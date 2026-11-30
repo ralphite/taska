@@ -121,9 +121,9 @@ def on_it(st: ProjectState, it: Task, listening: Callable[[str], bool], now: flo
 
 
 def unattended(st: ProjectState, on: Callable[[Task], bool]) -> Set[int]:
-    """T898: the tasks marked in progress that no session is on (`on`), shown Stuck: not one waiting on the user,
-    nor one whose subtasks are open (its work is in them)."""
-    return {it.n for it in st.live_tasks() if it.status == "doing" and not it.group and not it.archived
+    """T898: the tasks marked in progress that no session is on (`on`), shown Stuck: not one put off to Later, nor one
+    waiting on the user, nor one whose subtasks are open (its work is in them)."""
+    return {it.n for it in st.live_tasks() if it.status == "doing" and it.when == "now" and not it.group and not it.archived
             and not rules.waiting(st, it) and not rules.open_kids(st, it) and not on(it)}
 
 
