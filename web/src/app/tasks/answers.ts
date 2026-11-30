@@ -3,7 +3,7 @@
 // Taska has it). Answered again: the agent is told which answer this replaces.
 
 import { choiceLabels } from '../../model/markdown'
-import { codeOf, type ProjectModel } from '../../model/project'
+import { codeOf, liveN, type ProjectModel } from '../../model/project'
 import { answerOf, askRowOf } from '../../model/talk'
 import type { Task } from '../../model/types'
 import type { TaskViewStore } from '../../stores/taskView'
@@ -58,6 +58,12 @@ export class Answers {
     const was = x ? answerOf(it.thread, x, this.going(m, slug, it.n)?.text ?? null) || [] : []
     const text = chosen.map((i) => '✓ ' + labels[i]).join('\n') + (was.length ? `\n\nChanged my answer (it was: ${was.join(', ')})` : '')
     return { text, done: () => this.d.view.getState().endAnswer() }
+  }
+
+  /** The choices picked on the question of the task `code` (T12), as `picks` gives them; null for none. */
+  picksOf(m: ProjectModel | null, slug: string, code: string | null): { text: string; done(): void } | null {
+    const it = code && m ? m.byN.get(liveN(m, Number(code.slice(1)))) : undefined
+    return it && m ? this.picks(m, slug, it) : null
   }
 
   /** Send the answer: the choices picked, and what is written in the task's box with them (T145). */

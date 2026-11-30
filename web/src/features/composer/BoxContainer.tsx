@@ -9,7 +9,6 @@ import { boxShowsRecording, shownBox } from '../../model/boxFoot'
 import { skillsOf } from '../../model/skills'
 import { fileUrl } from '../../model/filesPass'
 import { clock } from '../../model/time'
-import { liveN } from '../../model/project'
 import { Composer } from './Composer'
 import { BOX_WORDS_LOOK, Doubts, DraftWords, doubtsViewOf } from './Doubts'
 import { DraftFiles } from './DraftFiles'
@@ -46,8 +45,7 @@ export function BoxContainer({ route, composePage, boxRef, bare = false }: { rou
     if (shown.voiceComments && role.doc != null) return void app.docVoice.post(route.slug, role.doc, key) // each quote's words, a comment on its passage
     if (role.aim) return void app.docComments.comment(route.slug, role.aim.d, role.aim.target, key)
     // on a task with its question's choices picked: they go with what you wrote, as one answer (T145)
-    const it = role.scope && m ? m.byN.get(liveN(m, Number(role.scope.slice(1)))) : undefined
-    void app.box.send(route.slug, m, role.scope, key, it && m ? app.answers.picks(m, route.slug, it) : null)
+    void app.box.send(route.slug, m, role.scope, key, app.answers.picksOf(m, route.slug, role.scope))
   }
   const url = (f: string) => fileUrl(route.slug, f, m?.facts.filesCap)
   // words of a voice note that may be misheard: under the box; on the phone in the box itself, to pick from

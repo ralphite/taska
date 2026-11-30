@@ -24,6 +24,8 @@ export interface InputLinks {
   docVoice(): DocVoice
   docs(): Docs
   docComments(): DocComments
+  /** the choices picked on a task's question (T908: a voice note sent takes them with it) */
+  picks?(slug: string, code: string): { text: string; done(): void } | null
   /** voice notes and files not up yet, kept with their audio over a reload */
   vault?: NoteVault
 }
@@ -59,7 +61,7 @@ export function makeInputs(c: Core, links: InputLinks) {
     replied: (sl, scope) => delivered.replied(sl, scope),
     delivery: c.delivery,
   })
-  const draftSender = new DraftSender({ box, boxStore: s.box, inputs, docVoice: links.docVoice, model: c.model })
+  const draftSender = new DraftSender({ box, boxStore: s.box, inputs, docVoice: links.docVoice, model: c.model, picks: (sl, code) => links.picks?.(sl, code) ?? null })
   const keptNotes: KeptNotes = new KeptNotes({
     vault: links.vault ?? memoryVault(),
     kv: c.kv,

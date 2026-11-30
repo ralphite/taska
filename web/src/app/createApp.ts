@@ -154,7 +154,7 @@ export function createApp(env: AppEnv): App {
   const listHold = new ListHold(s.ui, env.desk)
   const seen = new Seen(env.kv)
 
-  const inputs = makeInputs(c, { voice: () => voice.voice, docVoice: () => voice.docVoice, docs: () => docs.docs, docComments: () => docs.docComments, vault: env.vault })
+  const inputs = makeInputs(c, { voice: () => voice.voice, docVoice: () => voice.docVoice, docs: () => docs.docs, docComments: () => docs.docComments, picks: (sl, code) => tasks.answers.picksOf(model(sl), sl, code), vault: env.vault })
   const docs = makeDocs(c, inputs, () => voice.dictation)
   const voice = makeVoice(c, inputs, docs)
   const tasks = makeTasks(c, inputs, () => listHold.started())
