@@ -60,5 +60,30 @@ class WaitOwnTask(ServerCase):
         self.assertIn("Also the PDF", self.next(session="main")[0])
 
 
+class ScriptWait(ServerCase):
+    """A server of its own: the tests above leave tasks and inputs behind."""
+
+    next = WaitOwnTask.next
+
+    def test_the_script_wait_ends_with_nothing_to_do_when_only_its_own_task_is_there(self) -> None:
+        """T922: Taska's script (listen=1) woke its session every 9 minutes with the task it was working on; at its end
+        it says nothing to do now, so the script waits on, and it still wakes for new work."""
+        self.do("new P1 now Ship the export\n", session="main")
+        self.page({"op": "set", "ref": "T1", "f": {"status": "open"}})
+        self.assertIn("next T1", self.next()[0])
+        self.do("T1 doing\n", session="main")
+        url = self.p + "/next?by=claude-code&session=main&listen=1&wait=2"
+        t0 = time.time()
+        text = urllib.request.urlopen(url, timeout=12).read().decode()
+        self.assertEqual(text, "nothing to do now\n")
+        self.assertGreaterEqual(time.time() - t0, 1.8, "the wait was woken by the task it already holds")
+        self.assertIn("next T1", self.next()[0])  # a plain /next still gives it its task
+        later = threading.Timer(1.0, lambda: self.page({"op": "input", "text": "Also the sort, please.", "q": "w3"}))
+        later.start()
+        text = urllib.request.urlopen(self.p + "/next?by=claude-code&session=main&listen=1&wait=8", timeout=18).read().decode()
+        later.join()
+        self.assertNotIn("nothing to do now", text)
+
+
 if __name__ == "__main__":
     unittest.main()

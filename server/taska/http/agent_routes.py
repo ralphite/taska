@@ -251,6 +251,9 @@ def _next(req: Request, p: Project, by: str) -> Response:
                 if wait and w.given is not None and p.agents.offers.passed(key, w.given, mark(w.given)):
                     let_go(p, w)  # T832: it does not take this one: not held for it, so others may
                     return True
+                return own(w)
+
+            def own(w: Work) -> bool:  # only the task it already held and works on
                 if not wait or not w.claim or w.replied:
                     return False
                 n, me = w.claim
@@ -269,6 +272,8 @@ def _next(req: Request, p: Project, by: str) -> Response:
                 if job:
                     return text(200, job)
                 w = work_for(p, req, who, session)
+            if scripted and own(w):  # T922: Taska's script woke its session every 9 min with the task it works on
+                w = Work("nothing to do now\n", False)
             given = w.given
             if wait and given is not None and key and p.agents.offers.handed(key, given, mark(given)):
                 let_go(p, w)
