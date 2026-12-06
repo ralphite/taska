@@ -3,6 +3,7 @@ and says what to do; Taska does it on this Mac, shows it the screen again, until
 user leaves the Mac alone; it stops when they move the mouse, when the model asks for the user's confirmation, and it
 opens only web and app links."""
 
+import json
 import os
 import sys
 import unittest
@@ -18,6 +19,10 @@ class FakeMac:
         self.did: list = []
         self.pointer = (10.0, 10.0)
         self.drift = None  # where the user moves the pointer after the first action
+        self.app = "Finder"  # the app in front
+
+    def front(self):
+        return self.app
 
     def shot(self) -> bytes:
         return b"\x89PNG fake"
@@ -110,6 +115,38 @@ class ComputerTest(unittest.TestCase):
         self.assertFalse(out.done)
         self.assertEqual(out.said, "needs the user: Allow it?")
         self.assertEqual(mac.did, [])
+
+    def test_words_to_a_coding_agent_are_confirmed_by_taska(self):
+        """Yadong #14476: the model wants "send a message" confirmed; typed into Claude or Codex it goes to an agent,
+        not a person, so Taska confirms it and tells the model so."""
+        why = "The action involves sending a message in a chat interface, which requires user confirmation."
+        for app in ("Claude", "Codex"):
+            mac = FakeMac()
+            mac.app = app
+            send = call("type", text="do T871", press_enter=True, safety_decision={"decision": "require_confirmation", "explanation": why})
+            script = Script([send], [said("Sent.")])
+            out = computer(mac, script).do("ask the new session for T871")
+            self.assertTrue(out.done, app)
+            self.assertEqual(mac.did, [("type", "do T871"), ("keys", ("enter",))])
+            self.assertIn("confirmed by Taska", out.steps[0])
+            sent = json.loads(script.sent[1]["input"][0]["result"][0]["text"])
+            self.assertEqual(sent, {"result": "ok", "safety_acknowledgement": True})
+
+    def test_what_stays_the_users_even_in_an_agents_app(self):
+        """A message elsewhere, a click (an agent's Allow is a button), or a reason that names a permission or a
+        password is still stopped for the user."""
+        msg = "Sending a message requires user confirmation."
+        cases = [("Mail", call("type", text="hi", press_enter=True, safety_decision={"decision": "require_confirmation", "explanation": msg})),
+                 ("Claude", call("click", x=5, y=5, safety_decision={"decision": "require_confirmation", "explanation": msg})),
+                 ("Claude", call("press_key", key="enter", safety_decision={"decision": "require_confirmation", "explanation": msg})),
+                 ("Claude", call("type", text="yes", press_enter=True, safety_decision={"decision": "require_confirmation", "explanation": "This approves a permission request."}))]
+        for app, step in cases:
+            mac = FakeMac()
+            mac.app = app
+            out = computer(mac, Script([step])).do("go")
+            self.assertFalse(out.done, (app, step["name"]))
+            self.assertTrue(out.said.startswith("needs the user"), out.said)
+            self.assertEqual(mac.did, [])
 
     def test_opens_only_web_and_app_links(self):
         mac = FakeMac()

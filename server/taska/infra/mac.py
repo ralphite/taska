@@ -130,6 +130,10 @@ class Mac:
         se = 'Application("System Events")'
         self._jxa(f"{se}.keyCode({code}{using})" if code is not None else f"{se}.keystroke({_js(k.lower() if mods else k)}{using})")
 
+    def front(self) -> str:
+        """The name of the app in front ("Claude", "Codex"), '' when none."""
+        return self._jxa("const a=$.NSWorkspace.sharedWorkspace.frontmostApplication; a ? ObjC.unwrap(a.localizedName) : ''")
+
     def open(self, target: str, app: bool = False) -> None:
         r = self.run(["open", "-a", target] if app else ["open", target])
         if r.returncode != 0:
