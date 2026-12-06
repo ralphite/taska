@@ -32,6 +32,9 @@ from .messages import NOT_FOUND, Request, Response, as_json, text
 TASK_PATH = re.compile(r"/([A-Za-z]?\d+)")
 BYTE_RANGE = re.compile(r"bytes=(\d*)-(\d*)$")
 AGENT_READS = ("/agent", "/next", "/rules", "/inbox", "/tasks", "/log")
+# T924: addresses agents kept guessing, answered as the ones Taska has: the guide, and a task, input or document
+GUESSED = {"/guide": "/agent", "/help": "/agent"}
+NESTED = re.compile(r"/(?:tasks?|items?|inputs?|docs?)/([A-Za-z]?\d+)(?:/[\w-]*)?")
 
 
 OWN_WAIT = ("Your wait for work is one you wrote, not Taska's: it may pass over work for you (T869). When you wait, "
@@ -131,6 +134,8 @@ def get(req: Request, p: Project, sub: str, base: str) -> Optional[Response]:
     """An agent's read, or None when the path is not one."""
     q = req.query
     by = req.arg("by", "agent")
+    nested = NESTED.fullmatch(sub)
+    sub = "/" + nested.group(1) if nested else GUESSED.get(sub, sub)
     agent_call = (sub in AGENT_READS or TASK_PATH.fullmatch(sub)) and "ui" not in q
     if agent_call:
         with p.lock:

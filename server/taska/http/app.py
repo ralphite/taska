@@ -172,6 +172,8 @@ class AppContext:
             return answer
         if sub.startswith("/f/"):
             return agent_routes.serve_file(p, sub[3:], req.header("Range"))
+        if req.arg("by") and not p.holds_shared:  # T924: an agent that guessed an address is told where they are
+            return text(404, f"not found: GET {base}/agent lists the addresses agents use\n")
         return text(404, NOT_FOUND)
 
     # -- POST --------------------------------------------------------------------------
