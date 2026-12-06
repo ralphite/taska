@@ -114,6 +114,17 @@ class Commands(ServerCase):
         self.assertIn("proposed", self.do(f"new P1 now src={rid} not a subtask"))
         self.page({"op": "set", "ref": code, "f": {"status": "dropped"}})  # out of the other tests' queue
 
+    def test_the_task_for_your_input_starts_open(self) -> None:
+        # dev2 T76 (Yadong r313): the task an agent makes for an input said to the whole project that has none yet is the
+        # one the organizer would have made: it starts open; a second one from the same input is the agent's proposal
+        rid = self.page({"op": "input", "text": "why did the extension disappear?"})["results"][0].split()[1]
+        out = self.do(f"new P1 now src={rid} the extension disappeared")
+        self.assertNotIn("proposed", out)
+        code = out.split()[1]
+        self.assertIn("open", self.get(f"/{code}").split("\n")[0])
+        self.assertIn("proposed", self.do(f"new P1 now src={rid} another idea of the agent's"))
+        self.page({"op": "set", "ref": code, "f": {"status": "dropped"}})  # out of the other tests' queue
+
     def test_words_on_your_tasks(self) -> None:
         self.assertEqual(S.on_your_words(S.PROPOSED), S.OPEN)
         self.assertEqual(S.on_your_words(S.REVIEW), S.OPEN)

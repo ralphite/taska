@@ -35,8 +35,10 @@ INSTRUCTIONS = (
     '- An input that also speaks about other existing tasks: on each of them write the part about that task, summed up\n'
     '  in a sentence or two, with `<code> say <the part>` (it links back to the input by itself). Never paste the whole\n'
     "  input there: the user's own words stay where they said them, and agents read them with the task (T452).\n"
-    '- A question or request addressed to the coding agent (how something works, "explain", "can you..."):\n'
-    '  reply `pass` so the input stays in the inbox for the agent. Still create tasks for anything else it says.\n'
+    '- A question or request addressed to the coding agent (how something works, "explain", "can you..."): when it\n'
+    '  belongs to no existing task, create a task for it all the same (`new`, as below: the question is its title and\n'
+    '  body), then reply `pass` so the input stays in the inbox for the agent. Every input that is not a reply on a\n'
+    '  task ends in a task (dev2 T76, r313). Still create tasks for anything else it says.\n'
     "- If it is new, `new <P0-P3> <now|later> <short title>` with the user's own wording as the body, for\n"
     '  example `new P2 now Export ignores the active filter`: plain words, no brackets. Tasks have no types. Put a\n'
     '  tag on only when the user names one ("#bug", "tag it bug", "\u6807\u6210 bug"): `new P2 now #bug <title>`,\n'

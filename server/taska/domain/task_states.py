@@ -38,7 +38,7 @@ STOP = "stop"  # the one telling: the agent on it stops
 STEPS: Tuple[Tuple[Optional[str], str, str, str], ...] = (
     (None, PROPOSED, AGENT, "an agent proposes it"),
     (None, OPEN, YOU, "the user or the organizer makes it"),
-    (None, OPEN, AGENT, "an agent makes a subtask the user asked for (their words on it)"),
+    (None, OPEN, AGENT, "an agent makes a task the user asked for (a part of a task, or the task for their input)"),
     (PROPOSED, OPEN, YOU, "the user approves, or writes on it"),
     (PROPOSED, DROPPED, YOU, "the user declines (won't do)"),
     (PROPOSED, DROPPED, AGENT, "the agent takes it back"),
@@ -90,7 +90,7 @@ def refusal(code: str, frm: str, to: str, by: str, closed_by: Optional[str]) -> 
 
 
 def starts(by: str, asked_for: bool) -> str:
-    """The status a new task starts with: an agent's is a proposal, unless it is a subtask the user asked for."""
+    """The status a new task starts with: an agent's is a proposal, unless it is a task the user asked for."""
     return PROPOSED if actor(by) == AGENT and not asked_for else OPEN
 
 

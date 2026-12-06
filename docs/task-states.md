@@ -13,13 +13,15 @@ Words the user writes on a task give the agent its turn: on a proposal they appr
 Won't do when they do not want it), on a task in review or done they set it back to open. An agent's words change
 no status.
 A subtask an agent makes from the user's words (`new ... parent=B03 src=r12`, r12 an input of the user's) starts
-open: the user asked for it (T818).
+open: the user asked for it (T818). So does the task an agent makes for an input the user said to the whole project
+that has no task yet (`new ... src=r12`, dev2 T76): it does what the organizer would have done. The organizer itself
+makes a task for every such input, a question for the agent too (dev2 T76, r313).
 
 ```mermaid
 stateDiagram-v2
   [*] --> Proposed: an agent proposes it
   [*] --> Open: the user or the organizer makes it
-  [*] --> Open: an agent makes a subtask the user asked for (their words on it)
+  [*] --> Open: an agent makes a task the user asked for (a part of a task, or the task for their input)
   Proposed --> Open: the user approves, or writes on it
   Proposed --> Dropped: the user declines (won't do)
   Proposed --> Dropped: the agent takes it back

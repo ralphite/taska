@@ -212,6 +212,14 @@ class Organizer(threading.Thread):
                 commands = [(no, c) for no, c in commands if isinstance(c, Refused) or c.get("op") != "ack"]
             lines, labels = p.run(commands, "org", src=rid, keep=keep)
             bad = [x for x in lines if x.startswith("err")]
+            if keep and not reply and not had_history and not bad and not p.state.inputs[rid].touched:
+                # dev2 T76 (r313): every input said to the whole project ends in a task. A question for the agent that the
+                # model only passed on (`pass` and nothing else, as r312 and r313 were) gets one, in its first words,
+                # so the agent does not have to make it (an agent's own task would wait as a proposal)
+                more, made = p.run([(0, {"op": "new", "title": fallback_title(p.state, current), "body": "",
+                                         "pri": "P1", "when": "now"})], "org", src=rid, keep=True)
+                lines, labels = lines + list(more), list(labels) + list(made)
+                bad = [x for x in lines if x.startswith("err")]
             if not p.state.inputs[rid].acked and not bad and not keep:
                 p.emit(ev.InputsAcked(ids=[rid], by="org"))
             noted = f"Added to {p.state.code(scope)}" if scope in p.state.tasks else "No changes needed"
@@ -226,6 +234,14 @@ class Organizer(threading.Thread):
             logging.getLogger("taska").info(f"organized {rid}: {msg}"[:300], extra={"f": {  # T846: what it did, in the log
                 "source": "server", "kind": "organized", "project": p.slug, "input": rid, "ok": not bad, "kept": keep,
                 "ms": int((time.time() - t0) * 1000)}})
+
+
+def fallback_title(st: Any, inp: Input) -> str:
+    """The title of the task made for an input the model only passed on: its first sentence, at most 60 characters
+    (the task shows the input's own words, files and voice notes with it)."""
+    first = one_line(st, inp.text, inp.files).strip() or "Input " + inp.id
+    sentence = re.split(r"(?<=[。？！?!])", first, maxsplit=1)[0].strip() or first
+    return sentence if len(sentence) <= 60 else sentence[:59].rstrip() + "…"
 
 
 # a line that starts a command: new, ack, pass, or a task or document code ($ is the task made just before)

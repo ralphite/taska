@@ -47,6 +47,28 @@ class Replies(ProjectCase):
             self.o.organize("r2")
         self.assertTrue(self.p.state.inputs["r2"].acked)
 
+    def test_a_question_only_passed_on_still_gets_a_task(self):
+        # dev2 T76 (Yadong r313, 12-06): r312 and r313 were questions for the agent, the model answered only `pass`, and
+        # no task was made; every input to the whole project ends in a task, and it stays in the agent's inbox
+        self.p.run([(0, {"op": "input", "text": "Why did the screenshot extension disappear? Can you check?", "q": "q2"})],
+                   "you")
+        with mock.patch.object(org.gemini, "ask", side_effect=lambda *a, **k: "pass"):
+            self.o.organize("r2")
+        inp = self.p.state.inputs["r2"]
+        self.assertFalse(inp.acked)
+        self.assertEqual(len(inp.touched), 1)
+        task = self.p.state.tasks[inp.touched[0]]
+        self.assertEqual((task.title, task.status), ("Why did the screenshot extension disappear?", "open"))
+        self.assertIn("Created", inp.org.msg)
+        self.assertIn("Left for agent", inp.org.msg)
+
+    def test_a_question_with_its_task_gets_no_second_one(self):
+        self.p.run([(0, {"op": "input", "text": "Where is the layout app?", "q": "q2"})], "you")
+        with mock.patch.object(org.gemini, "ask", side_effect=lambda *a, **k: "new P1 now Where is the layout app\npass"):
+            self.o.organize("r2")
+        self.assertEqual(len(self.p.state.inputs["r2"].touched), 1)
+        self.assertEqual(len(self.p.state.tasks), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

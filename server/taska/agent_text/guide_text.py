@@ -144,9 +144,10 @@ AGENT = (
     '      user asked you to. /next also says which other sessions are here and what each is on.\n'
     '      /next picks tasks marked now. Unclear, or more than one way to go: think it through first; post your\n'
     '      plan (T03 propose ...) and ask before building. Small and clear: do it.\n'
-    'YOURS Tasks you create start as proposed: the user approves them before anyone works on them. A subtask the\n'
-    '      user asked for (they said to split T03 into parts) starts open when you name their words: `new\n'
-    '      parent=T03 src=r12 <title>`. `T03 done`\n'
+    'YOURS Tasks you create start as proposed: the user approves them before anyone works on them. A task the user\n'
+    '      asked for starts open when you name their words: a part of a task (they said to split T03 into parts),\n'
+    '      `new parent=T03 src=r12 <title>`, or the task for an input of theirs that has none yet, `new src=r12\n'
+    '      <title>`. `T03 done`\n'
     "      from you puts the task in review; the user accepts it. Write task content in the user's language.\n"
     '      A question left: ask it instead of done. One after done: set the task back to doing, then ask (r809).\n'
     '      The message with done has these parts, in this order (T814): Result (what is different now, one line);\n'
@@ -284,8 +285,9 @@ SKILL = (
     "   (`curl -s BASE/api/file?name=a.png -H 'Content-Type: image/png' --data-binary @a.png`).\n"
     '   Name tasks, documents and inputs by code (T03, D2, r12), and the first time add a few words on what each is,\n'
     '   e.g. "D2 (the release plan)": the page turns codes into links with a card on hover, but a bare code means little.\n'
-    '7. Tasks you create start as proposed until the user approves them, except a subtask the user asked for, made\n'
-    '   with their words (`parent=T03 src=r12`). Never treat a suggestion as decided.\n'
+    '7. Tasks you create start as proposed until the user approves them, except a task the user asked for, made\n'
+    '   with their words: a subtask (`parent=T03 src=r12`), or the task for an input of theirs that has none yet\n'
+    '   (`src=r12`). Never treat a suggestion as decided.\n'
 )
 
 CODEX_WORKERS = """
