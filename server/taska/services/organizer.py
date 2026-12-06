@@ -20,6 +20,7 @@ from ..agent_text import render
 from ..agent_text.language import parse
 from ..agent_text.organizer_text import AS_SAID_LABEL, INSTRUCTIONS
 from ..domain import events as ev, input_states, rules, skills
+from ..domain.form_migration import old_choices
 from ..domain.input_states import transient
 from ..domain.model import Input
 from ..domain.text import hm
@@ -121,6 +122,41 @@ def first_plan(parts: List[Dict[str, Any]], think: int) -> str:
     return ""
 
 
+_MARKS = re.compile(r"(?im)^\s*(pass|guess\b.*)\s*$")  # the plan's own marks, not commands
+AGAIN = ("Taska refused part of the plan you wrote, so nothing of it was done yet:\n{errors}\n\nYour plan was:\n{plan}\n\n"
+         "Write the whole plan again with these fixed (the same marks: pass, guess), nothing else.")
+
+
+def plan_commands(plan: str) -> List[Tuple[int, Any]]:
+    """The commands of a plan, as the command language reads them (its marks taken out)."""
+    return parse(indent_strays(_MARKS.sub("", plan)))
+
+
+def plan_errors(plan: str) -> List[str]:
+    """What Taska refuses in a plan before running anything: its grammar, and choices written as lines in an ask
+    (T926 r1546: "T926 P0 #Taska bug" was refused as a type, and the input was left with nothing done)."""
+    out: List[str] = []
+    for no, c in plan_commands(plan):
+        if isinstance(c, Refused):
+            out.append(f"line {no}: {c}")
+        elif c.get("op") == "say" and c.get("kind") == "ask" and old_choices(str(c.get("text") or "")) is not None:
+            out.append(f"line {no}: choices to tap are a form now (a ```form block), not \"- ( )\" lines")
+    return out
+
+
+def checked_plan(parts: List[Dict[str, Any]], think: int, plan: str) -> str:
+    """A plan Taska would refuse part of is written again once, with what was wrong, as an agent sends again what
+    Taska refused (T910, T926); the second plan is taken even if it is still wrong, and its errors are reported."""
+    errors = plan_errors(plan) if plan.strip() else []
+    if not errors:
+        return plan
+    try:
+        again = first_plan(parts + [{"text": AGAIN.format(errors="\n".join(errors), plan=plan)}], think)
+    except Exception:  # the service failing now must not lose the first plan
+        return plan
+    return again if again.strip() else plan
+
+
 class Organizer(threading.Thread):
     def __init__(self, project: Project, clock: Any = time.time):
         super().__init__(daemon=True)
@@ -179,7 +215,8 @@ class Organizer(threading.Thread):
                     if os.path.getsize(path) < 12 * 1024 * 1024:
                         with open(path, "rb") as fh:
                             parts.append({"inline_data": {"mime_type": mime.split(";")[0], "data": base64.b64encode(fh.read()).decode()}})
-            plan = first_plan(parts, int(os.environ.get("TASKA_THINK", "512")))
+            think = int(os.environ.get("TASKA_THINK", "512"))
+            plan = checked_plan(parts, think, first_plan(parts, think))
             if not plan.strip():  # an empty answer (MALFORMED_RESPONSE and the like) is not "no changes needed"
                 err = "Gemini gave an empty answer"
         except Exception as ex:
@@ -203,8 +240,7 @@ class Organizer(threading.Thread):
             self.later.pop(rid, None)
             keep = had_history or reply or bool(re.search(r"(?im)^\s*pass\s*$", plan))
             guessed = re.search(r"(?im)^\s*guess\s+(\S.*)$", plan)  # T868: where it filed it is a guess, and why
-            plan_cmds = re.sub(r"(?im)^\s*(pass|guess\b.*)\s*$", "", plan)
-            commands = parse(indent_strays(plan_cmds))
+            commands = plan_commands(plan)
             commands = [(no, c) for no, c in commands if not echo(p, current, c)]
             if reply:
                 commands = [(no, c) for no, c in (unclosed(p, scope, c) for c in commands) if c is not None]
