@@ -1,97 +1,8 @@
 {
  "demo": "rulesChange",
  "layout": "desk",
- "made": "2026-11-30T19:43:21.799Z at 72e10a44",
+ "made": "2026-12-06T20:26:56.311Z at 29cc8586",
  "exchanges": [
-  {
-   "method": "GET",
-   "url": "/api/shared-rules",
-   "status": 200,
-   "json": [
-    {
-     "slug": "~sq6v9",
-     "name": "/bug",
-     "md": "查原因、修好，在真实页面上验证后再报。\n\n- 用户用 /bug 时是在报一个坏了的地方：找到原因并修好，不用先问。\n- 先复现，找到根本原因；同样做法的地方一起查、一起改，完成时说查了哪些。\n- 加能锁住这个问题的测试，跑检查后上线。\n- 在线上服务和现有数据上确认确实好了才报完成；浏览器测试按项目规则交给测试子会话。\n- 报告写：原因、改了什么、怎么验证的、还有哪些没验证。\n- 修法需要真的设计选择时，才停下来问。\n- 整理器：/bug 的输入建成带 #bug 标签的任务，或归到已有的同一个问题上。",
-     "parts": [],
-     "v": 1,
-     "by": "taska",
-     "t": "2026-10-23T11:55:10-07:00",
-     "used": []
-    },
-    {
-     "slug": "~gxzn5",
-     "name": "/doc",
-     "md": "结果写成文档，消息里只放链接。\n\n- 用户用 /doc 时，把回答或成果写进 Taska 文档：有相关的那份就更新，没有就新建。\n- 任务的消息里只放一两句结论和文档链接，不把全文贴进消息。\n- 文档有标题和小节，直接写结论和内容，不写过程。\n- 和别的说法一起用时（比如“/doc 研究一下……”），照那个要求做，结果放进文档。\n- 整理器：/doc 的输入归到相关任务（没有就新建），交给 agent 时写明结果要放进文档。",
-     "parts": [],
-     "v": 1,
-     "by": "taska",
-     "t": "2026-10-23T11:55:10-07:00",
-     "used": []
-    },
-    {
-     "slug": "~vfyn9",
-     "name": "/plan",
-     "md": "先出方案，你定了再动手。\n\n- 用户用 /plan 时，先只写方案：不改代码、不改数据、不上线。\n- 方案用中文、讲高层：目标、做法（产品设计、架构、关键选择和理由）、怎样算做完。细节留到实现时自己定。\n- 要用户定的只列真正的选择，用 ask，每个选项写清楚谁做、做什么；能自己定的直接定，在方案里写明。\n- 方案十行写不完就写成文档，任务里放结论和链接。\n- 用户定了之后照定的做，不再另问细节。\n- 整理器：/plan 的输入归到相关任务（没有就新建），作为“先出方案”的请求交给 agent。",
-     "parts": [],
-     "v": 1,
-     "by": "taska",
-     "t": "2026-10-23T11:55:10-07:00",
-     "used": []
-    },
-    {
-     "slug": "~tmewn",
-     "name": "/proto",
-     "md": "先在 Storybook 做个能点的原型给你看，你选好再做。\n\n- 用户用 /proto 时，先在 Storybook 里做原型：用产品已有的组件和页面拼，数据和真实的一样；不改产品行为、不上线。\n- 只改被要求的那一块，其余和现在一模一样。先放正常流程，再放其他关键状态；电脑和手机都要能看。\n- 有几种做法时每种一个故事，只在真正的取舍上不同，每种都是能想到的最好做法。\n- 在任务里放 Storybook 链接和截图，用 ask 问能不能这样做；用户选好后再改成真的实现并上线。\n- 整理器：/proto 的输入归到相关任务（没有就新建），作为“先做原型”的请求交给 agent。",
-     "parts": [],
-     "v": 1,
-     "by": "taska",
-     "t": "2026-10-23T11:55:10-07:00",
-     "used": []
-    },
-    {
-     "slug": "~cjeff",
-     "name": "/qa",
-     "md": "回答问题，只答不做。\n\n- 用户用 /qa 时是在问问题，不是在下指令：只回答。不改代码、不改文档、不改动任务（问的不是哪个具体任务时，只建一个放回答的 task），也不把问题当成要做的事。\n- 问的是某个文档或任务时，先读它（文档全文、任务的讨论、相关代码），再回答。答案写在问的地方：在任务上用 say，在文档上用 reply。\n- 先给直接的结论，再给依据：引用文档段落、代码位置或数据。不确定的就说不确定，不要猜。\n- 一次问了几个问题，逐条回答。\n- 回答时发现值得做的事，只在最后提一句，不自己去做，由用户决定。\n- 整理器：/qa 问的是某个任务或文档时，归到那里作为问题交给 agent；问的不是哪个具体任务时，新建一个 task（标题就是问题），在那里回答。",
-     "parts": [],
-     "v": 1,
-     "by": "taska",
-     "t": "2026-10-23T11:55:10-07:00",
-     "used": []
-    },
-    {
-     "slug": "~ygky9",
-     "name": "/quick",
-     "md": "小改动直接改完上线，不出方案、不问。\n\n- 用户用 /quick 时，照字面意思直接做：改、跑类型检查、lint 和单元测试、上线，然后报告。\n- 不出方案、不发 ask、不跑重测试。\n- 只改说到的那一处，别处保持不变。\n- 做着发现其实不小（要真的设计选择、可能丢数据、动到核心流程），停下来说明原因，当普通任务处理。\n- 整理器：/quick 的输入归到相关任务（没有就新建），交给 agent 直接做。",
-     "parts": [],
-     "v": 1,
-     "by": "taska",
-     "t": "2026-10-23T11:55:10-07:00",
-     "used": []
-    },
-    {
-     "slug": "~yku4n",
-     "name": "/research",
-     "md": "多个来源深入研究，带出处。\n\n- 用户用 /research 时是要一份研究结论：从多个来源查，不改代码、不改数据。\n- 来源多、要比较的（产品对比、一个领域的现状、文献）用 ChatGPT 或 Gemini 的深度研究；也自己查网页和本地资料。\n- 每个结论带出处链接；分清自己核实的、来源说的和推测的。\n- 结果写成文档，任务里放结论摘要和文档链接。\n- 不花额外的钱（credits、付费额度）。\n- 整理器：/research 的输入归到相关任务（没有就新建），作为研究请求交给 agent。",
-     "parts": [],
-     "v": 1,
-     "by": "taska",
-     "t": "2026-10-23T11:55:10-07:00",
-     "used": []
-    },
-    {
-     "slug": "~gnn5f",
-     "name": "/why",
-     "md": "查清楚怎么回事，讲原因、提办法，不改代码。\n\n- 用户用 /why 时是在问原因：查清楚、讲明白、提办法。不改代码、不改数据、不上线。\n- 先看证据：日志、数据、代码，能复现就复现。结论写明依据，分清查实的和推测的。\n- 先给直接的结论，再给依据。\n- 最后列办法，每个一句话写做什么、有什么代价，用 ask 让用户选；用户选了再做。没有值得做的就直说。\n- 整理器：/why 的输入归到它问的那个任务（没有就新建），作为问题交给 agent。",
-     "parts": [],
-     "v": 1,
-     "by": "taska",
-     "t": "2026-10-23T11:55:10-07:00",
-     "used": []
-    }
-   ],
-   "sent": 329,
-   "at": 333
-  },
   {
    "method": "GET",
    "url": "/p/shop/api/picture-sizes",
@@ -114,16 +25,97 @@
      860
     ]
    },
-   "sent": 330,
-   "at": 332
+   "sent": 373,
+   "at": 384
   },
   {
    "method": "GET",
-   "url": "/api/views",
+   "url": "/api/shared-rules",
    "status": 200,
-   "json": [],
-   "sent": 331,
-   "at": 333
+   "json": [
+    {
+     "slug": "~cnc3t",
+     "name": "/bug",
+     "md": "Find the cause, fix it, and verify it on the real page before reporting.\n\n- When the user uses /bug, they are reporting something broken: find the cause and fix it without asking first.\n- Reproduce it first and find the root cause; check and fix the other places built the same way, and say which ones you checked when done.\n- Add a test that locks the problem in, run the checks, then ship.\n- Report done only after confirming the fix on the live service with the existing data; hand browser testing to a test sub-session as the project rules say.\n- Report: the cause, what changed, how it was verified, and what is not verified yet.\n- Stop and ask only when the fix needs a real design choice.\n- Organizer: turn a /bug input into a task tagged #bug, or file it under an existing task for the same problem.",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~apux9",
+     "name": "/doc",
+     "md": "Write the result as a document; the message only links to it.\n\n- When the user uses /doc, put the answer or result in a Taska document: update the related one if there is one, otherwise create one.\n- The task's message holds only a sentence or two of conclusion and the document link, never the full text.\n- The document has a title and sections and states the conclusions and content directly, not the process.\n- Used together with another request (for example \"/doc look into ...\"), do what that asks and put the result in the document.\n- Organizer: file a /doc input under the related task (create one if there is none) and tell the agent the result goes in a document.",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~y4pxp",
+     "name": "/plan",
+     "md": "Plan first; build once the user decides.\n\n- When the user uses /plan, write only the plan first: no code changes, no data changes, no shipping.\n- Keep the plan high level, in the user's language: the goal, the approach (product design, architecture, key choices and why) and what counts as done. Leave details to decide during implementation.\n- List only the real choices for the user, as an ask, with each option saying who does what; decide what you can yourself and say so in the plan.\n- If the plan does not fit in ten lines, write it as a document and put the conclusion and link in the task.\n- Once the user decides, build what was decided without asking about details again.\n- Organizer: file a /plan input under the related task (create one if there is none) and hand it to the agent as a \"plan first\" request.",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~bf33t",
+     "name": "/proto",
+     "md": "Build a clickable prototype to show first; build it for real once the user picks.\n\n- When the user uses /proto, build a prototype first (in Storybook, if the project has one): compose it from the product's existing components and pages, with data like the real data; do not change product behavior and do not ship.\n- Change only the part asked for and keep everything else exactly as it is now. Show the normal flow first, then the other key states; it must work on both desktop and phone.\n- When there are several ways to do it, make one story each, differing only in the real trade-offs, each the best version of that way you can think of.\n- Put the prototype link and screenshots in the task and ask whether to go ahead; once the user picks, turn it into the real implementation and ship it.\n- Organizer: file a /proto input under the related task (create one if there is none) and hand it to the agent as a \"prototype first\" request.",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~udy5b",
+     "name": "/qa",
+     "md": "Answer the question; only answer, do nothing else.\n\n- When the user uses /qa, they are asking a question, not giving an instruction: only answer. Do not change code, documents or tasks (when the question is not about a specific task, only create a task to hold the answer), and do not treat the question as work to do.\n- When the question is about a document or task, read it first (the whole document, the task's discussion, the related code), then answer. Answer where it was asked: with say on a task, with reply on a document.\n- Give the direct conclusion first, then the evidence: quote the document passage, code location or data. Say so when you are not sure; do not guess.\n- When several questions are asked at once, answer each in turn.\n- If you notice something worth doing while answering, mention it briefly at the end and do not do it yourself; the user decides.\n- Organizer: when a /qa question is about a task or document, file it there as a question for the agent; when it is not about a specific task, create a task (its title is the question) and answer there.",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~7ny68",
+     "name": "/quick",
+     "md": "Small change: make it and ship it, with no plan and no questions.\n\n- When the user uses /quick, do exactly what it says: make the change, run type checks, lint and unit tests, ship, then report.\n- No plan, no ask, no heavy tests.\n- Change only the place mentioned and keep everything else as it is.\n- If it turns out not to be small (it needs a real design choice, could lose data, or touches a core flow), stop, say why, and handle it as a normal task.\n- Organizer: file a /quick input under the related task (create one if there is none) and hand it to the agent to do directly.",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~s8ase",
+     "name": "/research",
+     "md": "Research in depth across many sources, with citations.\n\n- When the user uses /research, they want a research conclusion: look across many sources, and do not change code or data.\n- For topics with many sources to compare (product comparisons, the state of a field, literature), use a deep research tool such as ChatGPT's or Gemini's; also search the web and local material yourself.\n- Give every conclusion a source link; keep apart what you verified yourself, what a source says, and what is inference.\n- Write the result as a document; put a summary of the conclusions and the document link in the task.\n- Do not spend extra money (credits, paid quota).\n- Organizer: file a /research input under the related task (create one if there is none) and hand it to the agent as a research request.",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    },
+    {
+     "slug": "~vaetc",
+     "name": "/why",
+     "md": "Find out what is going on: explain the cause and propose fixes, without changing code.\n\n- When the user uses /why, they are asking for the cause: find out, explain it clearly and propose fixes. No code changes, no data changes, no shipping.\n- Look at the evidence first: logs, data, code; reproduce it if you can. State what the conclusion rests on, and keep apart what is confirmed and what is inferred.\n- Give the direct conclusion first, then the evidence.\n- End with the options, one sentence each on what it does and what it costs, and let the user pick with an ask; act only once they pick. If nothing is worth doing, say so.\n- Organizer: file a /why input under the task it asks about (create one if there is none) and hand it to the agent as a question.",
+     "parts": [],
+     "v": 1,
+     "by": "taska",
+     "t": "2026-10-23T11:55:10-07:00",
+     "used": []
+    }
+   ],
+   "sent": 373,
+   "at": 393
   },
   {
    "method": "GET",
@@ -135,7 +127,6 @@
      "title": "Mobile app",
      "icon": "",
      "open": 5,
-     "needs": 2,
      "closed": 0,
      "inputs": 1,
      "docs": 0,
@@ -147,14 +138,14 @@
       }
      ],
      "work": true,
-     "t": 1796067790787
+     "t": 1796588805175,
+     "needs": 2
     },
     {
      "name": "shop",
      "title": "Shop",
      "icon": "",
      "open": 20,
-     "needs": 8,
      "closed": 15,
      "inputs": 20,
      "docs": 4,
@@ -166,14 +157,14 @@
       }
      ],
      "work": true,
-     "t": 1796067790791
+     "t": 1796588805180,
+     "needs": 8
     },
     {
      "name": "system-design",
      "title": "System design",
      "icon": "",
      "open": 1,
-     "needs": 1,
      "closed": 0,
      "inputs": 0,
      "docs": 0,
@@ -192,24 +183,25 @@
       }
      ],
      "work": false,
-     "t": 1796067790792
+     "t": 1796588805182,
+     "needs": 1
     },
     {
      "name": "website",
      "title": "Website",
      "icon": "",
      "open": 0,
-     "needs": 0,
      "closed": 0,
      "inputs": 0,
      "docs": 0,
      "agents": [],
      "work": false,
-     "t": 1796067790793
+     "t": 1796588805189,
+     "needs": 0
     }
    ],
-   "sent": 331,
-   "at": 334
+   "sent": 375,
+   "at": 388
   },
   {
    "method": "GET",
@@ -328,15 +320,23 @@
      "t": "2026-09-28T13:55:10-07:00"
     }
    ],
-   "sent": 331,
-   "at": 334
+   "sent": 375,
+   "at": 401
+  },
+  {
+   "method": "GET",
+   "url": "/api/views",
+   "status": 200,
+   "json": [],
+   "sent": 376,
+   "at": 401
   },
   {
    "method": "GET",
    "url": "/p/shop/api/view",
    "status": 200,
    "json": {
-    "cursor": "1a16a1df390.69.284.0",
+    "cursor": "1a16a1df407.69.284.0",
     "full": true,
     "tasks": [
      {
@@ -518,7 +518,8 @@
         "t": "2026-10-23T10:15:10-07:00",
         "src": null,
         "files": [],
-        "ses": "worker"
+        "ses": "worker",
+        "state": "open"
        }
       ],
       "wait": {
@@ -527,7 +528,8 @@
        "text": "I need a test card that works in Safari: the sandbox's default test card is declined by 3-D Secure in Safari, so the flow can't be finished.\nPlease add a card without 3-D Secure under **Settings › Test cards** in the payment dashboard, or tell me where the card number is kept.",
        "by": "claude-code",
        "ses": "worker",
-       "files": []
+       "files": [],
+       "form": []
       },
       "talked": false,
       "agent": {
@@ -758,20 +760,55 @@
         "id": 260,
         "by": "claude-code",
         "kind": "ask",
-        "text": "Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.\n- ( ) CSV (with a BOM, so Excel opens it cleanly)\n- ( ) Excel (.xlsx)\n- ( ) Both, picked when exporting",
+        "text": "```form\n{\"form\": [\n  {\"id\": \"q1\", \"type\": \"one\", \"ask\": \"Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.\", \"options\": [\"CSV (with a BOM, so Excel opens it cleanly)\", \"Excel (.xlsx)\", \"Both, picked when exporting\"]}\n]}\n```",
         "t": "2026-10-23T09:25:10-07:00",
         "src": null,
         "files": [],
-        "ses": "worker"
+        "ses": "worker",
+        "form": [
+         {
+          "at": 0,
+          "questions": [
+           {
+            "id": "q1",
+            "type": "one",
+            "ask": "Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.",
+            "options": [
+             "CSV (with a BOM, so Excel opens it cleanly)",
+             "Excel (.xlsx)",
+             "Both, picked when exporting"
+            ]
+           }
+          ]
+         }
+        ],
+        "state": "open"
        }
       ],
       "wait": {
        "id": 260,
        "kind": "ask",
-       "text": "Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.\n- ( ) CSV (with a BOM, so Excel opens it cleanly)\n- ( ) Excel (.xlsx)\n- ( ) Both, picked when exporting",
+       "text": "```form\n{\"form\": [\n  {\"id\": \"q1\", \"type\": \"one\", \"ask\": \"Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.\", \"options\": [\"CSV (with a BOM, so Excel opens it cleanly)\", \"Excel (.xlsx)\", \"Both, picked when exporting\"]}\n]}\n```",
        "by": "claude-code",
        "ses": "worker",
-       "files": []
+       "files": [],
+       "form": [
+        {
+         "at": 0,
+         "questions": [
+          {
+           "id": "q1",
+           "type": "one",
+           "ask": "Which format should exports use? Excel garbles accented names in a CSV unless it has a BOM; an Excel file doesn't have that problem, but it's bigger.",
+           "options": [
+            "CSV (with a BOM, so Excel opens it cleanly)",
+            "Excel (.xlsx)",
+            "Both, picked when exporting"
+           ]
+          }
+         ]
+        }
+       ]
       },
       "talked": false,
       "agent": {
@@ -844,20 +881,57 @@
         "id": 254,
         "by": "codex",
         "kind": "ask",
-        "text": "Which parts go into the first version? Pick any; the detailed estimates are in D4.\n- [ ] Product pages\n- [ ] Checkout\n- [ ] Order emails\n- [ ] Help center",
+        "text": "```form\n{\"form\": [\n  {\"id\": \"q1\", \"type\": \"many\", \"ask\": \"Which parts go into the first version? Pick any; the detailed estimates are in D4.\", \"options\": [\"Product pages\", \"Checkout\", \"Order emails\", \"Help center\"]}\n]}\n```",
         "t": "2026-10-23T06:05:10-07:00",
         "src": null,
         "files": [],
-        "ses": "worker"
+        "ses": "worker",
+        "form": [
+         {
+          "at": 0,
+          "questions": [
+           {
+            "id": "q1",
+            "type": "many",
+            "ask": "Which parts go into the first version? Pick any; the detailed estimates are in D4.",
+            "options": [
+             "Product pages",
+             "Checkout",
+             "Order emails",
+             "Help center"
+            ]
+           }
+          ]
+         }
+        ],
+        "state": "open"
        }
       ],
       "wait": {
        "id": 254,
        "kind": "ask",
-       "text": "Which parts go into the first version? Pick any; the detailed estimates are in D4.\n- [ ] Product pages\n- [ ] Checkout\n- [ ] Order emails\n- [ ] Help center",
+       "text": "```form\n{\"form\": [\n  {\"id\": \"q1\", \"type\": \"many\", \"ask\": \"Which parts go into the first version? Pick any; the detailed estimates are in D4.\", \"options\": [\"Product pages\", \"Checkout\", \"Order emails\", \"Help center\"]}\n]}\n```",
        "by": "codex",
        "ses": "worker",
-       "files": []
+       "files": [],
+       "form": [
+        {
+         "at": 0,
+         "questions": [
+          {
+           "id": "q1",
+           "type": "many",
+           "ask": "Which parts go into the first version? Pick any; the detailed estimates are in D4.",
+           "options": [
+            "Product pages",
+            "Checkout",
+            "Order emails",
+            "Help center"
+           ]
+          }
+         ]
+        }
+       ]
       },
       "talked": false,
       "agent": {
@@ -2269,7 +2343,8 @@
         "t": "2026-10-19T13:55:10-07:00",
         "src": null,
         "files": [],
-        "ses": "worker"
+        "ses": "worker",
+        "state": "withdrawn"
        },
        {
         "id": 233,
@@ -3137,7 +3212,8 @@
        }
       ],
       "unanswered": 3,
-      "resolved": {}
+      "resolved": {},
+      "form": []
      },
      {
       "d": 2,
@@ -3153,7 +3229,8 @@
       "detached": [],
       "whole": [],
       "unanswered": 0,
-      "resolved": {}
+      "resolved": {},
+      "form": []
      },
      {
       "d": 3,
@@ -3278,13 +3355,14 @@
       "detached": [],
       "whole": [],
       "unanswered": 0,
-      "resolved": {}
+      "resolved": {},
+      "form": []
      },
      {
       "d": 4,
       "n": 9,
       "title": "Spanish translation plan",
-      "md": "Spanish translation plan\n\nSpanish first; French can wait until next quarter. Tick the parts the first version should include.\n\n- [ ] Product pages (titles, descriptions, size charts)\n- [ ] Checkout\n- [ ] Order emails\n- [ ] Help center (42 articles)\n\nEstimate: product pages by machine translation plus human review, 3 days; the rest 1–2 days each.",
+      "md": "Spanish translation plan\n\n```form\n{\"form\": [\n  {\"id\": \"q1\", \"type\": \"many\", \"ask\": \"Spanish first; French can wait until next quarter. Tick the parts the first version should include.\", \"options\": [\"Product pages (titles, descriptions, size charts)\", \"Checkout\", \"Order emails\", \"Help center (42 articles)\"]}\n]}\n```\n\nEstimate: product pages by machine translation plus human review, 3 days; the rest 1–2 days each.",
       "t0": "2026-10-23T05:55:10-07:00",
       "t1": "2026-10-23T05:55:10-07:00",
       "by": "codex",
@@ -3298,15 +3376,9 @@
         "comments": []
        },
        {
-        "key": "281b9e79a1",
-        "kind": "para",
-        "text": "Spanish first; French can wait until next quarter. Tick the parts the first version should include.",
-        "comments": []
-       },
-       {
-        "key": "23f2b8de3d",
-        "kind": "list",
-        "text": "- [ ] Product pages (titles, descriptions, size charts)\n- [ ] Checkout\n- [ ] Order emails\n- [ ] Help center (42 articles)",
+        "key": "4f49db9796",
+        "kind": "code",
+        "text": "```form\n{\"form\": [\n  {\"id\": \"q1\", \"type\": \"many\", \"ask\": \"Spanish first; French can wait until next quarter. Tick the parts the first version should include.\", \"options\": [\"Product pages (titles, descriptions, size charts)\", \"Checkout\", \"Order emails\", \"Help center (42 articles)\"]}\n]}\n```",
         "comments": []
        },
        {
@@ -3319,7 +3391,25 @@
       "detached": [],
       "whole": [],
       "unanswered": 0,
-      "resolved": {}
+      "resolved": {},
+      "form": [
+       {
+        "at": 0,
+        "questions": [
+         {
+          "id": "q1",
+          "type": "many",
+          "ask": "Spanish first; French can wait until next quarter. Tick the parts the first version should include.",
+          "options": [
+           "Product pages (titles, descriptions, size charts)",
+           "Checkout",
+           "Order emails",
+           "Help center (42 articles)"
+          ]
+         }
+        ]
+       }
+      ]
      },
      {
       "kind": "rules",
@@ -3429,7 +3519,8 @@
       "detached": [],
       "whole": [],
       "unanswered": 0,
-      "resolved": {}
+      "resolved": {},
+      "form": []
      }
     ],
     "voices": [
@@ -3457,7 +3548,7 @@
      "title": "Shop",
      "icon": "",
      "width": 2,
-     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-eXXUUu/data/shop/taska.db",
+     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-JrLqoY/data/shop/taska.db",
      "organizer": {
       "on": true,
       "model": "gemini-4-hydrogen + gemini-3.8-flash",
@@ -3476,6 +3567,7 @@
      ],
      "work": true,
      "agentsVersion": 0,
+     "next": 13,
      "undo": [
       {
        "seq": 231,
@@ -3547,11 +3639,11 @@
      ],
      "deleted": [],
      "phone": false,
-     "base": "http://127.0.0.1:64889/p/shop",
-     "key": "y8m7-qyw3",
+     "base": "http://127.0.0.1:57664/p/shop",
+     "key": "j5hh-wr8f",
      "remote": "",
      "lan": "",
-     "filesCap": "05cdaf17be48e91560388186"
+     "filesCap": "c1ee48ccf0856e6ee105286d"
     },
     "server": {
      "page": "da39a3ee5e",
@@ -3559,15 +3651,15 @@
      "dev": false
     }
    },
-   "sent": 337,
-   "at": 347
+   "sent": 376,
+   "at": 417
   },
   {
    "method": "GET",
-   "url": "/p/shop/api/changes?cursor=1a16a1df390.69.284.0&wait=25",
+   "url": "/p/shop/api/changes?cursor=1a16a1df407.69.284.0&wait=25",
    "status": 200,
    "json": {
-    "cursor": "1a16a1df390.70.286.0",
+    "cursor": "1a16a1df407.70.286.0",
     "full": false,
     "tasks": [],
     "inputs": [],
@@ -3694,7 +3786,8 @@
       "detached": [],
       "whole": [],
       "unanswered": 0,
-      "resolved": {}
+      "resolved": {},
+      "form": []
      }
     ],
     "voices": [],
@@ -3709,7 +3802,7 @@
      "title": "Shop",
      "icon": "",
      "width": 2,
-     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-eXXUUu/data/shop/taska.db",
+     "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-JrLqoY/data/shop/taska.db",
      "organizer": {
       "on": true,
       "model": "gemini-4-hydrogen + gemini-3.8-flash",
@@ -3728,6 +3821,7 @@
      ],
      "work": true,
      "agentsVersion": 0,
+     "next": 13,
      "undo": [
       {
        "seq": 231,
@@ -3799,11 +3893,11 @@
      ],
      "deleted": [],
      "phone": false,
-     "base": "http://127.0.0.1:64889/p/shop",
-     "key": "y8m7-qyw3",
+     "base": "http://127.0.0.1:57664/p/shop",
+     "key": "j5hh-wr8f",
      "remote": "",
      "lan": "",
-     "filesCap": "05cdaf17be48e91560388186"
+     "filesCap": "c1ee48ccf0856e6ee105286d"
     },
     "server": {
      "page": "da39a3ee5e",
@@ -3811,8 +3905,8 @@
      "dev": false
     }
    },
-   "sent": 390,
-   "at": 4034
+   "sent": 464,
+   "at": 4086
   },
   {
    "method": "GET",
@@ -3820,9 +3914,9 @@
    "status": 200,
    "json": [
     {
-     "slug": "~sq6v9",
+     "slug": "~cnc3t",
      "name": "/bug",
-     "md": "查原因、修好，在真实页面上验证后再报。\n\n- 用户用 /bug 时是在报一个坏了的地方：找到原因并修好，不用先问。\n- 先复现，找到根本原因；同样做法的地方一起查、一起改，完成时说查了哪些。\n- 加能锁住这个问题的测试，跑检查后上线。\n- 在线上服务和现有数据上确认确实好了才报完成；浏览器测试按项目规则交给测试子会话。\n- 报告写：原因、改了什么、怎么验证的、还有哪些没验证。\n- 修法需要真的设计选择时，才停下来问。\n- 整理器：/bug 的输入建成带 #bug 标签的任务，或归到已有的同一个问题上。",
+     "md": "Find the cause, fix it, and verify it on the real page before reporting.\n\n- When the user uses /bug, they are reporting something broken: find the cause and fix it without asking first.\n- Reproduce it first and find the root cause; check and fix the other places built the same way, and say which ones you checked when done.\n- Add a test that locks the problem in, run the checks, then ship.\n- Report done only after confirming the fix on the live service with the existing data; hand browser testing to a test sub-session as the project rules say.\n- Report: the cause, what changed, how it was verified, and what is not verified yet.\n- Stop and ask only when the fix needs a real design choice.\n- Organizer: turn a /bug input into a task tagged #bug, or file it under an existing task for the same problem.",
      "parts": [],
      "v": 1,
      "by": "taska",
@@ -3830,9 +3924,9 @@
      "used": []
     },
     {
-     "slug": "~gxzn5",
+     "slug": "~apux9",
      "name": "/doc",
-     "md": "结果写成文档，消息里只放链接。\n\n- 用户用 /doc 时，把回答或成果写进 Taska 文档：有相关的那份就更新，没有就新建。\n- 任务的消息里只放一两句结论和文档链接，不把全文贴进消息。\n- 文档有标题和小节，直接写结论和内容，不写过程。\n- 和别的说法一起用时（比如“/doc 研究一下……”），照那个要求做，结果放进文档。\n- 整理器：/doc 的输入归到相关任务（没有就新建），交给 agent 时写明结果要放进文档。",
+     "md": "Write the result as a document; the message only links to it.\n\n- When the user uses /doc, put the answer or result in a Taska document: update the related one if there is one, otherwise create one.\n- The task's message holds only a sentence or two of conclusion and the document link, never the full text.\n- The document has a title and sections and states the conclusions and content directly, not the process.\n- Used together with another request (for example \"/doc look into ...\"), do what that asks and put the result in the document.\n- Organizer: file a /doc input under the related task (create one if there is none) and tell the agent the result goes in a document.",
      "parts": [],
      "v": 1,
      "by": "taska",
@@ -3840,9 +3934,9 @@
      "used": []
     },
     {
-     "slug": "~vfyn9",
+     "slug": "~y4pxp",
      "name": "/plan",
-     "md": "先出方案，你定了再动手。\n\n- 用户用 /plan 时，先只写方案：不改代码、不改数据、不上线。\n- 方案用中文、讲高层：目标、做法（产品设计、架构、关键选择和理由）、怎样算做完。细节留到实现时自己定。\n- 要用户定的只列真正的选择，用 ask，每个选项写清楚谁做、做什么；能自己定的直接定，在方案里写明。\n- 方案十行写不完就写成文档，任务里放结论和链接。\n- 用户定了之后照定的做，不再另问细节。\n- 整理器：/plan 的输入归到相关任务（没有就新建），作为“先出方案”的请求交给 agent。",
+     "md": "Plan first; build once the user decides.\n\n- When the user uses /plan, write only the plan first: no code changes, no data changes, no shipping.\n- Keep the plan high level, in the user's language: the goal, the approach (product design, architecture, key choices and why) and what counts as done. Leave details to decide during implementation.\n- List only the real choices for the user, as an ask, with each option saying who does what; decide what you can yourself and say so in the plan.\n- If the plan does not fit in ten lines, write it as a document and put the conclusion and link in the task.\n- Once the user decides, build what was decided without asking about details again.\n- Organizer: file a /plan input under the related task (create one if there is none) and hand it to the agent as a \"plan first\" request.",
      "parts": [],
      "v": 1,
      "by": "taska",
@@ -3850,9 +3944,9 @@
      "used": []
     },
     {
-     "slug": "~tmewn",
+     "slug": "~bf33t",
      "name": "/proto",
-     "md": "先在 Storybook 做个能点的原型给你看，你选好再做。\n\n- 用户用 /proto 时，先在 Storybook 里做原型：用产品已有的组件和页面拼，数据和真实的一样；不改产品行为、不上线。\n- 只改被要求的那一块，其余和现在一模一样。先放正常流程，再放其他关键状态；电脑和手机都要能看。\n- 有几种做法时每种一个故事，只在真正的取舍上不同，每种都是能想到的最好做法。\n- 在任务里放 Storybook 链接和截图，用 ask 问能不能这样做；用户选好后再改成真的实现并上线。\n- 整理器：/proto 的输入归到相关任务（没有就新建），作为“先做原型”的请求交给 agent。",
+     "md": "Build a clickable prototype to show first; build it for real once the user picks.\n\n- When the user uses /proto, build a prototype first (in Storybook, if the project has one): compose it from the product's existing components and pages, with data like the real data; do not change product behavior and do not ship.\n- Change only the part asked for and keep everything else exactly as it is now. Show the normal flow first, then the other key states; it must work on both desktop and phone.\n- When there are several ways to do it, make one story each, differing only in the real trade-offs, each the best version of that way you can think of.\n- Put the prototype link and screenshots in the task and ask whether to go ahead; once the user picks, turn it into the real implementation and ship it.\n- Organizer: file a /proto input under the related task (create one if there is none) and hand it to the agent as a \"prototype first\" request.",
      "parts": [],
      "v": 1,
      "by": "taska",
@@ -3860,9 +3954,9 @@
      "used": []
     },
     {
-     "slug": "~cjeff",
+     "slug": "~udy5b",
      "name": "/qa",
-     "md": "回答问题，只答不做。\n\n- 用户用 /qa 时是在问问题，不是在下指令：只回答。不改代码、不改文档、不改动任务（问的不是哪个具体任务时，只建一个放回答的 task），也不把问题当成要做的事。\n- 问的是某个文档或任务时，先读它（文档全文、任务的讨论、相关代码），再回答。答案写在问的地方：在任务上用 say，在文档上用 reply。\n- 先给直接的结论，再给依据：引用文档段落、代码位置或数据。不确定的就说不确定，不要猜。\n- 一次问了几个问题，逐条回答。\n- 回答时发现值得做的事，只在最后提一句，不自己去做，由用户决定。\n- 整理器：/qa 问的是某个任务或文档时，归到那里作为问题交给 agent；问的不是哪个具体任务时，新建一个 task（标题就是问题），在那里回答。",
+     "md": "Answer the question; only answer, do nothing else.\n\n- When the user uses /qa, they are asking a question, not giving an instruction: only answer. Do not change code, documents or tasks (when the question is not about a specific task, only create a task to hold the answer), and do not treat the question as work to do.\n- When the question is about a document or task, read it first (the whole document, the task's discussion, the related code), then answer. Answer where it was asked: with say on a task, with reply on a document.\n- Give the direct conclusion first, then the evidence: quote the document passage, code location or data. Say so when you are not sure; do not guess.\n- When several questions are asked at once, answer each in turn.\n- If you notice something worth doing while answering, mention it briefly at the end and do not do it yourself; the user decides.\n- Organizer: when a /qa question is about a task or document, file it there as a question for the agent; when it is not about a specific task, create a task (its title is the question) and answer there.",
      "parts": [],
      "v": 1,
      "by": "taska",
@@ -3870,9 +3964,9 @@
      "used": []
     },
     {
-     "slug": "~ygky9",
+     "slug": "~7ny68",
      "name": "/quick",
-     "md": "小改动直接改完上线，不出方案、不问。\n\n- 用户用 /quick 时，照字面意思直接做：改、跑类型检查、lint 和单元测试、上线，然后报告。\n- 不出方案、不发 ask、不跑重测试。\n- 只改说到的那一处，别处保持不变。\n- 做着发现其实不小（要真的设计选择、可能丢数据、动到核心流程），停下来说明原因，当普通任务处理。\n- 整理器：/quick 的输入归到相关任务（没有就新建），交给 agent 直接做。",
+     "md": "Small change: make it and ship it, with no plan and no questions.\n\n- When the user uses /quick, do exactly what it says: make the change, run type checks, lint and unit tests, ship, then report.\n- No plan, no ask, no heavy tests.\n- Change only the place mentioned and keep everything else as it is.\n- If it turns out not to be small (it needs a real design choice, could lose data, or touches a core flow), stop, say why, and handle it as a normal task.\n- Organizer: file a /quick input under the related task (create one if there is none) and hand it to the agent to do directly.",
      "parts": [],
      "v": 1,
      "by": "taska",
@@ -3880,9 +3974,9 @@
      "used": []
     },
     {
-     "slug": "~yku4n",
+     "slug": "~s8ase",
      "name": "/research",
-     "md": "多个来源深入研究，带出处。\n\n- 用户用 /research 时是要一份研究结论：从多个来源查，不改代码、不改数据。\n- 来源多、要比较的（产品对比、一个领域的现状、文献）用 ChatGPT 或 Gemini 的深度研究；也自己查网页和本地资料。\n- 每个结论带出处链接；分清自己核实的、来源说的和推测的。\n- 结果写成文档，任务里放结论摘要和文档链接。\n- 不花额外的钱（credits、付费额度）。\n- 整理器：/research 的输入归到相关任务（没有就新建），作为研究请求交给 agent。",
+     "md": "Research in depth across many sources, with citations.\n\n- When the user uses /research, they want a research conclusion: look across many sources, and do not change code or data.\n- For topics with many sources to compare (product comparisons, the state of a field, literature), use a deep research tool such as ChatGPT's or Gemini's; also search the web and local material yourself.\n- Give every conclusion a source link; keep apart what you verified yourself, what a source says, and what is inference.\n- Write the result as a document; put a summary of the conclusions and the document link in the task.\n- Do not spend extra money (credits, paid quota).\n- Organizer: file a /research input under the related task (create one if there is none) and hand it to the agent as a research request.",
      "parts": [],
      "v": 1,
      "by": "taska",
@@ -3890,9 +3984,9 @@
      "used": []
     },
     {
-     "slug": "~gnn5f",
+     "slug": "~vaetc",
      "name": "/why",
-     "md": "查清楚怎么回事，讲原因、提办法，不改代码。\n\n- 用户用 /why 时是在问原因：查清楚、讲明白、提办法。不改代码、不改数据、不上线。\n- 先看证据：日志、数据、代码，能复现就复现。结论写明依据，分清查实的和推测的。\n- 先给直接的结论，再给依据。\n- 最后列办法，每个一句话写做什么、有什么代价，用 ask 让用户选；用户选了再做。没有值得做的就直说。\n- 整理器：/why 的输入归到它问的那个任务（没有就新建），作为问题交给 agent。",
+     "md": "Find out what is going on: explain the cause and propose fixes, without changing code.\n\n- When the user uses /why, they are asking for the cause: find out, explain it clearly and propose fixes. No code changes, no data changes, no shipping.\n- Look at the evidence first: logs, data, code; reproduce it if you can. State what the conclusion rests on, and keep apart what is confirmed and what is inferred.\n- Give the direct conclusion first, then the evidence.\n- End with the options, one sentence each on what it does and what it costs, and let the user pick with an ask; act only once they pick. If nothing is worth doing, say so.\n- Organizer: file a /why input under the task it asks about (create one if there is none) and hand it to the agent as a question.",
      "parts": [],
      "v": 1,
      "by": "taska",
@@ -3900,12 +3994,12 @@
      "used": []
     }
    ],
-   "sent": 1384,
-   "at": 1472
+   "sent": 1398,
+   "at": 1518
   },
   {
    "method": "POST",
-   "url": "/p/shop/api/commands?cursor=1a16a1df390.69.284.0",
+   "url": "/p/shop/api/commands?cursor=1a16a1df407.69.284.0",
    "status": 200,
    "json": {
     "ok": true,
@@ -3913,7 +4007,7 @@
      "ok P284 approved: rules v3"
     ],
     "changes": {
-     "cursor": "1a16a1df390.70.286.0",
+     "cursor": "1a16a1df407.70.286.0",
      "full": false,
      "tasks": [],
      "inputs": [],
@@ -4040,7 +4134,8 @@
        "detached": [],
        "whole": [],
        "unanswered": 0,
-       "resolved": {}
+       "resolved": {},
+       "form": []
       }
      ],
      "voices": [],
@@ -4055,7 +4150,7 @@
       "title": "Shop",
       "icon": "",
       "width": 2,
-      "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-eXXUUu/data/shop/taska.db",
+      "file": "/var/folders/pv/h1nh3j1n7k94z_2nvdcz4rfc0000gn/T/taska-demo-JrLqoY/data/shop/taska.db",
       "organizer": {
        "on": true,
        "model": "gemini-4-hydrogen + gemini-3.8-flash",
@@ -4074,6 +4169,7 @@
       ],
       "work": true,
       "agentsVersion": 0,
+      "next": 13,
       "undo": [
        {
         "seq": 231,
@@ -4145,11 +4241,11 @@
       ],
       "deleted": [],
       "phone": false,
-      "base": "http://127.0.0.1:64889/p/shop",
-      "key": "y8m7-qyw3",
+      "base": "http://127.0.0.1:57664/p/shop",
+      "key": "j5hh-wr8f",
       "remote": "",
       "lan": "",
-      "filesCap": "05cdaf17be48e91560388186"
+      "filesCap": "c1ee48ccf0856e6ee105286d"
      },
      "server": {
       "page": "da39a3ee5e",
@@ -4158,8 +4254,8 @@
      }
     }
    },
-   "sent": 3900,
-   "at": 4034
+   "sent": 3913,
+   "at": 4086
   },
   {
    "method": "POST",
@@ -4168,8 +4264,8 @@
    "json": {
     "ok": true
    },
-   "sent": 5311,
-   "at": 5350
+   "sent": 5353,
+   "at": 5355
   },
   {
    "method": "POST",
@@ -4178,8 +4274,8 @@
    "json": {
     "ok": true
    },
-   "sent": 10312,
-   "at": 10313
+   "sent": 10350,
+   "at": 10352
   }
  ]
 }
