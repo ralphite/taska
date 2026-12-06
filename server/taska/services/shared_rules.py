@@ -10,6 +10,7 @@ in its project; approved there, it is written here as that agent's (T896: `now`,
 
 from __future__ import annotations
 
+import hashlib
 import importlib.resources
 import json
 import os
@@ -28,6 +29,7 @@ from .project import Project, Shared
 FOLDER = ".shared-rules"
 SEEDED = "seeded.json"
 DEFAULTS = "default_skills"  # in the package: <name>.md, the skill /<name> Taska comes with (r1450)
+SHIPPED = "shipped.json"  # beside them: for each, the fingerprint of every text Taska has shipped for it (r1548)
 MARK = "~"  # a shared rule's address starts with it; a project's never does
 
 
@@ -115,6 +117,28 @@ class SharedRules:
             json.dump(sorted(had), out, ensure_ascii=False, indent=1)
         return added
 
+    def update_untouched(self) -> List[str]:
+        """Yadong r1548 (T926): a skill Taska comes with that no one has changed follows Taska. One whose text is a text
+        Taska once shipped for it (SHIPPED) and is not today's becomes today's, written by Taska; one changed by
+        anyone, renamed or emptied stays as it is. Gives the names updated."""
+        pkg = importlib.resources.files("taska").joinpath(DEFAULTS)
+        updated: List[str] = []
+        for name, prints in shipped().items():
+            title = skills.MARK + name
+            p = next((x for x in self.rules.values() if includes.norm(x.title) == includes.norm(title)), None)
+            if p is None:
+                continue
+            text = pkg.joinpath(name + ".md").read_text(encoding="utf-8")
+            with p.lock:
+                now = p.state.rules.md if p.state.rules else ""
+                if fingerprint(now) not in prints or fingerprint(now) == fingerprint(text):
+                    continue
+                p.run([(0, {"op": "rules", "md": text, "why": "a skill Taska comes with, as Taska has it now (r1548)"})],
+                      TASKA)
+                self.refresh(p.slug)
+            updated.append(title)
+        return updated
+
     def now(self) -> Dict[str, includes.SharedNow]:
         """Each as a proposal on it reads it (T896), by its address. A project's lock may be held while one of these
         is taken (a proposal decided there), never the other way round."""
@@ -179,3 +203,13 @@ class SharedRules:
         for p in list(self.rules.values()):
             p.close()
 
+
+def fingerprint(text: str) -> str:
+    """A skill's text as SHIPPED records it: its words, without the blank lines around them."""
+    return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
+
+
+def shipped() -> Dict[str, List[str]]:
+    """For each skill Taska comes with, the fingerprint of every text it has shipped for it, today's last (r1548)."""
+    path = importlib.resources.files("taska").joinpath(DEFAULTS).joinpath(SHIPPED)
+    return json.loads(path.read_text(encoding="utf-8"))

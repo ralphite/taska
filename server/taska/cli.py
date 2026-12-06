@@ -143,8 +143,13 @@ def serve(root: str, host: str, port: int, organizer: bool, public: str, log_db:
     added = ws.shared_rules.seed() if skills else []  # r1450: the skills a release comes with, each added once
     if added:
         print("taska: added the skills it comes with: " + " ".join(added), flush=True)
-    logs.log.info(f"started on port {port}" + (f", added skills {' '.join(added)}" if added else ""), extra={"f": {
-        "source": "server", "kind": "start", "port": port, "organizer": organizer, "skills": added}})
+    updated = ws.shared_rules.update_untouched() if skills else []  # r1548: the ones no one changed follow Taska
+    if updated:
+        print("taska: updated the skills it comes with that no one changed: " + " ".join(updated), flush=True)
+    logs.log.info(f"started on port {port}" + (f", added skills {' '.join(added)}" if added else "")
+                  + (f", updated skills {' '.join(updated)}" if updated else ""), extra={"f": {
+                      "source": "server", "kind": "start", "port": port, "organizer": organizer, "skills": added,
+                      "skills_updated": updated}})
     print(f"Taska  http://{host}:{port}/  started {time.strftime('%Y-%m-%d %H:%M:%S')}\n  data       {ws.root}  "
           f"({', '.join(sorted(ws.projects))})\n  organizer  "
           + (f"Gemini {MODEL}" if organizer else "off (add a Gemini API key in Settings › Organizer)")
