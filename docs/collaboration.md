@@ -25,7 +25,7 @@ Several agents of different kinds work on the same project, on and off, for week
 
 | Goal | Today | Missing |
 | --- | --- | --- |
-| 1. Hearing about work | Claude Code holds `GET /next?wait=540` in the background and wakes when it returns. Codex gets a short message from Taska for each update from you. Antigravity keeps Taska's waker running in its own terminal, which wakes it with a message when it is idle and there is work. A voice note is sent once its words are final. | Other agents: none. They read `/next` when they run. |
+| 1. Hearing about work | Claude Code runs Taska's background wait (`/listen` run by `sh`, which holds `/next?wait=540`) and wakes when it ends. Codex gets a short message from Taska for each update from you. Antigravity keeps Taska's waker running in its own terminal, which wakes it with a message when it is idle and there is work. A voice note is sent once its words are final. | Other agents: none. They read `/next` when they run. |
 | 2. Knowing who is here | The page shows who is around; its Agents dialog lists every session by its app, each with its state (working, idle, waiting for you, gone), the task it is on, and a manager's workers under it (a worker says `&parent=<manager>`). `/next` lists the tasks others hold ("others are on (skip)"). | Done: a session's `/next` says which other sessions are here, what each is on and when each was last heard of (first, then when it changes). |
 | 3. No unknowing double work | `/next` gives each agent session its own task and holds it for that session; others skip it. A hold lapses after 30 minutes without a word from the holder, unless its app says the holder is still at work on it (busy, also while its own background agent works, or waiting on the user; T877). | Done: `B03 doing` on a task another session holds is refused with who holds it and how to go on. Making a task no longer holds it. |
 | 4. Settling it | `B03 say @<session> ...` writes to another session; it gets it on its next `/next` or `/do` answer, and a waiting session wakes for it. Words another agent writes on a task you are on come to you the same way. | Done: the guide says: take the next one, write to the holder when you need it, never change it without your word. |
@@ -53,7 +53,7 @@ checks them with real agent sessions on the real Taska.
   not as time passes.
 - **Talking to each other.** `B03 say @<session> ...` reaches that session on its next `/next` or `/do` answer, and
   a waiting session wakes for it. What another session writes on a task you are on reaches you the same way.
-- **Hearing about work.** Claude Code holds `/next?wait=540` in the background. Codex gets one short message per
+- **Hearing about work.** Claude Code runs Taska's background wait (`/listen` run by `sh`, which holds `/next?wait=540`). Codex gets one short message per
   update from you, a voice note's once its words are final. Antigravity keeps Taska's waker running in its own
   terminal (`BASE/waker`), started again before every turn ends; the waker wakes it only when it is idle and there
   is work, once, and again only if it stays silent ten minutes. Only when you write and no waker has waited for 15

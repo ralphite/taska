@@ -198,7 +198,7 @@ queue, Claude Code's background request).
 
 `python3 tools/install_agent_guard.py` installs a command-only PreToolUse guard for local Codex only,
 preserving existing settings and hooks. Claude Code is not guarded: Yadong allows its Taska long-poll wait
-(`/next?wait`, one background command that ends only when work arrives), and the installer removes an earlier
+(`/listen`, one background command that ends only when work arrives), and the installer removes an earlier
 Claude Code install. It rejects recognizable scheduled message checks at any frequency and
 Taska queue polling loops. It performs no model calls, has no timer, and is separate from Codex event
 delivery, which requires no receiver hook. Tool hooks are a guardrail, not an OS-wide sandbox;

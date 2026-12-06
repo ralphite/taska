@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Stop hook (T811): an agent session that works through Taska never ends a turn without listening for new work.
 # At the end of each turn Claude Code runs this with the hook's JSON on stdin. It asks the local Taska whether this
-# session gave Taska its id and whether a background wait for work (/next?wait) is open for it now, or ended a minute
+# session gave Taska its id and whether a background wait for work (/listen, from the /agent guide) is open for it now, or ended a minute
 # ago or less. If the session is known and not listening, the stop is blocked with a reason that tells it to start
 # the background wait first. Every other session ends as usual. It never blocks twice in a row (stop_hook_active),
 # and when Taska cannot be reached it lets the turn end. Files and a local request only: no model, no tokens.

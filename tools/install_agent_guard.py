@@ -1,6 +1,6 @@
 """Install the no-idle-work command hook for local Codex only.
 
-Claude Code keeps its Taska long-poll wait (/next?wait), which wakes the model only when work arrives, so the
+Claude Code keeps Taska's background wait (/listen, from the /agent guide), which wakes the model only when work arrives, so the
 guard is not installed there and an earlier install is removed. Preserve other settings and hooks; save the
 previous file beside each change. No service, model or recurring task is started.
 """
