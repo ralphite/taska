@@ -7,21 +7,31 @@ Only while the user leaves the Mac alone (it never takes the keyboard from them)
 mouse. It never types passwords, keys or payment details, changes system or security settings, pays, deletes, sends
 messages to people, accepts terms, or approves a permission prompt (an agent's "Allow", or macOS's): those stay the
 user's. Words typed into a coding agent's input box (Claude, Codex) and sent are not a message to a person: when the
-model asks to have that confirmed, Taska confirms it (Yadong #14476); any other step it wants confirmed stops it."""
+model asks to have that confirmed, Taska confirms it (Yadong #14476); any other step it wants confirmed stops it.
+
+Every goal is kept for audit (T928, Yadong r1544): the log (source "computer") has a row when it is asked (kind goal,
+or skipped when it cannot act now), one for each step (what, where, the words typed, the model's safety decision and
+whether Taska confirmed it) and one at the end; each screen the model was shown is kept under `shots`/<run>/, named in
+the rows, for KEEP_DAYS:
+
+  sqlite3 ~/.taska/logs.db "select t, kind, who, task, message from logs where source='computer' order by id" """
 
 from __future__ import annotations
 
 import base64
 import json
 import os
+import shutil
 import sys
 import threading
 import time
+from datetime import datetime
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
 from ..domain.vocab import Refused
 from ..infra import gemini
+from ..infra.logs import log
 from ..infra.mac import Denied, Mac
 from .opener import IDLE, idle_seconds
 
@@ -29,6 +39,7 @@ MODEL = os.environ.get("TASKA_COMPUTER_MODEL", "gemini-4-hydrogen")
 STEPS = 30  # model turns at most
 SECONDS = 300
 PER_HOUR = 20  # goals at most an hour
+KEEP_DAYS = 90  # how long the screens of a goal are kept
 MOVED = 4.0  # points the pointer may drift before Taska takes it that the user came back
 AGENT_APPS = ("Claude", "Codex")  # coding agents' apps: words typed into them go to an agent, not a person
 # a confirmation that speaks of these is never Taska's to give, even in an agent's app
@@ -94,8 +105,9 @@ def _words(reply: Dict[str, Any]) -> str:
 class Computer:
     def __init__(self, mac: Optional[Mac] = None, ask: Ask = _ask, clock: Callable[[], float] = time.time,
                  sleep: Callable[[float], None] = time.sleep, idle: Optional[Callable[[], float]] = None,
-                 platform: str = sys.platform) -> None:
+                 platform: str = sys.platform, shots: Optional[str] = None) -> None:
         self.mac = mac or Mac()
+        self.shots = shots  # the folder the screens are kept in (None: not kept)
         self.ask, self.clock, self.sleep, self.platform = ask, clock, sleep, platform
         self.idle = idle or (lambda: idle_seconds())
         self._lock = threading.Lock()
@@ -114,26 +126,68 @@ class Computer:
             return "the user is using this Mac (Taska acts only while it is left alone for a minute)"
         return None
 
-    def do(self, goal: str, who: str = "computer") -> Outcome:
-        """Carry out `goal` on this Mac -> what happened."""
+    def do(self, goal: str, who: str = "computer", task: str = "") -> Outcome:
+        """Carry out `goal` on this Mac (for `who`, on `task`) -> what happened; all of it logged (T928)."""
         why = self.can()
         if why:
+            self._log("skipped", f"computer use not done: {why}", who, task, goal=goal, said=why)
             return Outcome(False, why)
         with self._lock:
             now = self.clock()
             self.recent = [t for t in self.recent if now - t < 3600] + [now]
+            self.run = datetime.fromtimestamp(now).strftime("%Y%m%d-%H%M%S")
+            self.who, self.task, self._shot_n, self._kept = who, task, 0, None
+            self._prune(now)
+            self._log("goal", f"computer use for {who}: {goal}", who, task, goal=goal)
             try:
-                return self._loop(goal, who)
+                out = self._loop(goal, who)
             except Denied as ex:
-                return Outcome(False, f"macOS did not let Taska act: {ex}")
+                out = Outcome(False, f"macOS did not let Taska act: {ex}")
             except Refused as ex:
-                return Outcome(False, f"the model could not be asked: {ex}")
+                out = Outcome(False, f"the model could not be asked: {ex}")
+            self._log("end", ("done: " if out.done else "not done: ") + out.said, who, task, done=out.done,
+                      said=out.said, steps=len(out.steps), ms=int((self.clock() - now) * 1000),
+                      shot=self._kept, status="ok" if out.done else "stopped")
+            return out
+
+    run, who, task, _shot_n = "", "", "", 0
+    _kept: Optional[str] = None  # the last screen kept
+
+    def _log(self, kind: str, message: str, who: str, task: str, **f: Any) -> None:
+        log.info(message, extra={"f": {"source": "computer", "kind": kind, "who": who, "task": task,
+                                       **({"run": self.run} if kind != "skipped" else {}), **f}})
+
+    def _keep(self, png: bytes) -> Optional[str]:
+        """Keeps a screen the model was shown -> its file (None when screens are not kept)."""
+        if not self.shots:
+            return None
+        self._shot_n += 1
+        folder = os.path.join(self.shots, self.run)
+        try:
+            os.makedirs(folder, exist_ok=True)
+            path = os.path.join(folder, f"{self._shot_n:02d}.png")
+            with open(path, "wb") as f:
+                f.write(png)
+            self._kept = path
+            return path
+        except OSError:
+            return None
+
+    def _prune(self, now: float) -> None:
+        """Lets go of the screens of goals older than KEEP_DAYS."""
+        if not self.shots or not os.path.isdir(self.shots):
+            return
+        for name in os.listdir(self.shots):
+            path = os.path.join(self.shots, name)
+            if os.path.isdir(path) and now - os.path.getmtime(path) > KEEP_DAYS * 86400:
+                shutil.rmtree(path, ignore_errors=True)
 
     def _loop(self, goal: str, who: str) -> Outcome:
         start = self.clock()
         self._last = None
         steps: List[str] = []
         png = self.mac.shot()
+        seen = self._keep(png)
         body: Dict[str, Any] = {"model": MODEL, "system_instruction": SYSTEM, "tools": TOOLS,
                                 "input": [{"type": "text", "text": f"Goal: {goal}"}, _image(png)]}
         for _ in range(STEPS):
@@ -148,14 +202,21 @@ class Computer:
                 args = dict(call.get("arguments") or {})
                 safety = args.pop("safety_decision", None) or call.get("safety_decision")
                 confirmed = False
+                name = str(call.get("name"))
+                logged = {"n": len(steps) + 1, "action": name, "args": args, "seen": seen,
+                          **({"safety": safety} if safety else {})}
                 if isinstance(safety, dict) and safety.get("decision") == "require_confirmation":
-                    if not self._to_agent(str(call.get("name")), args, str(safety.get("explanation") or "")):
+                    if not self._to_agent(name, args, str(safety.get("explanation") or "")):
+                        self._log("step", f"computer use step {len(steps) + 1}: {name} (left to the user)", who,
+                                  self.task, **logged, result="not done: needs the user", status="held")
                         return Outcome(False, f"needs the user: {safety.get('explanation') or 'a step to confirm'}", steps, png)
                     confirmed = True
                 where = self.mac.mouse()
                 if steps and self._moved(where):
                     return Outcome(False, "the user came back to the Mac, so Taska stopped", steps, png)
-                said = self._act(str(call.get("name")), args)
+                said = self._act(name, args)
+                self._log("step", f"computer use step {len(steps) + 1}: {args.get('intent') or name} ({said})", who,
+                          self.task, **logged, result=said, confirmed=confirmed, status="ok" if said == "ok" else "error")
                 steps.append(f"{args.get('intent') or call.get('name')} ({said}{', confirmed by Taska: to a coding agent' if confirmed else ''})")
                 self._last = self.mac.mouse()
                 result: Dict[str, Any] = {"result": said, **({"safety_acknowledgement": True} if confirmed else {})}
@@ -163,6 +224,7 @@ class Computer:
                                 "result": [{"type": "text", "text": json.dumps(result)}]})
             self.sleep(0.8)
             png = self.mac.shot()
+            seen = self._keep(png)
             results[-1]["result"].append(_image(png))
             body = {"model": MODEL, "system_instruction": SYSTEM, "tools": TOOLS,
                     "previous_interaction_id": reply.get("id"), "input": results}

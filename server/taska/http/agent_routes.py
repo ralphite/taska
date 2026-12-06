@@ -388,7 +388,7 @@ def _computer(req: Request, p: Project, by: str) -> Response:
     if req.arg("task"):
         with p.lock:
             code = p.state.code(rules.task_at(p.state, req.arg("task")).n)
-    out = computer.do(goal, by)
+    out = computer.do(goal, by, code)
     report = out.report()
     if code and (out.steps or out.done):
         files: List[str] = []

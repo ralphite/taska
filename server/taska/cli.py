@@ -131,7 +131,7 @@ def serve(root: str, host: str, port: int, organizer: bool, public: str, log_db:
         from .services.computer import Computer
         from .services.opener import Opener
         ws.opener = Opener()
-        ws.computer = Computer()
+        ws.computer = Computer(shots=os.path.join(ws.root, "computer-use"))  # T928: the screens, for audit
     watch_run(Watch(ws, ws.listeners, lookup, claude_desktop))  # T869: work nobody takes, handed to someone
     added = ws.shared_rules.seed() if skills else []  # r1450: the skills a release comes with, each added once
     if added:

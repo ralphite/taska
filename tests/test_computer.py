@@ -6,6 +6,7 @@ opens only web and app links."""
 import json
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -68,8 +69,12 @@ class Script:
         return {"id": f"i{len(self.sent)}", "steps": steps}
 
 
-def computer(mac, script, idle=300.0):
-    return cu.Computer(mac=mac, ask=script, sleep=lambda s: None, idle=lambda: idle, platform="darwin")
+def computer(mac, script, idle=300.0, shots=None):
+    return cu.Computer(mac=mac, ask=script, sleep=lambda s: None, idle=lambda: idle, platform="darwin", shots=shots)
+
+
+def rows(logged):
+    return [r.f for r in logged.records if getattr(r, "f", {}).get("source") == "computer"]
 
 
 class ComputerTest(unittest.TestCase):
@@ -147,6 +152,40 @@ class ComputerTest(unittest.TestCase):
             self.assertFalse(out.done, (app, step["name"]))
             self.assertTrue(out.said.startswith("needs the user"), out.said)
             self.assertEqual(mac.did, [])
+
+    def test_every_step_is_logged_with_the_screens_for_audit(self):
+        """T928 (Yadong r1544): the goal, each step (what, the words typed, the safety decision, whether Taska confirmed
+        it, the screen the model saw) and the end are in the log; the screens are kept as files."""
+        mac = FakeMac()
+        mac.app = "Claude"
+        why = "Sending a message requires user confirmation."
+        script = Script([call("click", x=10, y=20, intent="Open New")],
+                        [call("type", text="do T50", press_enter=True, safety_decision={"decision": "require_confirmation", "explanation": why})],
+                        [said("Sent.")])
+        with tempfile.TemporaryDirectory() as shots, self.assertLogs("taska", "INFO") as logged:
+            out = computer(mac, script, shots=shots).do("send it", "claude-code", "T50")
+            got = rows(logged)
+            self.assertTrue(out.done)
+            self.assertEqual([r["kind"] for r in got], ["goal", "step", "step", "end"])
+            self.assertTrue(all(r["who"] == "claude-code" and r["task"] == "T50" and r["run"] for r in got))
+            self.assertEqual(got[0]["goal"], "send it")
+            click, send, end = got[1], got[2], got[3]
+            self.assertEqual((click["n"], click["action"], click["args"]["x"], click["result"], click["confirmed"]), (1, "click", 10, "ok", False))
+            self.assertEqual((send["args"]["text"], send["safety"]["decision"], send["confirmed"]), ("do T50", "require_confirmation", True))
+            self.assertEqual((end["done"], end["said"], end["steps"]), (True, "Sent.", 2))
+            seen = [click["seen"], send["seen"], end["shot"]]
+            self.assertEqual(len(set(seen)), 3)  # the screen before each step, and the one at the end
+            self.assertTrue(all(os.path.isfile(p) and os.path.dirname(p) == os.path.join(shots, got[0]["run"]) for p in seen))
+
+    def test_a_step_left_to_the_user_and_a_goal_not_started_are_logged(self):
+        mac = FakeMac()
+        confirm = call("click", x=1, y=2, safety_decision={"decision": "require_confirmation", "explanation": "Allow it?"})
+        with self.assertLogs("taska", "INFO") as logged:
+            computer(mac, Script([confirm])).do("unblock it", "codex", "T9")
+            computer(FakeMac(), Script(), idle=5).do("later", "codex")
+        got = rows(logged)
+        self.assertEqual([(r["kind"], r.get("status")) for r in got], [("goal", None), ("step", "held"), ("end", "stopped"), ("skipped", None)])
+        self.assertIn("using this Mac", got[3]["said"])
 
     def test_opens_only_web_and_app_links(self):
         mac = FakeMac()
