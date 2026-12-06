@@ -170,6 +170,25 @@ class RoundTrip(ProjectCase):
         lines, _ = self.p.run([(0, {"op": "say", "ref": "T1", "kind": "progress", "text": block(ONE)})], "claude")
         self.assertEqual(lines[0], "err: a form asks the user: post it with `T1 ask`, not progress")
 
+    def test_old_choice_lines_are_refused_with_the_form_to_send(self):
+        """T926 (Yadong r1541): agents with an old guide kept asking with "- ( )" lines, shown as plain lines. They are
+        refused, nothing kept, and the refusal holds the same ask as a form, which goes through as it is."""
+        before = len(self.p.state.events)
+        lines, _ = self.p.run(self.p_parse("T1 ask Compare them?\n    - ( ) Compare\n    - ( ) Leave it"), "claude")
+        self.assertTrue(lines[0].startswith(("err: choices to tap", "err L1: choices to tap")), lines)
+        self.assertEqual(len(self.p.state.events), before)
+        again = lines[0].split("send this instead:\n", 1)[1]
+        lines, _ = self.p.run(self.p_parse(again), "claude")
+        self.assertTrue(lines[0].startswith("ok"), lines)
+        ask = self.p.state.tasks[1].thread[-1]
+        self.assertEqual(ask.form[0].questions[0], Question(id="q1", type="one", ask="Compare them?", options=("Compare", "Leave it")))
+        lines, _ = self.p.run([(0, {"op": "doc", "ref": "T1", "md": "# Plan\n\nWhich?\n- [ ] A\n- [ ] B"})], "claude")
+        self.assertTrue(lines[0].startswith(("err: choices to tap", "err L1: choices to tap")), lines)
+        self.assertIn('"type": "many", "ask": "Which?", "options": ["A", "B"]', lines[0])
+        for text in ("Done:\n- [x] tests\n- [x] ship", "One left:\n- [ ] review"):  # not an ask: a list stays a list
+            self.assertTrue(self.do({"op": "say", "ref": "T1", "kind": "progress", "text": text}, "claude").startswith("ok"))
+        self.do({"op": "say", "ref": "T1", "kind": "ask", "text": "Need one thing:\n- [ ] a key"}, "claude")  # one: no choice
+
 
 if __name__ == "__main__":
     unittest.main()

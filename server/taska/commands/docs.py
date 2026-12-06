@@ -7,6 +7,7 @@ import re
 from typing import List, Optional, Set
 
 from ..domain import events as ev
+from ..domain.form_migration import old_choices
 from ..domain.forms import no_forms, read_forms
 from ..domain.markdown import block_key, blocks as md_blocks
 from ..domain.rules import detached_threads, doc_at, doc_view, is_proposal_key, task_at
@@ -36,6 +37,12 @@ def write_doc(r: Run, a: Args) -> Outcome:
         md = f"# {title}\n\n{md}"
     fmt = "html" if html else None
     form = [] if html else read_forms(md)  # T910: a wrong form is refused before anything is kept; a page has none
+    new = None if html or r.person else old_choices(md)
+    if new is not None:  # T926: choices are a form; old choice lines would show as plain lines
+        block = re.search(r"^[ \t]*```form\n.*?^[ \t]*```", new, re.S | re.M)
+        raise Refused("choices to tap are a form now (FORMS in /agent), not \"- ( )\" or \"- [ ]\" lines: nothing "
+                      "was kept; send the document again with each run of choices written as a form, like:\n"
+                      + (block.group(0) if block else ""))
     asks = f" ({len(form)} form{'s' if len(form) > 1 else ''}: the user answers in place)" if form else ""
     if a.get("d"):
         d = doc_at(s, a.get("d"))

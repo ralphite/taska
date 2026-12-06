@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional
 
 from ..domain import events as ev, task_states, rules
 from ..domain.asks import open_asks
+from ..domain.form_migration import old_choices
 from ..domain.forms import no_forms, read_forms
 from ..domain.history import followed, last_archive, status_set_by
 from ..domain.model import FileRef, Task
@@ -338,6 +339,15 @@ def own_asks(r: Run, it: Task) -> List[int]:
     return [x.id for x in open_asks(it) if x.by == r.by and (x.ses or "") == (r.session or "")]
 
 
+def _no_old_choices(text: str, head: str) -> None:
+    """T926: choices are a form; "- ( ) option" lines are refused with the same words written as a form."""
+    new = old_choices(text)
+    if new is not None:
+        again = "\n".join(("    " + x) if x.strip() else "" for x in new.split("\n"))
+        raise Refused("choices to tap are a form now (FORMS in /agent), not \"- ( )\" or \"- [ ]\" lines: "
+                      f"nothing was kept; send this instead:\n{head}\n{again}")
+
+
 @handles("say")
 def say(r: Run, a: Args) -> Outcome:
     s = r.state
@@ -353,6 +363,8 @@ def say(r: Run, a: Args) -> Outcome:
     form = read_forms(text) if not r.person else []
     if form and kind != "ask":
         raise Refused(f"a form asks the user: post it with `{code} ask`, not {kind}")
+    if kind == "ask" and not r.person:
+        _no_old_choices(text, f"{code} ask")
     withdraws: List[int] = []
     if kind == "withdraw":
         withdraws = own_asks(r, it)

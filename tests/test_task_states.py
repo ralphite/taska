@@ -57,7 +57,7 @@ class Commands(ServerCase):
 
     def test_a_done_takes_back_the_agents_open_question(self) -> None:
         code = self.new("ask then finish")
-        self.do(f"{code} doing\n{code} ask which way?\n    - ( ) a\n    - ( ) b")
+        self.do(f"{code} doing\n{code} ask which way?")
         out = self.do(f"{code} done finished it the likely way")
         self.assertIn("open question is taken back", out)
         waits = [x for x in self.nxt().split("\n") if x.startswith("waiting on the user")]
@@ -69,7 +69,7 @@ class Commands(ServerCase):
     def test_asked_again_in_review_then_handed_in(self) -> None:
         code = self.new("review then ask")
         self.do(f"{code} doing\n{code} done first result")
-        self.do(f"{code} ask one more thing?\n    - ( ) yes\n    - ( ) no")
+        self.do(f"{code} ask one more thing?")
         self.assertIn("open question is taken back", self.do(f"{code} done went with yes"))
         waits = [x for x in self.nxt().split("\n") if x.startswith("waiting on the user")]
         self.assertFalse(any(code in x for x in waits), waits)

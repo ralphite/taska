@@ -7,6 +7,7 @@ import { Frames } from '../../stories/Frames'
 import { T, input, task, message } from '../../stories/fixtures'
 import { comment, doc } from '../../stories/taskFixtures'
 import { talkOf, type PageOpts } from '../../stories/taskPage'
+import { ASK } from '../../stories/talkQuestionFixtures'
 
 export default { title: 'UI/Task pane/Talk/Whole conversation' } satisfies Meta
 type Story = StoryObj
@@ -34,7 +35,7 @@ export const EveryMessageWithDocumentComments: Story = {
   ),
   name: 'Every message, with document comments',
 }
-export const WithTheCardThatAsksYou: Story = { ...whole([you(1, 0, 'The export should keep the filter I set.'), agent(2, 3, 'Reproduced it.'), agent(3, 5, 'Which format?\n- ( ) CSV\n- ( ) Excel', { kind: 'ask' })], { wait: { id: 3, kind: 'ask', text: 'Which format?\n- ( ) CSV\n- ( ) Excel', by: 'claude-code', files: [] } }), name: 'With the card that asks you' }
+export const WithTheCardThatAsksYou: Story = { ...whole([you(1, 0, 'The export should keep the filter I set.'), agent(2, 3, 'Reproduced it.'), agent(3, 5, ASK.text, { kind: 'ask', form: ASK.form })], { wait: { id: 3, kind: 'ask', ...ASK, by: 'claude-code', files: [] } }), name: 'With the card that asks you' }
 /** a day of working on the export with an agent, one step at a time */
 const BACK_AND_FORTH = [
   'The export should keep the filter I set.',

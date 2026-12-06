@@ -106,7 +106,8 @@ class ApiContractTest(unittest.TestCase):
         self.assertEqual(uploaded[0], 200)
         fid = json.loads(uploaded[1])["f"]
         answer = self.do(f"B1 say files={fid} Attached the sample.\n"
-                         "B1 ask Which format?\n  - ( ) CSV\n  - ( ) JSON\n"
+                         "B1 ask Which format?\n  ```form\n  {\"form\": [{\"id\": \"format\", \"type\": \"one\", "
+                         "\"ask\": \"Which format?\", \"options\": [\"CSV\", \"JSON\"]}]}\n  ```\n"
                          "B1 doc Export plan\n  # Export plan\n\n  Keep the selected rows.\n"
                          "D1 reply \u00b61 Checked the plan.\n"
                          "new P2 later parent=B1 Keep the name\n"

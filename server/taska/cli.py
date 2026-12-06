@@ -122,6 +122,11 @@ def serve(root: str, host: str, port: int, organizer: bool, public: str, log_db:
     from .infra.agent_sessions import claude_desktop, lookup
     from .services.watch import Watch, run as watch_run
     live = os.path.realpath(ws.root) == os.path.realpath(os.path.expanduser("~/.taska"))
+    if live:  # T926: the skill installed for the agents here keeps up with this Taska (never from a test's data)
+        from .agent_text.guide_text import SKILL
+        from .infra.skill_files import refresh_skill
+        for line in refresh_skill(SKILL):
+            print(f"taska: {line}", flush=True)
     if os.environ.get("TASKA_OPEN_SESSIONS", "1" if live else "0") == "1":  # T870: only the Taska on the live data
         from .services.computer import Computer
         from .services.opener import Opener

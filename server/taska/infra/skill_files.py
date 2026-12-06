@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from typing import List
 
 SKILL_DIRS = {"Claude Code": "~/.claude/skills", "Codex": "~/.codex/skills", "Antigravity": "~/.gemini/config/skills"}
 
@@ -19,6 +20,28 @@ def install_skill(text: str) -> None:
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
         print(f"  {agent}: {path}")
+
+
+def refresh_skill(text: str) -> List[str]:
+    """T926: the Taska skill already installed for an agent, made today's when it differs (it is written once by
+    install-skill and was never updated with Taska, so agents kept asking in a way Taska had dropped). Writes only
+    where a skill is installed; gives what it wrote."""
+    out: List[str] = []
+    for agent, d in SKILL_DIRS.items():
+        path = os.path.join(os.path.expanduser(d), "taska", "SKILL.md")
+        try:
+            with open(path, encoding="utf-8") as f:
+                if f.read() == text:
+                    continue
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        except FileNotFoundError:
+            continue
+        except OSError as ex:
+            out.append(f"{agent}: cannot update {path}: {ex}")
+            continue
+        out.append(f"updated the Taska skill for {agent}: {path}")
+    return out
 
 
 def install_antigravity_agents(agents: dict) -> None:

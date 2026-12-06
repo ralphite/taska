@@ -187,7 +187,8 @@ AGENT = (
     '      ask or a document holds a form. A form that is not right is refused with what is wrong, e.g. "err: form 1\n'
     "      question 2: options repeat 'Yes'\": nothing is kept, so write it again and send it again. The reply says\n"
     '      "<ask> → <option>" a line each; the thread shows what each reply answers, by question id ([answers #12\n'
-    '      {{"scope": 0, "tests": [0, 1]}}]; a document\'s: D2 {{...}}).\n'
+    '      {{"scope": 0, "tests": [0, 1]}}]; a document\'s: D2 {{...}}). Choices as "- ( ) option" or "- [ ] option"\n'
+    '      lines are not a form: an ask or a document with them is refused, with the same words as a form to send.\n'
     "ICON  The project's icon (`project icon`) is how the user tells projects apart in the collapsed sidebar, drawn in a\n"
     '      rounded square from 16 to 40 px, on a light plate in light and dark. What works best, in this order (T744):\n'
     "      1. The project's own mark: its app's favicon or app icon (the repo's public/ or static/ folder,\n"

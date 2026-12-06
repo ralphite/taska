@@ -144,6 +144,14 @@ def convert(text: str) -> Converted:
     return Converted(text="\n".join(out), groups=made, left=left)
 
 
+def old_choices(text: str) -> "str | None":
+    """T926: a text being written with choices the old way -> the same text with them as forms, None when it has
+    none. They are refused when written (an agent with an old guide kept writing them, and they showed as plain
+    lines): the writer is given this to send again."""
+    c = convert(text)
+    return c.text if c.groups else None
+
+
 def _block(indent: str, no: int, g: Group) -> List[str]:
     row = {"id": f"q{no}", "type": "many" if g.many else "one", "ask": g.ask, "options": g.options}
     return [f"{indent}```form", f"{indent}{{\"form\": [", f"{indent}  {json.dumps(row, ensure_ascii=False)}",
