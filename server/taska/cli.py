@@ -66,6 +66,17 @@ def lan_address(host: str, port: int) -> str:
     return f"http://{ip}:{port}"
 
 
+def keep_agent_files_current(root: str) -> List[str]:
+    """T926 (Yadong r1546, r1547): every start of the Taska on the live data, after a release or a local change alike,
+    makes what is installed for the agents here (the skill, the Antigravity subagents) today's. Never from another
+    data folder: a test's Taska runs code that may not be live yet. Gives what it updated."""
+    if os.path.realpath(os.path.expanduser(root)) != os.path.realpath(os.path.expanduser("~/.taska")):
+        return []
+    from .agent_text.guide_text import ANTIGRAVITY_AGENTS, SKILL
+    from .infra.skill_files import agent_files, refresh
+    return refresh(agent_files(SKILL, ANTIGRAVITY_AGENTS))
+
+
 def serve(root: str, host: str, port: int, organizer: bool, public: str, log_db: Optional[str], log_level: str,
           skills: bool = True) -> None:
     from .infra import logs
@@ -121,11 +132,8 @@ def serve(root: str, host: str, port: int, organizer: bool, public: str, log_db:
     from .infra.agent_sessions import claude_desktop, lookup
     from .services.watch import Watch, run as watch_run
     live = os.path.realpath(ws.root) == os.path.realpath(os.path.expanduser("~/.taska"))
-    if live:  # T926: what is installed for the agents here keeps up with this Taska (never from a test's data)
-        from .agent_text.guide_text import ANTIGRAVITY_AGENTS, SKILL
-        from .infra.skill_files import agent_files, refresh
-        for line in refresh(agent_files(SKILL, ANTIGRAVITY_AGENTS)):
-            print(f"taska: {line}", flush=True)
+    for line in keep_agent_files_current(ws.root):
+        print(f"taska: {line}", flush=True)
     if os.environ.get("TASKA_OPEN_SESSIONS", "1" if live else "0") == "1":  # T870: only the Taska on the live data
         from .services.computer import Computer
         from .services.opener import Opener

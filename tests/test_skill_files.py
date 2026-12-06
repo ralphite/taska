@@ -9,7 +9,9 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server"))
 
-from taska.infra.skill_files import agent_files, install, refresh  # noqa: E402
+from taska.agent_text.guide_text import ANTIGRAVITY_AGENTS, CONNECT, SKILL  # noqa: E402
+from taska.cli import keep_agent_files_current  # noqa: E402
+from taska.infra.skill_files import SKILL_DIRS, agent_files, install, refresh  # noqa: E402
 
 
 def _put(path: str, text: str) -> None:
@@ -55,6 +57,28 @@ class Refresh(unittest.TestCase):
             self.assertEqual(_read(os.path.join(home, ".gemini/config/skills/taska/SKILL.md")), "skill")
             self.assertEqual(_read(os.path.join(home, ".gemini/config/agents/taska-code.md")), "sub")
             self.assertFalse(os.path.exists(os.path.join(home, ".claude")))
+
+
+class AtStart(unittest.TestCase):
+    """r1547: after a release or a local change alike, starting the live Taska brings the installed skill up to date;
+    a Taska on any other data folder (the checks') never touches it."""
+
+    def test_the_live_taska_updates_it_and_another_never_does(self):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"HOME": home}):
+            skill = os.path.join(home, ".codex/skills/taska/SKILL.md")
+            _put(skill, "the words of an older Taska")
+            self.assertEqual(keep_agent_files_current(os.path.join(home, "other-data")), [])
+            self.assertEqual(_read(skill), "the words of an older Taska")
+            self.assertEqual(keep_agent_files_current("~/.taska"), [f"updated the Taska skill for Codex: {skill}"])
+            self.assertEqual(_read(skill), SKILL)
+
+
+class Connect(unittest.TestCase):
+    def test_the_connect_script_installs_the_same_files(self):
+        """`/connect | sh` writes the files with the shell; it must write every one Taska keeps up to date."""
+        for d in SKILL_DIRS.values():
+            self.assertIn(d.replace("~", '"$HOME'), CONNECT)
+        self.assertIn(f"for a in {' '.join(ANTIGRAVITY_AGENTS)}; do", CONNECT)
 
 
 if __name__ == "__main__":

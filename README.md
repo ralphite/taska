@@ -236,7 +236,8 @@ Then:
    ```
 
    It saves the project's address in `.taska` and installs the Taska skill for Claude Code, Codex and
-   Antigravity. From then on, tell your agent to work on Taska and it knows what to do.
+   Antigravity. From then on, tell your agent to work on Taska and it knows what to do. Each time Taska starts on
+   `~/.taska`, after an update or a local change alike, it brings the installed skill up to date.
 
 ## The agent interface
 
