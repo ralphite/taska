@@ -1,5 +1,5 @@
-// The frame of every sheet (Sheet): a handle (the phone drags it down to close; a document also by what it shows,
-// once scrolled to its top) around what it holds. What it holds
+// The frame of every sheet (Sheet): a handle (the phone drags it down to close; also by what it shows, once scrolled
+// to its top) around what it holds. What it holds
 // is laid out by SheetLayout: a title row (or a head), extra buttons beside the close button, an optional line under
 // it, the body that scrolls and a fixed foot. A menu on the desktop pops at a spot instead, with no title row and no
 // close button (a click outside or Esc closes it). Props only; it places itself from its own size.
@@ -96,8 +96,8 @@ export function Sheet({ open, look, children, desk, footRoom = 0, focus = false,
   const dlg = useRef<HTMLElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   const drag = useRef({ id: 0, y0: 0, dy: 0, on: false })
-  // the phone's document: pulled down from its top, it closes (T931)
-  usePullClose(dlg, open && !!children && !!look.full && !desk, onClose)
+  // every phone sheet: pulled down from its top, it closes (T931, r1556)
+  usePullClose(dlg, open && !!children && !desk, onClose)
   useLayoutEffect(() => {
     const o = overlay.current
     const d = dlg.current

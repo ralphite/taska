@@ -1,8 +1,8 @@
-// The phone's document sheet pulled down by what it shows (T931): when everything a finger is on is scrolled to its
+// A phone sheet pulled down by what it shows (T931; every sheet, r1556): when everything a finger is on is scrolled to its
 // top, pulling down moves the sheet with the finger instead of bouncing the page, and letting go far enough (or with a
 // quick flick) closes it; short of that it slides back. Its handle and title row drag it the way every sheet does
 // (Sheet); a part that keeps the touch for itself (the circle drawn round a part, marked touch-none), a sideways
-// drag, a text selection and a second finger leave the touch to the page.
+// drag, a text selection, a field being typed in and a second finger leave the touch to the page.
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
