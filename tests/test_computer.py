@@ -125,7 +125,7 @@ class ComputerTest(unittest.TestCase):
         """Yadong #14476: the model wants "send a message" confirmed; typed into Claude or Codex it goes to an agent,
         not a person, so Taska confirms it and tells the model so."""
         why = "The action involves sending a message in a chat interface, which requires user confirmation."
-        for app in ("Claude", "Codex"):
+        for app in ("Claude", "Codex", "ChatGPT"):  # T810: macOS names the Codex app "ChatGPT"
             mac = FakeMac()
             mac.app = app
             send = call("type", text="do T871", press_enter=True, safety_decision={"decision": "require_confirmation", "explanation": why})

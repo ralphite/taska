@@ -41,7 +41,7 @@ SECONDS = 300
 PER_HOUR = 20  # goals at most an hour
 KEEP_DAYS = 90  # how long the screens of a goal are kept
 MOVED = 4.0  # points the pointer may drift before Taska takes it that the user came back
-AGENT_APPS = ("Claude", "Codex")  # coding agents' apps: words typed into them go to an agent, not a person
+AGENT_APPS = ("Claude", "Codex", "ChatGPT")  # coding agents' apps (the Codex app runs in ChatGPT): words go to an agent
 # a confirmation that speaks of these is never Taska's to give, even in an agent's app
 USERS_OWN = ("permission", "allow", "approv", "password", "credential", "api key", "token", "pay", "purchase", "delet",
              "terms", "sign in", "sign out", "log in", "setting")
