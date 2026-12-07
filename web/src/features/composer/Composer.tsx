@@ -130,7 +130,7 @@ interface Btn {
   sw: string
   run(): void
 }
-const btn = (label: string, tip: string, icon: IconName, run: () => void, iconCls = 'size-6 lg:size-5', sw = '1.75'): Btn => ({ label, tip, icon, iconCls, sw, run })
+const btn = (label: string, tip: string, icon: IconName, run: () => void, iconCls = 'size-5', sw = '1.75'): Btn => ({ label, tip, icon, iconCls, sw, run })
 
 /** +'s card with none of its rows chosen (T834) */
 const NONE = -100
@@ -290,7 +290,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
           on={{ pick: pickSkill, select: setSkillSel }}
         />
       ) : null}
-      <div className={`flex items-end gap-2 p-1.5 group-data-[multi]/box:flex-wrap lg:gap-0.5 lg:group-data-[compose]/app:order-first ${attach || rec ? '' : 'pl-3.5 group-data-[multi]/box:justify-end group-data-[multi]/box:pl-1.5'}`}>
+      <div className={`flex items-end gap-1.5 p-1 group-data-[multi]/box:flex-wrap lg:gap-0.5 lg:group-data-[compose]/app:order-first ${attach || rec ? '' : 'pl-3 group-data-[multi]/box:justify-end group-data-[multi]/box:pl-1'}`}>
         <button
           hidden={!rec && !attach}
           aria-label={rec ? 'Discard the recording' : 'Add files'}
@@ -303,9 +303,9 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
             setSkillSel(NONE) // none chosen until pointed at (-1, -2 ...: the rows that add files)
             setPlus(!plus)
           }}
-          className="grid size-11 shrink-0 place-items-center rounded-full text-zinc-500 group-data-[multi]/box:mr-auto hover:bg-zinc-100 aria-expanded:bg-zinc-100 aria-expanded:text-zinc-800 dark:aria-expanded:bg-zinc-800 dark:aria-expanded:text-zinc-100 hover:text-zinc-800 lg:m-1 lg:size-9 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          className={`${HIT} grid size-9 shrink-0 place-items-center rounded-full text-zinc-500 group-data-[multi]/box:mr-auto hover:bg-zinc-100 aria-expanded:bg-zinc-100 aria-expanded:text-zinc-800 dark:aria-expanded:bg-zinc-800 dark:aria-expanded:text-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100`}
         >
-          <Icon n={rec ? 'x' : 'plus'} c="size-6 lg:size-5" />
+          <Icon n={rec ? 'x' : 'plus'} c="size-5" />
         </button>
         <div className="grid min-w-0 flex-1 has-[textarea[data-more]]:mask-b-from-[calc(100%-1.5rem)] group-data-[multi]/box:order-first group-data-[multi]/box:basis-full group-data-[multi]/box:px-2 group-data-[multi]/box:pt-1">
           {quoted && !rec && !words ? (
@@ -314,7 +314,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
             <div
               ref={back}
               aria-hidden
-              className="pointer-events-none col-start-1 row-start-1 overflow-hidden px-1 py-2.5 text-[17px] leading-6 break-words whitespace-pre-wrap [contain:size] roomy:text-[15px]"
+              className="pointer-events-none col-start-1 row-start-1 overflow-hidden px-1 py-1.5 text-[16px] leading-6 break-words whitespace-pre-wrap [contain:size] roomy:text-[15px]"
             >
               {text.split('\n').map((l, i) => (
                 <span key={i}>
@@ -341,7 +341,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
             value={text}
             placeholder={placeholder}
             aria-label="Input"
-            className={`col-start-1 row-start-1 max-h-48 min-h-11 w-full min-w-0 resize-none bg-transparent px-1 py-2.5 text-[17px] leading-6 outline-none placeholder:text-zinc-500 dark:placeholder:text-zinc-400 roomy:text-[15px] lg:scrollbar-thin ${rec || words ? 'invisible' : ''} ${quoted ? 'text-transparent caret-zinc-900 selection:bg-blue-500/25 dark:caret-zinc-100' : ''}`}
+            className={`col-start-1 row-start-1 max-h-48 min-h-9 w-full min-w-0 resize-none bg-transparent px-1 py-1.5 text-[16px] leading-6 outline-none placeholder:text-zinc-500 dark:placeholder:text-zinc-400 roomy:text-[15px] lg:scrollbar-thin ${rec || words ? 'invisible' : ''} ${quoted ? 'text-transparent caret-zinc-900 selection:bg-blue-500/25 dark:caret-zinc-100' : ''}`}
             onScroll={(e) => {
               if (back.current) back.current.scrollTop = e.currentTarget.scrollTop
               more(e.currentTarget)
@@ -406,7 +406,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
                 title={desk ? aux.tip : undefined}
                 hidden={!(rec || has)}
                 onClick={aux.run}
-                className="mr-4 grid size-11 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 lg:m-1 lg:mr-0 lg:size-9 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className={`${HIT} mr-3 grid size-9 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 lg:mr-0 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100`}
               >
                 <Icon n={aux.icon} c={aux.iconCls} sw={aux.sw} />
               </button>
@@ -415,7 +415,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
                 aria-label={main.label}
                 title={desk ? main.tip : undefined}
                 onClick={main.run}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-zinc-900 text-white disabled:opacity-25 lg:m-1 lg:size-9 lg:hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:lg:hover:bg-white"
+                className={`${HIT} grid size-9 shrink-0 place-items-center rounded-full bg-zinc-900 text-white disabled:opacity-25 lg:hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:lg:hover:bg-white`}
               >
                 <Icon n={main.icon} c={main.iconCls} sw={main.sw} />
               </button>
