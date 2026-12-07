@@ -30,6 +30,7 @@ from .meaning import Meaning
 from .moves import Moves
 from .project import Project, now_iso
 from .reconnects import APPS as RECONNECT_APPS, Reconnects, connected, session_of
+from .codex_look import CodexLook
 from .computer import Computer
 from .opener import Opener
 from .watch import Listeners
@@ -126,6 +127,7 @@ class Workspace:
         # it on (cli), never a test or a drill (a test once opened a real one)
         self.opener: Optional[Opener] = None
         self.computer: Optional[Computer] = None  # T871: computer use, for what an agent cannot do itself (same rule)
+        self.codex_look: Optional[CodexLook] = None  # T810 r1554: it looks at a Codex thread that may wait on the user
         self.local = ""  # Taska on this machine ("http://127.0.0.1:7340"), for what the agents here run
         self.projects: Dict[str, Project] = {}
         for name in sorted(os.listdir(self.root)):
@@ -343,6 +345,18 @@ class Workspace:
         for name, p in list(self.projects.items()):
             with p.lock:
                 p.agents.adopt(found.get(name, {}), titled.get(name, {}))
+
+    def task_of(self, sid: str) -> Optional[str]:
+        """T810: the code of the task session `sid` works on here ('' when it is an agent session here on no known
+        task; None when it works for no project here)."""
+        own = False
+        for p in list(self.projects.values()):
+            with p.lock:
+                n = p.agents.workers[sid][1] if sid in p.agents.workers else p.agents.titled.get(sid)
+                if n is not None and n in p.state.tasks:
+                    return p.state.code(n)
+                own = own or sid in p.agents.sids(own=True)
+        return "" if own else None
 
     def listening(self, sid: str) -> Dict[str, bool]:
         """T811: whether session `sid` is an agent session here (it gave Taska its id), and whether it waits for work

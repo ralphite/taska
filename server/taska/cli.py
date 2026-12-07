@@ -139,6 +139,8 @@ def serve(root: str, host: str, port: int, organizer: bool, public: str, log_db:
         from .services.opener import Opener
         ws.opener = Opener()
         ws.computer = Computer(shots=os.path.join(ws.root, "computer-use"))  # T928: the screens, for audit
+        from .services.codex_look import CodexLook
+        ws.codex_look = CodexLook(ws.computer)  # T810 r1554: computer use looks at a Codex thread that may wait
     watch_run(Watch(ws, ws.listeners, lookup, claude_desktop))  # T869: work nobody takes, handed to someone
     added = ws.shared_rules.seed() if skills else []  # r1450: the skills a release comes with, each added once
     if added:
@@ -172,7 +174,10 @@ def serve(root: str, host: str, port: int, organizer: bool, public: str, log_db:
     def sessions() -> None:  # every 10 s (T810): the workers found by their titles, and how every session is now
         while not stop.wait(10):
             try:
-                ws.find_workers(running())
+                found = running()
+                ws.find_workers(found)
+                if ws.codex_look is not None:
+                    ws.codex_look.check(found, ws.task_of, time.time())
                 for p in list(ws.projects.values()):
                     see_sessions(p)
             except Exception as ex:  # looking at sessions must never stop Taska

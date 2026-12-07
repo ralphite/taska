@@ -10,9 +10,9 @@ while it waits, `waitingFor` (a permission, a plan to approve, a question). A fi
 Codex: each thread logs to ~/.codex/sessions/YYYY/MM/DD/rollout-*-<id>.jsonl (the folder ~/.codex: TASKA_CODEX_HOME);
 its last turn event says busy (task_started), idle (task_complete) or waiting (an approval or input request), and
 ~/.codex/session_index.jsonl has its title (one a manager started has none: its first instruction stands for it).
-Codex writes nothing to the log while it waits for an approval: its PermissionRequest hook (tools/codex_waiting_hook.py)
-leaves ~/.taska/agent-waits/<thread>.json (the folder: TASKA_AGENT_WAITS), and the thread waits while nothing it logged
-is newer.
+Codex writes nothing to the log while it waits for an approval: its last item is then a command it asked to run with no
+result after it (`call`), as for a command that runs long. Taska's computer use looks at the Codex app to tell which
+(services.codex_look, T810 r1554), and `seen_waiting` holds what it saw.
 
 Antigravity: each conversation is ~/.gemini/antigravity/conversations/<id>.db (the folder ~/.gemini/antigravity:
 TASKA_ANTIGRAVITY_HOME), its steps with their status (the app's CortexStepStatus: 9 waiting on the user, as a command to
@@ -44,6 +44,7 @@ class Session:
     status: str  # "busy", "idle", "waiting" (on the user) or "exited"
     waiting_for: str = ""  # what it waits on ('' when the app does not say)
     since: int = 0  # when it came to this status, in ms (0: not known)
+    call: str = ""  # Codex: the command it asked to run that has no result yet, by its id (since: its last log line)
 
 
 # -- Claude Code ------------------------------------------------------------------
@@ -152,6 +153,9 @@ def running(window: float = 86400) -> List[Session]:
 
 # -- Codex --------------------------------------------------------------------------
 
+CODEX_CALLS = ("function_call", "custom_tool_call", "local_shell_call")  # the items that wait for a result
+seen_waiting: Dict[str, tuple] = {}  # thread id -> (the command's id, what it waits on): what computer use saw
+
 def _codex_home() -> str:
     return os.environ.get("TASKA_CODEX_HOME") or os.path.expanduser("~/.codex")
 
@@ -188,6 +192,7 @@ def codex(sid: str) -> Optional[Session]:
     if not files:
         return None
     status, waits, since, later, last = "idle", "", 0, False, 0
+    call, call_at, calls_done = "", 0, False  # the last command it asked to run, when no result came after it
     for line in _lines_from_end(files[0]):
         try:
             e = json.loads(line)
@@ -205,12 +210,20 @@ def codex(sid: str) -> Optional[Session]:
             waits = "" if later else t.replace("_", " ")
         else:
             later = later or e.get("type") == "response_item"
+            if e.get("type") == "response_item" and not calls_done and t.endswith("_call_output"):
+                calls_done = True  # the last command it ran has its result
+            elif e.get("type") == "response_item" and not calls_done and t in CODEX_CALLS and isinstance(p, dict):
+                calls_done, call, call_at = True, str(p.get("call_id") or ""), _ms(e.get("timestamp"))
             continue
         since = _ms(e.get("timestamp"))
         break
-    mark = _codex_wait(sid)
-    if mark and mark[0] > last:  # asked for an approval after the last thing it logged: still waiting
-        status, waits, since = "waiting", mark[1], mark[0]
+    if status != "busy":
+        call = ""
+    elif call:
+        seen = seen_waiting.get(sid)
+        if seen and seen[0] == call:  # computer use saw it wait for this command's approval
+            status, waits = "waiting", seen[1]
+        since = last or call_at  # it has logged nothing since
     name, cwd = "", ""
     try:
         with open(os.path.join(home, "session_index.jsonl"), encoding="utf-8") as f:
@@ -236,18 +249,8 @@ def codex(sid: str) -> Optional[Session]:
                         break
     except (OSError, ValueError, AttributeError):
         pass
-    return Session("codex", sid, name, cwd, status, waits, since)
+    return Session("codex", sid, name, cwd, status, waits, since, call)
 
-
-def _codex_wait(sid: str) -> Optional[tuple]:
-    """(when, what) Codex last asked this thread's approval, from its PermissionRequest hook."""
-    folder = os.environ.get("TASKA_AGENT_WAITS") or os.path.expanduser("~/.taska/agent-waits")
-    try:
-        with open(os.path.join(folder, f"{sid}.json"), encoding="utf-8") as f:
-            d = json.load(f)
-        return int(d["t"]), str(d.get("for") or "approval")
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
 
 
 # -- Antigravity ----------------------------------------------------------------

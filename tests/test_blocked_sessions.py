@@ -84,21 +84,24 @@ class Lookup(unittest.TestCase):
         codex_log(self.codex, CX, "task_started", "exec_approval_request", "message")  # answered: it went on
         self.assertEqual(codex(CX).status, "busy")  # type: ignore[union-attr]
 
-    def test_codex_waits_on_an_approval_its_hook_marked(self) -> None:  # T810 r1373: Codex logs nothing while it waits
-        waits = os.path.join(self.dir.name, "waits")
-        codex_log(self.codex, CX, "task_started", "message", "token_count")  # its last line: 10:00:03
-        hook = os.path.join(ROOT, "tools", "codex_waiting_hook.py")
-        asked = {"session_id": CX, "hook_event_name": "PermissionRequest", "tool_name": "exec_command",
-                 "tool_input": {"command": "curl -sI https://example.com"}}
-        out = subprocess.run([sys.executable, hook], input=json.dumps(asked), capture_output=True, text=True,
-                             env={**os.environ, "TASKA_AGENT_WAITS": waits})
-        self.assertEqual((out.returncode, out.stdout), (0, ""))  # it decides nothing
-        with mock.patch.dict(os.environ, {"TASKA_AGENT_WAITS": waits}):
+    def test_codex_waits_on_an_approval_computer_use_saw(self) -> None:  # T810 r1554: Codex logs nothing then
+        day = os.path.join(self.codex, "sessions", "2026", "11", "07")
+        codex_log(self.codex, CX, "task_started", "message")
+        path = os.path.join(day, f"rollout-2026-11-07T10-00-00-{CX}.jsonl")
+
+        def add(t: str, kind: str, **p: Any) -> None:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"timestamp": f"2026-11-07T10:00:{t}.000Z", "type": kind, "payload": p}) + "\n")
+
+        add("05", "response_item", type="function_call", name="exec_command", call_id="c1")
+        add("06", "event_msg", type="token_count")
+        s = codex(CX)  # a command with no result: running long, or waiting for its approval
+        self.assertEqual((s.status, s.call, s.since), ("busy", "c1", _ms("10:00:06")))  # type: ignore[union-attr]
+        with mock.patch.dict(agent_sessions.seen_waiting, {CX: ("c1", "run curl -sI https://example.com")}):
             s = codex(CX)
-            self.assertEqual((s.status, s.waiting_for), ("waiting", "approve exec_command: curl -sI https://example.com"))  # type: ignore[union-attr]
-            with open(os.path.join(waits, f"{CX}.json"), "w") as f:
-                json.dump({"t": _ms("10:00:02"), "for": "approve"}, f)  # answered: it logged more after
-            self.assertEqual(codex(CX).status, "busy")  # type: ignore[union-attr]
+            self.assertEqual((s.status, s.waiting_for), ("waiting", "run curl -sI https://example.com"))  # type: ignore[union-attr]
+            add("09", "response_item", type="function_call_output", call_id="c1")  # approved: it ran
+            self.assertEqual((codex(CX).status, codex(CX).call), ("busy", ""))  # type: ignore[union-attr]
 
     def test_antigravity_by_id(self) -> None:  # T810: CortexStepStatus 9 is waiting (a command waits for approval)
         home = os.path.join(self.dir.name, "ag")
@@ -266,26 +269,6 @@ class OverHttp(unittest.TestCase):
             self.assertGreater(time.monotonic() - t0, 2.9)
 
 
-
-class CodexHookInstall(unittest.TestCase):
-    def test_it_adds_its_group_keeps_the_others_and_once(self) -> None:  # T810 r1373
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("inst", os.path.join(ROOT, "tools", "install_codex_waiting_hook.py"))
-        inst = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
-        spec.loader.exec_module(inst)  # type: ignore[union-attr]
-        with tempfile.TemporaryDirectory() as home:
-            os.makedirs(os.path.join(home, ".codex"))
-            path = os.path.join(home, ".codex", "hooks.json")
-            kept = {"PreToolUse": [{"matcher": "*", "hooks": []}, {"matcher": "*", "hooks": [{"type": "command", "command": "guard"}]}]}
-            with open(path, "w") as f:
-                json.dump({"hooks": kept}, f)
-            from pathlib import Path
-            self.assertEqual(inst.install(Path(home)), [path])
-            self.assertEqual(inst.install(Path(home)), [])
-            with open(path) as f:
-                hooks = json.load(f)["hooks"]
-            self.assertEqual(hooks["PreToolUse"], kept["PreToolUse"])
-            self.assertEqual(hooks["PermissionRequest"], [{"matcher": "*", "hooks": [{"type": "command", "command": inst.command(), "timeout": 5}]}])
 
 if __name__ == "__main__":
     unittest.main()
