@@ -33,6 +33,8 @@ export interface Presence {
 
 export class ProjectSync {
   private copy: ServerCopy | null = null
+  /** a copy this browser kept in another format: not drawn, only where Taska goes on from (sync/cache) */
+  private base: ServerCopy | null = null
   private stop = new AbortController()
   private failures = 0 // failed tries in a row
   private away = 0 // how sure the page is the server is away (model/reach: a try that timed out counts twice)
@@ -57,7 +59,10 @@ export class ProjectSync {
   async start(): Promise<void> {
     const kept = await this.cache.get(this.slug)
     if (this.stop.signal.aborted) return
-    if (kept && !this.copy) this.show(kept, false, true)
+    if (kept && !this.copy) {
+      if (kept.draw) this.show(kept.copy, false, true)
+      else this.base = kept.copy
+    }
     await this.refresh()
     void this.loop()
   }
@@ -83,9 +88,11 @@ export class ProjectSync {
   /** Load what changed now (or all of it). -> it came */
   async refresh(): Promise<boolean> {
     try {
-      const a = await this.api.view(this.slug, this.copy?.cursor ?? null, this.stop.signal)
+      const from = this.copy ?? this.base
+      const a = await this.api.view(this.slug, from?.cursor ?? null, this.stop.signal)
       this.answered()
-      this.show(merge(this.copy, a, Date.now()))
+      this.base = null
+      this.show(merge(from, a, Date.now()))
       return true
     } catch (ex) {
       this.failed(ex)

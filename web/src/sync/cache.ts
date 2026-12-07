@@ -1,21 +1,29 @@
-// The copy of each project kept in this browser (IndexedDB), so opening a project again draws at once from it while
-// the server's newest view comes. A slow or missing store never holds the page up. A copy is used only by the page
-// build that kept it (T859): what the server sends changes with the page's code (T855's tasks had tags where they had a
-// type), and a page drawing a copy an older build kept broke on what was not there, the whole page blank until a
-// reload.
-
+// The copy of each project kept in this browser (IndexedDB), so opening a project draws at once from it while the
+// server's newest view comes. A slow or missing store never holds the page up.
+// A copy is drawn only by a page that holds Taska's data the way the page that kept it did (T859: a page drawing a
+// copy an older page kept, whose tasks had a type where they now have tags, broke on what was not there, the whole
+// page blank until a reload). That way is its format: worked out from the code that says it when the page is built,
+// so it changes only when that code does, not with every update of Taska (T899: each update made every project wait
+// for the network again). A copy in another format is not drawn, but Taska still sends only what changed since it:
+// what it sends then is exactly its newest view.
 import type { ServerCopy } from '../model/project'
 
+/** A copy kept: `draw`, whether this page can draw it as it is (else it is only where Taska goes on from). */
+export interface Kept {
+  copy: ServerCopy
+  draw: boolean
+}
+
 export interface CopyCache {
-  get(slug: string): Promise<ServerCopy | null>
+  get(slug: string): Promise<Kept | null>
   put(slug: string, copy: ServerCopy): void
   /** none kept any more */
   forget(): Promise<void>
 }
 
 export interface Stored {
-  /** the page build that kept it (its script's name) */
-  build?: string
+  /** the format of the page that kept it (none: kept before copies said it) */
+  format?: string
   cursor: string
   tasks: ServerCopy['tasks'] extends ReadonlyMap<number, infer I> ? I[] : never
   inputs: ServerCopy['inputs'] extends ReadonlyMap<string, infer I> ? I[] : never
@@ -31,11 +39,11 @@ const STORE = 'copies'
 export class BrowserCopyCache implements CopyCache {
   private db: Promise<IDBDatabase> | null = null
   private timers = new Map<string, number>()
-  private readonly build: string
+  private readonly format: string
 
-  /** `build`: this page's build (its script's name); copies another build kept are not used */
-  constructor(build: string) {
-    this.build = build
+  /** `format`: how this page holds Taska's data; copies kept in another are not drawn */
+  constructor(format: string) {
+    this.format = format
   }
 
   private open(): Promise<IDBDatabase> {
@@ -47,7 +55,7 @@ export class BrowserCopyCache implements CopyCache {
     }))
   }
 
-  async get(slug: string): Promise<ServerCopy | null> {
+  async get(slug: string): Promise<Kept | null> {
     if (typeof indexedDB === 'undefined') return null
     const read = (async () => {
       const db = await this.open()
@@ -59,7 +67,7 @@ export class BrowserCopyCache implements CopyCache {
     })()
     try {
       const s = await Promise.race([read, new Promise<null>((ok) => setTimeout(() => ok(null), 300))])
-      return keptCopy(s, this.build, Date.now())
+      return keptCopy(s, this.format, Date.now())
     } catch {
       return null
     }
@@ -88,7 +96,7 @@ export class BrowserCopyCache implements CopyCache {
       slug,
       window.setTimeout(async () => {
         const stored: Stored = {
-          build: this.build,
+          format: this.format,
           cursor: copy.cursor,
           tasks: [...copy.tasks.values()],
           inputs: [...copy.inputs.values()],
@@ -107,9 +115,13 @@ export class BrowserCopyCache implements CopyCache {
   }
 }
 
-/** The copy kept, as the page holds it: none when this page's build did not keep it (T859). */
-export function keptCopy(s: Stored | null, build: string, at: number): ServerCopy | null {
-  if (!s || s.build !== build) return null
+/** The copy kept, as the page holds it; drawn only when kept in this page's format (T859, T899). */
+export function keptCopy(s: Stored | null, format: string, at: number): Kept | null {
+  if (!s?.cursor) return null
+  return { copy: asCopy(s, at), draw: !!format && s.format === format }
+}
+
+function asCopy(s: Stored, at: number): ServerCopy {
   return {
     cursor: s.cursor,
     tasks: new Map(s.tasks.map((x) => [x.n, x])),

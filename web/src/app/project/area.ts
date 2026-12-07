@@ -27,6 +27,8 @@ export interface ProjectLinks {
   keyNeeded(): void
   /** something being said or still on its way: a reload now would lose it */
   busy(): boolean
+  /** into the page's log */
+  note?(e: { kind: string } & Record<string, unknown>): void
 }
 
 export function makeProject(c: Core, i: Pick<InputsArea, 'box' | 'inputActions' | 'keptNotes'>, l: ProjectLinks) {
@@ -62,6 +64,8 @@ export function makeProject(c: Core, i: Pick<InputsArea, 'box' | 'inputActions' 
     },
     keyNeeded: l.keyNeeded,
     projects: refreshProjects,
+    keepAll: !!l.cache,
+    note: l.note,
   })
   const damaged = { stop: watchDamaged({ data: s.data, toasts }) }
   return { pictureSizes, activity, restores, projects, refreshProjects, settings, notices, updates, projectSession, damaged }

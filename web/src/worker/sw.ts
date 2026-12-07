@@ -1,7 +1,8 @@
 /// <reference lib="webworker" />
 // Taska's service worker. It makes Taska installable, keeps the page itself (scripts, styles, icons) so it opens fast
-// and opens at all while the server restarts, and is where the phone's notifications arrive. Data is never cached:
-// every request for it goes to the network as usual.
+// and opens at all while the server restarts, and is where the phone's notifications arrive. Data goes to the network
+// as usual (the page keeps its own copy of each project), except a big web page document's text: each version of it
+// never changes, so it is kept here and opens without the network (T899).
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -22,6 +23,26 @@ const PAGE_KEY = '/'
 const VIEWS = 'inputs|archive|rules(?:/[a-z0-9/]+)?|new|settings|phone|notifications|spellings|log|deleted|docs|about|projects|organizer|[A-Za-z]\\d+'
 const VIEW = new RegExp(`^/p/[^/]+/(${VIEWS})?$`)
 const isPage = (path: string) => path === '/' || VIEW.test(path)
+// big web page documents' texts, each version once (its time in the address); the newest of each document is kept
+const DOCS = 'taska-docs-1'
+const DOC = /\/p\/[^/]+\/api\/doc$/
+
+/** A document version's text: the one kept, else from the network and kept in place of its older versions. */
+async function docText(req: Request, url: URL): Promise<Response> {
+  const c = await caches.open(DOCS)
+  const hit = await c.match(req)
+  if (hit) return hit
+  const res = await fetch(req)
+  if (res.ok) {
+    const d = url.searchParams.get('d')
+    for (const k of await c.keys()) {
+      const u = new URL(k.url)
+      if (u.pathname === url.pathname && u.searchParams.get('d') === d) await c.delete(k)
+    }
+    await c.put(req, res.clone())
+  }
+  return res
+}
 
 /** This build's page put away (signed in only: the sign-in page is never kept). -> whether it was */
 async function keepPage(): Promise<boolean> {
@@ -110,6 +131,10 @@ self.addEventListener('fetch', (e) => {
           }),
       ),
     )
+    return
+  }
+  if (DOC.test(url.pathname) && url.searchParams.get('t')) {
+    e.respondWith(docText(req, url).catch(() => fetch(req)))
     return
   }
   if (req.mode === 'navigate' && isPage(url.pathname)) {

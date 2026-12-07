@@ -200,4 +200,5 @@ def serve(root: str, host: str, port: int, organizer: bool, public: str, log_db:
         pass
     stop.set()
     srv.drain()
+    ctx.keep_pages()
     ws.close()

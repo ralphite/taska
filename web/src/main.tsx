@@ -17,7 +17,7 @@ const app = createApp({
   session: browserStore('session'),
   history: browserHistory(),
   presence: windowPresence,
-  cache: new BrowserCopyCache(pageScript),
+  cache: new BrowserCopyCache(__TASKA_COPY_FORMAT__),
   vault: browserVault(),
   pageScript,
   desk: () => matchMedia('(min-width: 1024px)').matches,

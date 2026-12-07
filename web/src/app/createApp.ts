@@ -158,7 +158,7 @@ export function createApp(env: AppEnv): App {
   const tasks = makeTasks(c, inputs, () => listHold.started())
   const page = makePage(c, env.vault)
   const access = new Access({ api, sheets, toasts, refresh: () => void c.project().refresh() })
-  const project = makeProject(c, inputs, { presence: env.presence, cache: env.cache, pageScript: env.pageScript, keyNeeded: () => access.ask(), busy: page.busy })
+  const project = makeProject(c, inputs, { presence: env.presence, cache: env.cache, pageScript: env.pageScript, keyNeeded: () => access.ask(), busy: page.busy, note: (e) => page.pageActions.note(e) })
 
   // the services a feature keeps for itself
   const voiceWords = new VoiceWords({ api, delivery: c.delivery, box: inputs.box, store: s.box, toasts, fields })

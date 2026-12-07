@@ -15,6 +15,7 @@ import type { KeptEditsStore } from '../../stores/keptEdits'
 import type { RouteStore } from '../../stores/route'
 import type { UiStore } from '../../stores/ui'
 import type { CopyCache } from '../../sync/cache'
+import { KeepAll } from '../../sync/keepAll'
 import { ProjectSync, type Presence } from '../../sync/projectSync'
 import type { KeptNotes } from '../inputs/keptNotes'
 import type { Notices } from './notices'
@@ -35,6 +36,10 @@ export interface ProjectSessionDeps {
   back: { window(): void; reached(): void; online(): void }
   keyNeeded(): void
   projects(): Promise<boolean>
+  /** keep every project's copy in this browser, not only the ones opened (T899) */
+  keepAll?: boolean
+  /** into the page's log: how long opening a project took, and whether from the copy kept (T899) */
+  note?(e: { kind: string } & Record<string, unknown>): void
 }
 
 export class ProjectSession {
@@ -42,8 +47,12 @@ export class ProjectSession {
   private readonly d: ProjectSessionDeps
   private readonly timer: number
   private readonly unwatch: () => void
+  private readonly keepAll: KeepAll | null
   constructor(d: ProjectSessionDeps) {
     this.d = d
+    this.keepAll = d.keepAll
+      ? new KeepAll({ api: d.api, cache: d.cache, slugs: () => (d.data.getState().projects ?? []).map((p) => p.name), shown: () => this.slug() })
+      : null
     // the projects listed again now and then (their counts, what needs you there)
     this.timer = window.setInterval(() => {
       if (!d.presence.hidden()) void d.projects()
@@ -53,10 +62,12 @@ export class ProjectSession {
         void this.sync?.refresh()
         void d.projects()
         d.back.window()
+        void this.keepAll?.round()
       },
       online: () => {
         void this.sync?.refresh()
         d.back.online()
+        void this.keepAll?.round()
       },
     })
   }
@@ -110,12 +121,22 @@ export class ProjectSession {
     void f.keptNotes.restore(slug, null, true)
     f.notices.fresh()
     f.drafts.getState().reload(slug)
+    const t0 = performance.now()
+    let drawn: { from: 'copy' | 'network'; ms: number; newest?: boolean } | null = null
     this.sync = new ProjectSync(
       slug,
       this.d.api,
       this.d.cache,
       {
         copy: (s, copy, fresh) => {
+          if (!drawn || (fresh && drawn.from === 'copy' && !drawn.newest)) {
+            const ms = Math.round(performance.now() - t0)
+            if (!drawn) drawn = { from: fresh ? 'network' : 'copy', ms }
+            if (fresh) {
+              drawn.newest = true
+              this.d.note?.({ kind: 'project-open', project: s, drawnFrom: drawn.from, drawnMs: drawn.ms, newestMs: ms })
+            }
+          }
           this.d.data.getState().setCopy(s, copy)
           const m = fresh ? this.d.model(s) : null
           if (m) void f.keptNotes.restore(s, m) // what this browser kept that did not go out comes back
@@ -136,6 +157,7 @@ export class ProjectSession {
   }
 
   stop(): void {
+    this.keepAll?.stop()
     this.sync?.close()
     clearInterval(this.timer)
     this.unwatch()

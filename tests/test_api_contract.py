@@ -142,8 +142,11 @@ class ApiContractTest(unittest.TestCase):
         self.assertEqual((counts["tasks"], counts["docs"], counts["inputs"]), (2, 2, 1))
         self.start()
         after = self.get(self.project + "/api/view?cursor=" + view["cursor"])
-        self.assertTrue(after["full"], "a cursor from before a restart must get the full state")
-        self.assertEqual({kind: after[kind] for kind in before}, before)
+        # T899: a cursor from before a restart gets only what changed since (here nothing), not all of it again
+        self.assertFalse(after["full"], "a cursor from before a restart got everything again")
+        self.assertEqual({kind: after[kind] for kind in before}, {kind: [] for kind in before})
+        full = self.get(self.project + "/api/view")
+        self.assertEqual({kind: full[kind] for kind in before}, before)
         for path, expected in answers.items():
             self.assertEqual(self.call(self.project + path + ("&" if "?" in path else "?") + "ui=1"), expected, path)
         self.assertEqual(self.call(self.project + "/f/" + fid), (200, b"kept attachment"))

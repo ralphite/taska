@@ -2,7 +2,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 
@@ -32,6 +33,13 @@ function serviceWorker(): Plugin {
   }
 }
 
+// How the page holds Taska's data, as a short name: worked out from the code that says it, so it changes only when
+// that code does (T899). A project's copy kept in this browser is drawn only by a page in the same format.
+const COPY_FORMAT = createHash('sha1')
+  .update(['src/model/types.ts', 'src/sync/cache.ts'].map((f) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8')).join('\n'))
+  .digest('hex')
+  .slice(0, 12)
+
 // The Python server (server/) answers the API and agents; in development Vite serves the page and hands the rest
 // to it. TASKA_API picks the server (default: the development server on 7341).
 const api = process.env.TASKA_API || 'http://127.0.0.1:7341'
@@ -39,6 +47,7 @@ const backend = { target: api, changeOrigin: false }
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), serviceWorker()],
+  define: { __TASKA_COPY_FORMAT__: JSON.stringify(COPY_FORMAT) },
   server: {
     port: Number(process.env.TASKA_WEB_PORT || 5341),
     strictPort: true,

@@ -77,10 +77,11 @@ class Status:
 
 
 class ProjectPages:
-    """A project's page side: what its pages were last sent, and the answers to changes they sent."""
+    """A project's page side: what its pages were last sent (`feed_path`: where that is kept across restarts), and
+    the answers to changes they sent."""
 
-    def __init__(self) -> None:
-        self.feed = Feed()
+    def __init__(self, feed_path: Optional[str] = None) -> None:
+        self.feed = Feed(feed_path)
         self.once = PageOnce()
 
 
@@ -105,8 +106,15 @@ class AppContext:
         with self._pages_lock:
             got = self._pages.get(p)
             if got is None:
-                got = self._pages[p] = ProjectPages()
+                got = self._pages[p] = ProjectPages(os.path.join(self.workspace.root, ".page-feeds", f"{p.slug}.json"))
             return got
+
+    def keep_pages(self) -> None:
+        """What each project's pages were last sent, kept on disk for the next run (T899): at the end."""
+        with self._pages_lock:
+            pages = list(self._pages.values())
+        for pp in pages:
+            pp.feed.save()
 
     def page_answer(self) -> Response:
         html = self.page.index()
