@@ -151,8 +151,40 @@ def running(window: float = 86400) -> List[Session]:
     return [s for s in out if s.status != "exited" and SID.fullmatch(s.id)]
 
 
+def _first_words(lines: Iterator[str]) -> str:
+    """The first line of a Codex thread's first instruction: a user_message event (the CLI), or the first message of
+    the user's that is not the context the app adds (the desktop app: AGENTS.md, <environment_context>, <...>)."""
+    for line in lines:
+        if '"user_message"' not in line and '"role":"user"' not in line.replace(" ", ""):
+            continue
+        p = json.loads(line).get("payload") or {}
+        if p.get("type") == "user_message":
+            text = str(p.get("message") or "")
+        elif p.get("type") == "message" and p.get("role") == "user":
+            text = " ".join(str(c.get("text") or "") for c in p.get("content") or [] if isinstance(c, dict))
+            if text.lstrip().startswith(("<", "# AGENTS.md")):
+                continue
+        else:
+            continue
+        return text.strip().split("\n")[0][:120]
+    return ""
+
+
+def main_folder(cwd: str) -> str:
+    """The folder of the repository a session works in, when it works in a git worktree of it (T810: the Codex app
+    starts each thread in its own worktree under ~/.codex/worktrees): its .git file points into <main>/.git/worktrees/."""
+    try:
+        with open(os.path.join(cwd, ".git"), encoding="utf-8") as f:
+            line = f.readline().strip()
+    except OSError:  # a folder (or a repository's own .git folder): the folder itself
+        return cwd
+    at = line.find("/.git/worktrees/")
+    return line[len("gitdir: "):at] if line.startswith("gitdir: ") and at > 0 else cwd
+
+
 # -- Codex --------------------------------------------------------------------------
 
+CODE_FIRST = re.compile(r"\s*[A-Z]\d+\b")  # a title starting with a task's code
 CODEX_CALLS = ("function_call", "custom_tool_call", "local_shell_call")  # the items that wait for a result
 seen_waiting: Dict[str, tuple] = {}  # thread id -> (the command's id, what it waits on): what computer use saw
 
@@ -238,15 +270,9 @@ def codex(sid: str) -> Optional[Session]:
         with open(files[0], encoding="utf-8") as f:
             meta = json.loads(f.readline())
             cwd = str((meta.get("payload") or {}).get("cwd") or "")
-            if not name:  # T810: a thread its manager started has no title: its first instruction says what it is
-                for line in f:
-                    if '"user_message"' not in line:
-                        continue
-                    e = json.loads(line)
-                    p = e.get("payload") if isinstance(e, dict) else None
-                    if isinstance(p, dict) and p.get("type") == "user_message":
-                        name = str(p.get("message") or "").strip().split("\n")[0][:120]
-                        break
+            if not CODE_FIRST.match(name):  # T810: no title, or one the app made up ("Run T810 test"): the first
+                first = _first_words(f)  # instruction says what it is (a manager starts it with the task's code)
+                name = first if CODE_FIRST.match(first) or not name else name
     except (OSError, ValueError, AttributeError):
         pass
     return Session("codex", sid, name, cwd, status, waits, since, call)

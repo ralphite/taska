@@ -24,7 +24,7 @@ from ..domain.text import project_title, slug_of
 from ..domain.state import ProjectState
 from ..domain.vocab import BLOCKED_NEEDS_MS, BLOCKED_PUSH_MS, CLOSED, PROJECT_NAME, SLUG_CHARS, Refused
 from ..agent_text import reconnect as reconnect_text
-from ..infra.agent_sessions import Session, claude_desktop
+from ..infra.agent_sessions import Session, claude_desktop, main_folder
 from ..infra.project_db import ProjectDb
 from .meaning import Meaning
 from .moves import Moves
@@ -333,7 +333,7 @@ class Workspace:
                         if it and it.status not in CLOSED:
                             titled[name][s.id] = it.n
                         continue
-                    if s.cwd not in p.agents.folders():
+                    if main_folder(s.cwd) not in {main_folder(f) for f in p.agents.folders()}:  # a worktree too
                         continue
                     it = p.state.tasks.get(int(m.group(2)))
                     if it and not it.deleted and not it.merged_into and it.status not in CLOSED:

@@ -5,6 +5,7 @@ blocked while it waits on the user."""
 
 from __future__ import annotations
 
+import glob
 import json
 import os
 import socket
@@ -102,6 +103,27 @@ class Lookup(unittest.TestCase):
             self.assertEqual((s.status, s.waiting_for), ("waiting", "run curl -sI https://example.com"))  # type: ignore[union-attr]
             add("09", "response_item", type="function_call_output", call_id="c1")  # approved: it ran
             self.assertEqual((codex(CX).status, codex(CX).call), ("busy", ""))  # type: ignore[union-attr]
+
+    def test_codex_desktop_thread_by_its_first_instruction(self) -> None:  # T810: the app titles it itself
+        codex_log(self.codex, CX, "task_started", name="Run T810 computer use test")
+        path = glob.glob(os.path.join(self.codex, "sessions", "*", "*", "*", f"rollout-*-{CX}.jsonl"))[0]
+        with open(path, encoding="utf-8") as f:
+            rows = f.readlines()
+        said = [{"type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": t}]}}
+                for t in ("# AGENTS.md instructions for /w", "<environment_context>", "T810: run the test\nmore")]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(rows[0] + "".join(json.dumps(r) + "\n" for r in said) + "".join(rows[1:]))
+        self.assertEqual(codex(CX).name, "T810: run the test")  # type: ignore[union-attr]
+        codex_log(self.codex, CX, "task_started", name="T28: tutor")  # a title with the code stays
+        self.assertEqual(codex(CX).name, "T28: tutor")  # type: ignore[union-attr]
+
+    def test_a_worktree_is_its_repository_folder(self) -> None:  # T810: the Codex app works in its own worktrees
+        wt = os.path.join(self.dir.name, "worktrees", "868b", "taska")
+        os.makedirs(wt)
+        with open(os.path.join(wt, ".git"), "w") as f:
+            f.write("gitdir: /Users/x/dev/taska/.git/worktrees/taska2\n")
+        self.assertEqual(agent_sessions.main_folder(wt), "/Users/x/dev/taska")
+        self.assertEqual(agent_sessions.main_folder(self.dir.name), self.dir.name)  # no .git file: itself
 
     def test_antigravity_by_id(self) -> None:  # T810: CortexStepStatus 9 is waiting (a command waits for approval)
         home = os.path.join(self.dir.name, "ag")
