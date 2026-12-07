@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { useRef } from 'react'
 import { describe, expect, test, vi } from 'vitest'
-import { usePullClose } from './pullClose'
+import { slideAway, SLIDE_MS, usePullClose } from './pullClose'
 
 // T931: the phone's document closes when pulled down from its top; anywhere else a pull scrolls it as before.
 function Doc({ onClose }: { onClose(): void }) {
@@ -40,7 +40,6 @@ describe('pulling the document down from its top', () => {
     const moves = pull(getByTestId('text'), [100, 110, 160, 220])
     expect(moves.every((e) => e.defaultPrevented)).toBe(true)
     expect(onClose).toHaveBeenCalledTimes(1)
-    expect(getByTestId('sheet').style.transform).toBe('')
   })
 
   test('a short pull slides it back', () => {
@@ -48,6 +47,23 @@ describe('pulling the document down from its top', () => {
     const { getByTestId } = render(<Doc onClose={onClose} />)
     pull(getByTestId('text'), [100, 110, 130, 150])
     expect(onClose).not.toHaveBeenCalled()
+    expect(getByTestId('sheet').style.transform).toBe('')
+  })
+
+  // r1558: let go of, it slides on out of the screen and the dim fades before it closes
+  test('closing slides it out first', () => {
+    vi.useFakeTimers()
+    const box = document.createElement('section')
+    const dim = document.createElement('div')
+    const onClose = vi.fn()
+    slideAway(box, dim, onClose)
+    expect(box.style.transform).toBe('translateY(100%)')
+    expect(box.style.transition).toContain('transform')
+    expect(dim.style.backgroundColor).toBe('transparent')
+    expect(onClose).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(SLIDE_MS)
+    expect(onClose).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
   })
 
   test('scrolled down, a pull scrolls the document instead', () => {

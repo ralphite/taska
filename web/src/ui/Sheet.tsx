@@ -6,7 +6,7 @@
 
 import { createContext, useContext, useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from 'react'
 import { Icon } from './Icon'
-import { usePullClose } from './pullClose'
+import { PULL_CLOSE_PX, slideAway, usePullClose } from './pullClose'
 
 export interface SheetLook {
   pop?: boolean
@@ -96,8 +96,10 @@ export function Sheet({ open, look, children, desk, footRoom = 0, focus = false,
   const dlg = useRef<HTMLElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   const drag = useRef({ id: 0, y0: 0, dy: 0, on: false })
+  // let go of far enough, it slides out of the screen before it closes (r1558)
+  const away = () => (dlg.current ? slideAway(dlg.current, overlay.current, onClose) : onClose())
   // every phone sheet: pulled down from its top, it closes (T931, r1556)
-  usePullClose(dlg, open && !!children && !desk, onClose)
+  usePullClose(dlg, open && !!children && !desk, away)
   useLayoutEffect(() => {
     const o = overlay.current
     const d = dlg.current
@@ -140,8 +142,8 @@ export function Sheet({ open, look, children, desk, footRoom = 0, focus = false,
     if (!g.on) return
     g.on = false
     const d = dlg.current
+    if (g.dy > PULL_CLOSE_PX) return away()
     if (d) d.style.transition = d.style.transform = ''
-    if (g.dy > 80) onClose()
   }
   return (
     <div
