@@ -305,9 +305,10 @@ export function TaskRow(props: {
         onClick={(e) => on.open(it.n, e)}
         className={`group relative flex cursor-pointer items-start gap-3 py-2.5 pr-3 ${pad(depth)} ${(isClosed && !it.archived) || struck ? 'opacity-55' : ''} ${ROW_TINT}`}
       >
-        {facts.unread ? <span className="absolute top-4.5 left-1 size-2 rounded-full bg-blue-600 dark:bg-blue-400" title="New from an agent" /> : null}
         {it.group ? <Icon n="folder" c="mt-px size-5 shrink-0 text-zinc-500 dark:text-zinc-400" /> : <StateIcon {...shownStatus(it)} />}
-        <div className="min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1">
+          {/* T934 (Yadong r1561): just before the task's code, in the gap, so every row's code starts at the same place */}
+          {facts.unread ? <span className="absolute top-[7px] -left-[9px] size-1.5 rounded-full bg-blue-600 dark:bg-blue-400" title="New from an agent" /> : null}
           <CodeTitle it={it} code={facts.code} look={look} struck={(isClosed && !it.archived) || struck} tags={it.tags} onTag={on.tag} />
           <HitLine text={facts.hitLine} words={look.words} />
           {meta.length ? (
@@ -355,7 +356,7 @@ export function NeedsRow({ it, depth, facts, look, excerpt, said, struck = false
       <div
         {...marks(look)}
         onClick={(e) => on.open(it.n, e)}
-        className={`group relative flex cursor-pointer items-center gap-2.5 py-2.5 pr-3 ${pad(depth)} ${ROW_TINT}`}
+        className={`group relative flex cursor-pointer items-center gap-3 py-2.5 pr-3 ${pad(depth)} ${ROW_TINT}`}
       >
         <span className="self-start">
           <StateIcon {...shownStatus(it)} />
