@@ -93,13 +93,15 @@ function TagMark({ t, onTag }: { t: string; onTag?(t: string): void }) {
   )
 }
 
-function CodeTitle({ it, code, look, struck, tags, onTag }: { it: Task; code: string; look: RowLook; struck: boolean; tags?: readonly string[]; onTag?(t: string): void }) {
+function CodeTitle({ it, code, look, struck, unread, tags, onTag }: { it: Task; code: string; look: RowLook; struck: boolean; unread?: boolean; tags?: readonly string[]; onTag?(t: string): void }) {
   // the phone: two lines, the tags after the title's words; the desktop: one line, the title cut short before the tags
   return (
     <p className={`line-clamp-2 text-[15px] leading-snug font-medium lg:line-clamp-1 ${tags?.length ? 'lg:flex lg:items-baseline' : ''}`}>
       <span className={`mr-1.5 font-mono text-[13px] font-bold lg:shrink-0 ${CODE_TEXT}`}>
         <Hit text={code} words={look.words} />
       </span>
+      {/* T934 (Yadong r1563): between the code and the title, in the words' own gap, so it takes no room of its own */}
+      {unread ? <span className="mr-1.5 inline-block size-1.5 shrink-0 rounded-full bg-blue-600 align-middle lg:self-center dark:bg-blue-400" title="New from an agent" /> : null}
       <span className={`${struck ? 'line-through decoration-zinc-400' : ''} ${tags?.length ? 'lg:min-w-0 lg:truncate' : ''}`}>
         <Hit text={it.title} words={look.words} />
       </span>
@@ -306,10 +308,8 @@ export function TaskRow(props: {
         className={`group relative flex cursor-pointer items-start gap-3 py-2.5 pr-3 ${pad(depth)} ${(isClosed && !it.archived) || struck ? 'opacity-55' : ''} ${ROW_TINT}`}
       >
         {it.group ? <Icon n="folder" c="mt-px size-5 shrink-0 text-zinc-500 dark:text-zinc-400" /> : <StateIcon {...shownStatus(it)} />}
-        <div className="relative min-w-0 flex-1">
-          {/* T934 (Yadong r1561): just before the task's code, in the gap, so every row's code starts at the same place */}
-          {facts.unread ? <span className="absolute top-[7px] -left-[9px] size-1.5 rounded-full bg-blue-600 dark:bg-blue-400" title="New from an agent" /> : null}
-          <CodeTitle it={it} code={facts.code} look={look} struck={(isClosed && !it.archived) || struck} tags={it.tags} onTag={on.tag} />
+        <div className="min-w-0 flex-1">
+          <CodeTitle it={it} code={facts.code} look={look} struck={(isClosed && !it.archived) || struck} unread={facts.unread} tags={it.tags} onTag={on.tag} />
           <HitLine text={facts.hitLine} words={look.words} />
           {meta.length ? (
             <div className="mt-1 flex items-center gap-x-2.5 overflow-hidden text-xs font-medium whitespace-nowrap text-zinc-500 dark:text-zinc-400">
