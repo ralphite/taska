@@ -72,7 +72,8 @@ const ROW_TINT =
 // rows out of sight are not laid out until they scroll near (a long list shows at once)
 export const ARTICLE =
   '[contain-intrinsic-size:auto_64px] [content-visibility:auto] relative border-b border-zinc-100 data-dragging:opacity-40 after:pointer-events-none after:absolute after:inset-0 after:z-10 data-[drop=before]:after:shadow-[inset_0_2px_0_0_var(--color-blue-500)] data-[drop=after]:after:shadow-[inset_0_-2px_0_0_var(--color-blue-500)] data-[drop=into]:after:bg-blue-500/10 data-[drop=into]:after:ring-2 data-[drop=into]:after:ring-blue-500 data-[drop=into]:after:ring-inset dark:border-zinc-800/70 dark:data-[drop=into]:after:bg-blue-400/15'
-const PAD = ['pl-4', 'pl-10', 'pl-16', 'pl-22', 'pl-28', 'pl-34', 'pl-40', 'pl-46', 'pl-52']
+// T934 (Yadong r1564): a subtask steps in two thirds of what it once did (16 px, not 24)
+const PAD = ['pl-4', 'pl-8', 'pl-12', 'pl-16', 'pl-20', 'pl-24', 'pl-28', 'pl-32', 'pl-36']
 const pad = (depth: number) => PAD[Math.min(depth, 8)]
 
 const marks = (look: RowLook) => ({
@@ -97,11 +98,10 @@ function CodeTitle({ it, code, look, struck, unread, tags, onTag }: { it: Task; 
   // the phone: two lines, the tags after the title's words; the desktop: one line, the title cut short before the tags
   return (
     <p className={`line-clamp-2 text-[15px] leading-snug font-medium lg:line-clamp-1 ${tags?.length ? 'lg:flex lg:items-baseline' : ''}`}>
-      <span className={`mr-1.5 font-mono text-[13px] font-bold lg:shrink-0 ${CODE_TEXT}`}>
+      {/* T934 (Yadong r1565): new from an agent shows as a blue code, no dot taking room */}
+      <span className={`mr-1.5 font-mono text-[13px] font-bold lg:shrink-0 ${unread ? 'text-blue-600 dark:text-blue-400' : CODE_TEXT}`} title={unread ? 'New from an agent' : undefined}>
         <Hit text={code} words={look.words} />
       </span>
-      {/* T934 (Yadong r1563): between the code and the title, in the words' own gap, so it takes no room of its own */}
-      {unread ? <span className="mr-1.5 inline-block size-1.5 shrink-0 rounded-full bg-blue-600 align-middle lg:self-center dark:bg-blue-400" title="New from an agent" /> : null}
       <span className={`${struck ? 'line-through decoration-zinc-400' : ''} ${tags?.length ? 'lg:min-w-0 lg:truncate' : ''}`}>
         <Hit text={it.title} words={look.words} />
       </span>
@@ -305,7 +305,7 @@ export function TaskRow(props: {
       <div
         {...marks(look)}
         onClick={(e) => on.open(it.n, e)}
-        className={`group relative flex cursor-pointer items-start gap-3 py-2.5 pr-3 ${pad(depth)} ${(isClosed && !it.archived) || struck ? 'opacity-55' : ''} ${ROW_TINT}`}
+        className={`group relative flex cursor-pointer items-start gap-2 py-2.5 pr-3 ${pad(depth)} ${(isClosed && !it.archived) || struck ? 'opacity-55' : ''} ${ROW_TINT}`}
       >
         {it.group ? <Icon n="folder" c="mt-px size-5 shrink-0 text-zinc-500 dark:text-zinc-400" /> : <StateIcon {...shownStatus(it)} />}
         <div className="min-w-0 flex-1">
@@ -356,7 +356,7 @@ export function NeedsRow({ it, depth, facts, look, excerpt, said, struck = false
       <div
         {...marks(look)}
         onClick={(e) => on.open(it.n, e)}
-        className={`group relative flex cursor-pointer items-center gap-3 py-2.5 pr-3 ${pad(depth)} ${ROW_TINT}`}
+        className={`group relative flex cursor-pointer items-center gap-2 py-2.5 pr-3 ${pad(depth)} ${ROW_TINT}`}
       >
         <span className="self-start">
           <StateIcon {...shownStatus(it)} />
@@ -413,7 +413,7 @@ export function NeedsRow({ it, depth, facts, look, excerpt, said, struck = false
 export function ProposalRow({ p, onOpen }: { p: RuleProposal; onOpen(): void }) {
   return (
     <article data-proposal={p.id} className={ARTICLE}>
-      <div onClick={onOpen} className={`group relative flex cursor-pointer items-center gap-2.5 py-2.5 pr-3 pl-4 ${ROW_TINT}`}>
+      <div onClick={onOpen} className={`group relative flex cursor-pointer items-center gap-2 py-2.5 pr-3 pl-4 ${ROW_TINT}`}>
         <span className="self-start">
           <StateIcon s="proposed" label="Proposed" />
         </span>
