@@ -303,7 +303,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
             setSkillSel(NONE) // none chosen until pointed at (-1, -2 ...: the rows that add files)
             setPlus(!plus)
           }}
-          className={`${HIT} grid size-9 shrink-0 place-items-center rounded-full text-zinc-500 group-data-[multi]/box:mr-auto hover:bg-zinc-100 aria-expanded:bg-zinc-100 aria-expanded:text-zinc-800 dark:aria-expanded:bg-zinc-800 dark:aria-expanded:text-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100`}
+          className={`${HIT} grid size-8 shrink-0 place-items-center rounded-full text-zinc-500 group-data-[multi]/box:mr-auto hover:bg-zinc-100 aria-expanded:bg-zinc-100 aria-expanded:text-zinc-800 dark:aria-expanded:bg-zinc-800 dark:aria-expanded:text-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100`}
         >
           <Icon n={rec ? 'x' : 'plus'} c="size-5" />
         </button>
@@ -314,7 +314,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
             <div
               ref={back}
               aria-hidden
-              className="pointer-events-none col-start-1 row-start-1 overflow-hidden px-1 py-1.5 text-[16px] leading-6 break-words whitespace-pre-wrap [contain:size] roomy:text-[15px]"
+              className="pointer-events-none col-start-1 row-start-1 overflow-hidden px-1 py-1 text-[16px] leading-6 break-words whitespace-pre-wrap [contain:size] roomy:text-[15px]"
             >
               {text.split('\n').map((l, i) => (
                 <span key={i}>
@@ -341,7 +341,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
             value={text}
             placeholder={placeholder}
             aria-label="Input"
-            className={`col-start-1 row-start-1 max-h-48 min-h-9 w-full min-w-0 resize-none bg-transparent px-1 py-1.5 text-[16px] leading-6 outline-none placeholder:text-zinc-500 dark:placeholder:text-zinc-400 roomy:text-[15px] lg:scrollbar-thin ${rec || words ? 'invisible' : ''} ${quoted ? 'text-transparent caret-zinc-900 selection:bg-blue-500/25 dark:caret-zinc-100' : ''}`}
+            className={`col-start-1 row-start-1 max-h-48 min-h-8 w-full min-w-0 resize-none bg-transparent px-1 py-1 text-[16px] leading-6 outline-none placeholder:text-zinc-500 dark:placeholder:text-zinc-400 roomy:text-[15px] lg:scrollbar-thin ${rec || words ? 'invisible' : ''} ${quoted ? 'text-transparent caret-zinc-900 selection:bg-blue-500/25 dark:caret-zinc-100' : ''}`}
             onScroll={(e) => {
               if (back.current) back.current.scrollTop = e.currentTarget.scrollTop
               more(e.currentTarget)
@@ -406,7 +406,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
                 title={desk ? aux.tip : undefined}
                 hidden={!(rec || has)}
                 onClick={aux.run}
-                className={`${HIT} mr-3 grid size-9 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 lg:mr-0 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100`}
+                className={`${HIT} mr-3 grid size-8 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 lg:mr-0 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100`}
               >
                 <Icon n={aux.icon} c={aux.iconCls} sw={aux.sw} />
               </button>
@@ -415,7 +415,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
                 aria-label={main.label}
                 title={desk ? main.tip : undefined}
                 onClick={main.run}
-                className={`${HIT} grid size-9 shrink-0 place-items-center rounded-full bg-zinc-900 text-white disabled:opacity-25 lg:hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:lg:hover:bg-white`}
+                className={`${HIT} grid size-8 shrink-0 place-items-center rounded-full bg-zinc-900 text-white disabled:opacity-25 lg:hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:lg:hover:bg-white`}
               >
                 <Icon n={main.icon} c={main.iconCls} sw={main.sw} />
               </button>
