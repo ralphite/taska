@@ -29,11 +29,10 @@ export interface AgentsActs {
 export type Reconnecting = 'asking' | 'sent' | { text: string } | { error: string }
 
 /** What shows when the sheet opens: the session picked (a key; 'guide': what agents read), whether the phone shows
- * its page rather than the list, whether Codex's resume command shows. */
+ * its page rather than the list. */
 export interface AgentsStart {
   pick?: string
   page?: boolean
-  resume?: boolean
   /** a Reconnect already pressed (T833) */
   reconnecting?: Reconnecting
 }
@@ -141,7 +140,7 @@ function AgentsBody({ f, on, start }: { f: AgentsFacts; on: AgentsActs; start: A
           Agents
         </button>
         {s ? (
-          <SessionPage key={s.key} s={s} on={on} onPick={(k) => setPick(k)} resume={!!start.resume} reconnecting={start.reconnecting} />
+          <SessionPage key={s.key} s={s} on={on} onPick={(k) => setPick(k)} reconnecting={start.reconnecting} />
         ) : (
           <section className="flex flex-col gap-3 pt-2 lg:pt-0">
             <h3 className="text-xl font-semibold">What agents read</h3>
@@ -177,8 +176,7 @@ function TaskButton({ task, on, cls = '' }: { task: TaskRef; on: AgentsActs; cls
   )
 }
 
-function SessionPage({ s, on, onPick, resume, reconnecting }: { s: SessionFacts; on: AgentsActs; onPick(key: string): void; resume: boolean; reconnecting?: Reconnecting }) {
-  const [shown, setShown] = useState(resume)
+function SessionPage({ s, on, onPick, reconnecting }: { s: SessionFacts; on: AgentsActs; onPick(key: string): void; reconnecting?: Reconnecting }) {
   const [rc, setRc] = useState<Reconnecting | null>(reconnecting ?? null)
   const reconnect = () => {
     setRc('asking')
@@ -208,16 +206,11 @@ function SessionPage({ s, on, onPick, resume, reconnecting }: { s: SessionFacts;
               {busy ? 'Reconnecting' : 'Reconnect'}
             </button>
           ) : null}
-          {s.link?.kind === 'open' ? (
+          {s.link ? (
             <a href={s.link.href} className={`${SECOND} ${WAY_BACK}`}>
-              Open in Claude Code
+              Open in {s.link.app}
               <Icon n="open" c="size-4" />
             </a>
-          ) : s.link?.kind === 'resume' ? (
-            <button onClick={() => setShown(!shown)} aria-expanded={shown} className={`${SECOND} ${WAY_BACK}`}>
-              <Icon n="terminal" c="size-4" />
-              Resume
-            </button>
           ) : null}
         <p className={`flex basis-full flex-wrap items-center gap-x-4 gap-y-1 text-[13px] ${MUTED}`}>
           <span className="flex items-center gap-1.5">
@@ -252,15 +245,6 @@ function SessionPage({ s, on, onPick, resume, reconnecting }: { s: SessionFacts;
           </div>
         ) : null}
         {s.reconnect && why ? <p className="order-last basis-full text-[13px] text-red-600 dark:text-red-400">{why}</p> : null}
-        {shown && s.link?.kind === 'resume' ? (
-          <div className="order-last mt-1 flex basis-full items-center gap-2 rounded-lg bg-zinc-100 py-1.5 pr-1.5 pl-3 dark:bg-zinc-800">
-            <code className="min-w-0 flex-1 font-mono text-[12.5px] wrap-anywhere">{s.link.cmd}</code>
-            <button onClick={() => s.link?.kind === 'resume' && on.copy(s.link.cmd)} className={`${CHIP} h-7 bg-white px-2 text-xs font-medium dark:bg-zinc-700`}>
-              <Icon n="copy" c="size-3.5" />
-              Copy
-            </button>
-          </div>
-        ) : null}
       </header>
       {s.waits ? (
         <section className={`${NEEDS_CARD} flex flex-col gap-1 px-4 py-3`}>

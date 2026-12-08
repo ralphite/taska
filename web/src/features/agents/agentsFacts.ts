@@ -37,7 +37,7 @@ export interface SessionFacts {
   /** its last messages in Taska, the latest first */
   activity: { id: number; when: string; task: TaskRef; text: string }[]
   /** back to the session in its app: Claude Code's own link, Codex's resume command */
-  link: { kind: 'open'; href: string } | { kind: 'resume'; cmd: string } | null
+  link: { href: string; app: string } | null
   /** T833: gone, and another session of its app can bring it back (Claude Code, Antigravity): the id its app knows
    * it by; '' none */
   reconnect: string
@@ -71,8 +71,8 @@ const home = (cwd: string) => cwd.replace(/^\/(Users|home)\/[^/]+(?=\/|$)/, '~')
 
 function linkOf(app: string, sid: string | undefined): SessionFacts['link'] {
   if (!sid) return null
-  if (app === 'claude-code') return { kind: 'open', href: `claude://code/continue?session=${encodeURIComponent(sid)}` }
-  if (app === 'codex') return { kind: 'resume', cmd: `codex resume ${sid}` }
+  if (app === 'claude-code') return { href: `claude://code/continue?session=${encodeURIComponent(sid)}`, app: 'Claude Code' }
+  if (app === 'codex') return { href: `codex://threads/${encodeURIComponent(sid)}`, app: 'Codex' } // T810: the Codex app's own link
   return null
 }
 

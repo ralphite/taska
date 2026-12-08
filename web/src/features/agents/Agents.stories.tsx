@@ -35,8 +35,8 @@ export const NoneYet: Story = { ...sheet([]), name: 'None yet' }
 export const NothingWaitingNoneYet: Story = { ...sheet([], {}, { work: false, tasks: IDLE }), name: 'Nothing waiting, none yet' }
 /** Every session left: the latest picked, faint in the list. */
 export const OnlyGone: Story = { ...sheet(ALL_GONE), name: 'Only gone ones' }
-/** A Codex session picked, its Resume opened: the command to copy. */
-export const CodexResume: Story = { ...sheet(MANAGER, { pick: sessionKey('codex', 'main'), resume: true }), name: 'Codex: resume' }
+/** A Codex session picked: Open in Codex opens its thread in the Codex app. */
+export const CodexOpen: Story = { ...sheet(MANAGER, { pick: sessionKey('codex', 'main') }), name: 'Codex: open in the app' }
 /** An agent Taska does not know by name: a group of its own, by its name. */
 export const AnUnknownAgent: Story = { ...sheet([...WORKING, { name: 'helper-bot', t: WORKING[1].t, waiting: false }]), name: 'An agent Taska does not know' }
 /** With no public address: no Connect an agent on another network. */

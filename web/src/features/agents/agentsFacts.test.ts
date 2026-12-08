@@ -62,10 +62,10 @@ test('the row and the pill tell one time; idle and listening for work is Ready',
   expect(r.pill.startsWith('Ready')).toBe(true)
 })
 
-test("each app's way back: Claude Code's link by the session's id, Codex's resume command, none for Antigravity", () => {
+test("each app's way back: Claude Code's and the Codex app's links by the session's id, none for Antigravity", () => {
   const all = agentsFacts(at(MANAGER), null).groups.flatMap((g) => g.sessions)
-  expect(all.find((s) => s.name === 'Manager')?.link).toEqual({ kind: 'open', href: `claude://code/continue?session=${SID.manager}` })
-  expect(all.find((s) => s.name === 'main')?.link).toEqual({ kind: 'resume', cmd: `codex resume ${SID.docs}` })
+  expect(all.find((s) => s.name === 'Manager')?.link).toEqual({ href: `claude://code/continue?session=${SID.manager}`, app: 'Claude Code' })
+  expect(all.find((s) => s.name === 'main')?.link).toEqual({ href: `codex://threads/${SID.docs}`, app: 'Codex' })
   expect(all.find((s) => s.name === 'Shop lead')?.link).toBeNull()
 })
 
