@@ -10,9 +10,11 @@ while it waits, `waitingFor` (a permission, a plan to approve, a question). A fi
 Codex: each thread logs to ~/.codex/sessions/YYYY/MM/DD/rollout-*-<id>.jsonl (the folder ~/.codex: TASKA_CODEX_HOME);
 its last turn event says busy (task_started), idle (task_complete) or waiting (an approval or input request), and
 ~/.codex/session_index.jsonl has its title (one a manager started has none: its first instruction stands for it).
-Codex writes nothing to the log while it waits for an approval: its last item is then a command it asked to run with no
-result after it (`call`), as for a command that runs long. Taska's computer use looks at the Codex app to tell which
-(services.codex_look, T810 r1554), and `seen_waiting` holds what it saw.
+A question it asks the user (request_user_input_async) is logged as an item with `questions`: until a message of the
+user's or a final answer comes after it, the thread waits on them. Codex writes nothing to the log while it waits for
+an approval: its last item is then a command it asked to run with no result after it (`call`), as for a command that
+runs long. Taska's computer use looks at the Codex app to tell which (services.codex_look, T810 r1554), and
+`seen_waiting` holds what it saw; not in a turn whose approval policy is "never" (full access), where none waits.
 
 Antigravity: each conversation is ~/.gemini/antigravity/conversations/<id>.db (the folder ~/.gemini/antigravity:
 TASKA_ANTIGRAVITY_HOME), its steps with their status (the app's CortexStepStatus: 9 waiting on the user, as a command to
@@ -216,6 +218,42 @@ def _ms(stamp: object) -> int:
         return 0
 
 
+def _codex_tail(path: str, lines: int = 3000) -> tuple:
+    """From a thread's last `lines` lines: the approval policy of its last turn ("never" in full access: no command
+    waits for an approval), and the question it asked the user (request_user_input_async: an item with `questions`)
+    that nothing came after yet, with when (T810: the Codex app logs it, then the thread sleeps and looks for the
+    answer, or ends its turn). A message of the user's after it answers it; a final answer after it means it went on."""
+    policy, asked, at, settled = "", "", 0, False
+    for n, raw in enumerate(_lines_from_end(path)):
+        if n >= lines or (policy and settled):
+            break
+        if not any(k in raw for k in (b'"turn_context"', b'"questions"', b'"user"', b'"final_answer"')):
+            continue
+        try:
+            e = json.loads(raw)
+        except ValueError:
+            continue
+        p = e.get("payload") if isinstance(e, dict) else None
+        if not isinstance(p, dict):
+            continue
+        if e.get("type") == "turn_context":
+            policy = policy or str(p.get("approval_policy") or "")
+        elif settled:
+            continue
+        elif e.get("type") == "response_item" and p.get("type") == "message" and p.get("role") == "user":
+            settled = True  # answered, or a new instruction
+        elif e.get("type") == "event_msg" and p.get("type") == "item_completed" and isinstance(p.get("item"), dict):
+            item = p["item"]
+            qs = item.get("questions")
+            if isinstance(qs, list) and qs:
+                q = qs[0] if isinstance(qs[0], dict) else {}
+                asked = str(q.get("title") or q.get("question") or q.get("header") or "").strip()[:160] or "a question"
+                at, settled = _ms(e.get("timestamp")), True
+            elif item.get("phase") == "final_answer":
+                settled = True
+    return policy, asked, at
+
+
 def codex(sid: str) -> Optional[Session]:
     if not SID.fullmatch(sid):
         return None
@@ -249,7 +287,10 @@ def codex(sid: str) -> Optional[Session]:
             continue
         since = _ms(e.get("timestamp"))
         break
-    if status != "busy":
+    policy, asked, asked_at = _codex_tail(files[0])
+    if asked:  # it asked the user a question nothing answered yet: it waits on them, busy (polling) or not
+        status, waits, since = "waiting", "a question: " + asked, asked_at
+    if status != "busy" or policy == "never":  # never: it runs every command without asking, so none waits
         call = ""
     elif call:
         seen = seen_waiting.get(sid)

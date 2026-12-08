@@ -104,6 +104,34 @@ class Lookup(unittest.TestCase):
             add("09", "response_item", type="function_call_output", call_id="c1")  # approved: it ran
             self.assertEqual((codex(CX).status, codex(CX).call), ("busy", ""))  # type: ignore[union-attr]
 
+    def test_codex_waits_on_a_question_it_asked(self) -> None:  # T810: request_user_input_async, then it polls
+        day = os.path.join(self.codex, "sessions", "2026", "11", "07")
+        codex_log(self.codex, CX, "task_started", "message")
+        path = os.path.join(day, f"rollout-2026-11-07T10-00-00-{CX}.jsonl")
+
+        def add(t: str, kind: str, **p: Any) -> None:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"timestamp": f"2026-11-07T10:00:{t}.000Z", "type": kind, "payload": p}) + "\n")
+
+        add("03", "turn_context", approval_policy="on-request")
+        add("04", "event_msg", type="item_completed", item={"type": "AgentMessage", "phase": "final_answer",
+            "delivery": "async", "questions": [{"title": "Which color?", "options": ["Red", "Blue"]}]})
+        add("05", "response_item", type="function_call", name="sleep", call_id="c1")  # it waits for the answer
+        s = codex(CX)
+        self.assertEqual((s.status, s.waiting_for, s.since, s.call), ("waiting", "a question: Which color?", _ms("10:00:04"), ""))  # type: ignore[union-attr]
+        add("06", "response_item", type="message", role="user", content=[{"type": "input_text", "text": "Blue"}])
+        self.assertEqual(codex(CX).status, "busy")  # type: ignore[union-attr]  # answered
+
+    def test_codex_in_full_access_never_waits_on_an_approval(self) -> None:  # T810: no look at its long commands
+        day = os.path.join(self.codex, "sessions", "2026", "11", "07")
+        codex_log(self.codex, CX, "task_started", "message")
+        path = os.path.join(day, f"rollout-2026-11-07T10-00-00-{CX}.jsonl")
+        with open(path, "a", encoding="utf-8") as f:
+            for t, kind, p in (("03", "turn_context", {"approval_policy": "never"}),
+                               ("05", "response_item", {"type": "function_call", "name": "exec_command", "call_id": "c1"})):
+                f.write(json.dumps({"timestamp": f"2026-11-07T10:00:{t}.000Z", "type": kind, "payload": p}) + "\n")
+        self.assertEqual((codex(CX).status, codex(CX).call), ("busy", ""))  # type: ignore[union-attr]
+
     def test_codex_desktop_thread_by_its_first_instruction(self) -> None:  # T810: the app titles it itself
         codex_log(self.codex, CX, "task_started", name="Run T810 computer use test")
         path = glob.glob(os.path.join(self.codex, "sessions", "*", "*", "*", f"rollout-*-{CX}.jsonl"))[0]
