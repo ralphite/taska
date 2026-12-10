@@ -45,7 +45,7 @@ class Steps(unittest.TestCase):
                         (("processed_silence", lambda path, mime: 0.0), ("duration", lambda path: 0.0),
                          ("louder", lambda data, mime: b""), ("pieces", lambda path: ([], 0.0)),
                          ("derumbled", lambda data, mime: None))]
-        self.patches.append(mock.patch.object(tr, "voice_asr", lambda audio, vocab: ASR))
+        self.patches.append(mock.patch.object(tr, "voice_asr", lambda audio, vocab, model=None: ASR))
         self.patches.append(mock.patch.object(tr, "ask", lambda *a, **k: TIDIED))
         self.patches.append(mock.patch.object(tr.time, "sleep", lambda s: None))
         for p in self.patches:
@@ -133,6 +133,30 @@ class Steps(unittest.TestCase):
         out = self.heard(lambda audio, prompt, model=None: "导出")  # it stopped early: the speech model's words
         steps = {s["step"]: s for s in out["steps"]}
         self.assertEqual((steps["pro"]["text"], steps["pro"].get("chosen"), steps["asr"].get("chosen")), ("导出", None, True))
+
+    def only_the_speech_model_hears(self, check):  # T938
+        def asr(audio, vocab, model=None):
+            return check() if model == tr.ASR_CHECK_MODEL else "made up"
+        with mock.patch.object(tr, "voice_asr", asr):
+            return self.heard(lambda audio, prompt, model=None: "", tidy=False)
+
+    def test_words_only_the_speech_model_heard_and_the_check_did_not_are_nobody_speaking(self):
+        out = self.only_the_speech_model_hears(lambda: "")
+        self.assertEqual((out["tr"], [s["step"] for s in out["steps"]]), ("", ["pro", "asr", "asr_check"]))
+
+    def test_words_the_strong_model_missed_are_kept_when_the_check_heard_them_too(self):
+        out = self.only_the_speech_model_hears(lambda: "Hey.")
+        self.assertEqual((out["tr"], out["tr_by"]), ("Hey.", "asr"))
+        self.assertEqual([s["step"] for s in out["steps"] if s.get("chosen")], ["asr_check"])
+
+    def test_a_check_that_fails_loses_no_words(self):
+        def busy():
+            raise Refused("HTTP 429")
+        out = self.only_the_speech_model_hears(busy)
+        self.assertEqual((out["tr"], [s["step"] for s in out["steps"] if s.get("chosen")]), ("made up", ["asr"]))
+
+    def test_chinese_words_get_chinese_marks(self):
+        self.assertEqual(tr.full_width("这个适合吗? 是吧, 用 API 。Keep it, ok?"), "这个适合吗？是吧，用 API。Keep it, ok?")
 
     def test_a_rumble_louder_than_the_speech_is_taken_out_of_what_the_models_hear(self):  # T883
         heard = []

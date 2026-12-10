@@ -52,7 +52,7 @@ export const steps = (said: string, tidied: string, asr: string, failed = false)
   failed
     ? { step: 'pro', model: 'gemini-3.1-pro-preview', error: 'the strong model timed out after 10 s', secs: 10 }
     : { step: 'pro', model: 'gemini-3.1-pro-preview', text: said, secs: 3.8, chosen: true },
-  { step: 'asr', model: 'gemini-3.5-transcribe', text: asr, secs: 2.1, ...(failed ? { chosen: true } : {}) },
+  { step: 'asr', model: 'gemini-transcribe-1', text: asr, secs: 2.1, ...(failed ? { chosen: true } : {}) },
   { step: 'tidy', model: 'gemini-3.5-flash', text: tidied, secs: 1.7, chosen: true },
 ]
 

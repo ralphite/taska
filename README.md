@@ -304,7 +304,8 @@ Taska is designed for the phone first. Open it in your phone's browser and add i
 | `GEMINI_API_KEY` | Turns on the organizer and voice transcription; a key saved in Settings › Organizer is used first |
 | `TASKA_ORGANIZER_MODELS` | The organizer asks these Gemini models at once and takes the first good answer (default `gemini-3.1-pro-preview,gemini-3.8-flash`) |
 | `TASKA_MODEL` | The Gemini model for Taska's other requests (default `gemini-flash-latest`) |
-| `TASKA_VOICE_MODEL`, `TASKA_ASR_MODEL` | The two transcription models (default `gemini-3.5-flash` and `gemini-3.5-transcribe`) |
+| `TASKA_VOICE_MODEL`, `TASKA_ASR_MODEL` | The two transcription models (default `gemini-3.5-flash` and `gemini-transcribe-1`) |
+| `TASKA_ASR_CHECK_MODEL` | Asked whether anyone spoke when only the speech model heard words (default `gemini-3.5-transcribe`) |
 | `TASKA_PRO_MODEL` | The strong model that also hears a phone's voice-processed notes (default `gemini-3.1-pro-preview`; needs macOS `afconvert` to tell such notes) |
 | `TASKA_VOTERS`, `TASKA_VOTE_WAIT`, `TASKA_VOTE_MODELS` | Where the two transcripts disagree on what was said, how many reviewers are asked (default 5; 3 after a recent rate limit; the first 3 answers count), how long they are waited for (default 25 s), and their models in turn (default the strong model) |
 

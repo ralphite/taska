@@ -67,7 +67,11 @@ class Hearing:
 # model hears the note too and its words win (D121, 11-06: a try with no answer in 30 s fails and it is asked again); tidying
 # and pieces use gemini-3.5-flash (tidying: median 1.7 s against 45 s, judged 4.04 against 4.29).
 VOICE_MODEL = os.environ.get("TASKA_VOICE_MODEL", "gemini-3.5-flash")
-ASR_MODEL = os.environ.get("TASKA_ASR_MODEL", "gemini-3.5-transcribe")
+# T938 (Yadong, r1569): Transcribe 1 in place of 3.5 Transcribe (41 real notes: as fast, 4.9% of its words not the final
+# ones against 5.9%). It wrote words on one of 8 notes where nobody spoke, and 3.5 on none, so 3.5 is asked when only
+# Transcribe 1 heard anyone.
+ASR_MODEL = os.environ.get("TASKA_ASR_MODEL", "gemini-transcribe-1")
+ASR_CHECK_MODEL = os.environ.get("TASKA_ASR_CHECK_MODEL", "gemini-3.5-transcribe")
 PRO_MODEL = os.environ.get("TASKA_PRO_MODEL", "gemini-3.1-pro-preview")
 # T783 (Yadong, r1336): the strong model is gemini-4-hydrogen thinking deeply, and a try it failed goes to 3.1 Pro
 # (D135 round 2, 60 notes judged blind: as good as the final words, notes with a meaning changed 4 against 10, no
@@ -121,14 +125,20 @@ def voice_main(audio: Dict[str, Any], prompt: str, model: Optional[str] = None) 
     raise Refused("Gemini refused it")
 
 
-def voice_asr(audio: Dict[str, Any], vocab: List[str]) -> str:
+def full_width(text: str) -> str:
+    """Chinese words with the marks Chinese is written with: Transcribe 1 writes "适合吗? 是吧, " and "API 。" (T938)."""
+    text = re.sub(r"(?<=[\u4e00-\u9fff])\s*([,?!;])\s*", lambda m: "，？！；"[",?!;".index(m.group(1))], text)
+    return re.sub(r"\s+(?=[，。？！；、])", "", text).strip()
+
+
+def voice_asr(audio: Dict[str, Any], vocab: List[str], model: Optional[str] = None) -> str:
     """The second opinion: the dedicated speech-to-text model, with the project's words. "" = nobody spoke."""
     body = {"contents": [{"role": "user", "parts": [audio]}], "generationConfig": {"audioTranscriptionConfig": {
         "mode": "VERBATIM", "languageCodes": ["cmn-Hans-CN", "en-US"], "customVocabulary": vocab}}}
-    text, why = words_of(generate(ASR_MODEL, body))
+    text, why = words_of(generate(model or ASR_MODEL, body))
     if why:
         raise Refused(f"the speech model refused it ({why})")
-    return text
+    return full_width(text)
 
 
 def together(*fns: Callable[[], Any], wait: float = 360) -> List[Tuple[Any, Optional[BaseException]]]:
@@ -411,6 +421,15 @@ def transcribe(h: Hearing, data: bytes, mime: str, scope: Optional[int], path: O
         out["main_error"] = str(err)
     if alt_err:
         out["asr_error"] = str(alt_err)
+    checked = False
+    if err is None and alt_err is None and alt and (not tr or echoed(tr, titles)):
+        # T938: only the speech model heard anyone. It may have made the words up, or the strong model missed them (it
+        # did on 2 of 838 notes): the model that made none up settles it; it not answering, the words stay
+        try:
+            alt = ran(steps, "asr_check", ASR_CHECK_MODEL, lambda: capped(lambda: voice_asr(audio, vocab, ASR_CHECK_MODEL), VOICE_CAP, "the speech model, checking"))()
+            checked = bool(alt)
+        except Exception as ex:
+            out["check_error"] = str(ex)
     if alt_err is None and not alt:  # the speech model heard nobody: what the other wrote was made up (T092)
         times["total"] = round(time.time() - t0, 1)
         return out
@@ -446,7 +465,7 @@ def transcribe(h: Hearing, data: bytes, mime: str, scope: Optional[int], path: O
             out["tr_by"], alt, tr = "pieces", tr, pieced
         times["total"] = round(time.time() - t0, 1)
     again = "_loud" if out.get("louder") else ""
-    chose(steps, {"pro": "pro" + again, "asr": "asr" + again}.get(out["tr_by"], out["tr_by"]))
+    chose(steps, {"pro": "pro" + again, "asr": "asr_check" if checked else "asr" + again}.get(out["tr_by"], out["tr_by"]))
     for c in fixes:  # what the user fixed once stays fixed (T144)
         if c.get("wrong"):
             tr, alt = tr.replace(c["wrong"], c["right"]), alt.replace(c["wrong"], c["right"])

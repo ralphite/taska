@@ -24,6 +24,7 @@ const STEP_NAME: Record<string, string> = {
   asr: 'Speech model',
   pro_loud: 'Strong model, louder',
   asr_loud: 'Speech model, louder',
+  asr_check: 'Speech model, check',
   pieces: 'Piece by piece',
   vote: 'Reviewers voted',
   said: 'Word for word',
