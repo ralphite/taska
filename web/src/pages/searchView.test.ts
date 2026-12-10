@@ -42,3 +42,11 @@ describe('Recent, a project not loaded', () => {
     expect([f.task?.code, f.task?.pri]).toEqual(['T021', 'P1'])
   })
 })
+
+describe("the phone search's Recent", () => {
+  it('draws a task that came without its number instead of breaking the page (T936)', () => {
+    const recent = [{ project: 'elsewhere', kind: 'tasks', code: 'T07', title: 'no number' }] as unknown as SearchPlace['recent']
+    const v = searchView(now({ phase: 'ready', words: '', answer: null }), { ...place, recent })
+    expect(v.recent?.[0]?.rows.length).toBe(1)
+  })
+})

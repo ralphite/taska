@@ -76,7 +76,7 @@ export function rowLook(it: Task, w: DrawWith): RowLook {
     selected: w.selected.has(it.n),
     words: w.words,
     desk: w.desk,
-    ...(drag.n === it.n ? { drag: 'dragging' as const } : drag.at?.n === it.n && drag.at.how !== 'out' ? { drag: drag.at.how } : {}),
+    ...(drag.n === it.n ? { drag: 'dragging' as const } : drag.at != null && drag.at.n === it.n && drag.at.how !== 'out' ? { drag: drag.at.how } : {}),
   }
 }
 

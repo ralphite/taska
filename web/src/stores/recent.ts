@@ -23,6 +23,9 @@ export interface Visit {
 
 const KEY = 'taska.recent'
 const MOST = 12
+/** a visit the page can draw: a task's has its number, a document's its number (T936: one kept without its task's number
+ * broke the phone's Home, every time it opened) */
+const whole = (v: Visit) => !!v && typeof v.project === 'string' && (v.kind === 'docs' ? typeof v.d === 'number' : v.kind === 'tasks' && typeof v.n === 'number')
 const same = (a: Visit, b: Visit) => a.project === b.project && a.kind === b.kind && (a.kind === 'docs' ? a.d === b.d : a.n === b.n)
 
 export interface RecentState {
@@ -34,8 +37,9 @@ export type RecentStore = StoreApi<RecentState>
 
 export function createRecentStore(kv: KeyValueStore): RecentStore {
   return createStore<RecentState>()((set, get) => ({
-    list: kv.getJson<Visit[]>(KEY) ?? [],
+    list: (kv.getJson<Visit[]>(KEY) ?? []).filter(whole),
     saw: (v) => {
+      if (!whole(v)) return
       const was = get().list
       if (was[0] && same(was[0], v) && was[0].title === v.title && was[0].status === v.status && was[0].pri === v.pri) return
       const list = [v, ...was.filter((x) => !same(x, v))].slice(0, MOST)
