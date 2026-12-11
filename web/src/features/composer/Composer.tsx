@@ -145,7 +145,8 @@ function insertedAt(was: string, now: string): number | null {
   return now.endsWith(was.slice(a)) ? a : null
 }
 
-/** The words while they are said: where the box's own words are, the last of them in sight. */
+/** The words while they are said: where the box's own words are, the last of them in sight. On the New input page,
+ * under the buttons, which stay where they were (a second press where it started sends it: r245). */
 function SaidSoFar({ text }: { text: string }) {
   const el = useRef<HTMLParagraphElement>(null)
   useLayoutEffect(() => {
@@ -155,7 +156,7 @@ function SaidSoFar({ text }: { text: string }) {
     p.toggleAttribute('data-more', p.scrollTop > 2)
   }, [text])
   return (
-    <p ref={el} className="m-0 mt-3 max-h-48 overflow-y-auto px-4 text-[16px] leading-6 break-words whitespace-pre-wrap roomy:text-[15px] data-more:mask-t-from-[calc(100%-1.5rem)] lg:scrollbar-thin lg:group-data-[compose]/app:order-first">
+    <p ref={el} className="m-0 mt-3 max-h-48 overflow-y-auto px-4 text-[16px] leading-6 break-words whitespace-pre-wrap roomy:text-[15px] data-more:mask-t-from-[calc(100%-1.5rem)] lg:scrollbar-thin">
       {text}
     </p>
   )

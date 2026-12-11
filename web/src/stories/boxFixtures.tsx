@@ -162,7 +162,7 @@ function LiveBox({ h, desk, extra }: { h: Here; desk: boolean; extra: Partial<Co
         doubts={doubts}
         words={words}
         rec={recShown}
-        said={rec ? saidAfter(text, h.said ?? '') : ''}
+        said={rec && h.said ? saidAfter(text, h.said) : ''}
         on={{
           text: setText,
           send: () => {
