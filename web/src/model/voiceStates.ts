@@ -138,6 +138,8 @@ export interface VoiceStep {
 }
 
 const UPLOAD_FAILED = 'Recording upload failed'
+const NO_WORDS = 'No words heard. Audio is ready to send'
+const NO_WORDS_SENT = 'No words heard. Audio sent as is'
 const each = (from: readonly VoiceState[], on: VoiceEvent, to: VoiceState, toast?: string): VoiceStep[] => from.map((f) => ({ from: f, on, to, ...(toast ? { toast } : {}) }))
 const BEFORE_SEND = ['recording', 'uploading', 'transcribing', 'fastWords', 'words', 'noWords', 'wordsFailed'] as const
 const SETTLED = ['created', 'added', 'forAgent', 'handled'] as const
@@ -149,17 +151,24 @@ const READ = ['organizing', 'forAgent'] as const
 export const VOICE_STEPS: readonly VoiceStep[] = [
   { from: null, on: 'record', to: 'recording' },
   { from: 'recording', on: 'stop', to: 'uploading' },
+  { from: 'recording', on: 'stop', to: 'fastWords' }, // its words came as it was spoken (T938): it goes up behind them
   { from: 'recording', on: 'cancel', to: 'cancelled' },
   { from: 'uploading', on: 'uploaded', to: 'transcribing' },
   { from: 'uploading', on: 'uploadOffline', to: 'uploading' },
   { from: 'uploading', on: 'uploadRefused', to: 'uploadFailed', toast: UPLOAD_FAILED },
   { from: 'transcribing', on: 'fast', to: 'fastWords' },
   { from: 'transcribing', on: 'strong', to: 'words' },
-  { from: 'transcribing', on: 'nothing', to: 'noWords', toast: 'No words heard. Audio is ready to send' },
+  { from: 'transcribing', on: 'nothing', to: 'noWords', toast: NO_WORDS },
   { from: 'transcribing', on: 'failed', to: 'wordsFailed', toast: 'Transcription failed. Audio is ready to send' },
   // the strong words take the fast ones' place, with what may be misheard in them (T724: kept, to check)
   { from: 'fastWords', on: 'strong', to: 'words', toast: 'More complete transcription added' },
   { from: 'fastWords', on: 'fastKept', to: 'words' },
+  // the first words were made up: they are taken out
+  { from: 'fastWords', on: 'nothing', to: 'noWords', toast: NO_WORDS },
+  { from: 'fastWords', on: 'uploaded', to: 'fastWords' },
+  { from: 'fastWords', on: 'uploadOffline', to: 'fastWords' },
+  { from: 'fastWords', on: 'uploadRefused', to: 'uploadFailed', toast: UPLOAD_FAILED },
+  { from: 'fastWords', on: 'fast', to: 'fastWords' },
   // sent at any time, also before its words are in (they come after: sentTranscribing, sentFastWords)
   ...each(BEFORE_SEND, 'send', 'sending'),
   { from: 'cancelled', on: 'send', to: 'sending' },
@@ -177,7 +186,7 @@ export const VOICE_STEPS: readonly VoiceStep[] = [
   { from: 'sentTranscribing', on: 'fast', to: 'sentFastWords' },
   ...HEARING.flatMap((from) => READ.map((to): VoiceStep => ({ from, on: 'strong', to }))),
   ...READ.map((to): VoiceStep => ({ from: 'sentFastWords', on: 'fastKept', to })),
-  ...READ.map((to): VoiceStep => ({ from: 'sentTranscribing', on: 'nothing', to, toast: 'No words heard. Audio sent as is' })),
+  ...HEARING.flatMap((from) => READ.map((to): VoiceStep => ({ from, on: 'nothing', to, toast: NO_WORDS_SENT }))),
   ...READ.map((to): VoiceStep => ({ from: 'sentTranscribing', on: 'failed', to, toast: 'Transcription failed. Audio sent as is' })),
   { from: 'organizing', on: 'created', to: 'created' },
   { from: 'organizing', on: 'added', to: 'added' },
@@ -222,6 +231,8 @@ export interface NoteFields extends UpFields {
 
 /** A note just stopped: going up, its words still to come. */
 export const NOTE_STOPPED = { uploading: true, transcript: 'wait' } as const satisfies NoteFields
+/** A note just stopped whose words came as it was spoken (T938): going up behind them. */
+export const NOTE_STOPPED_SAID = { uploading: true, transcript: 'fast' } as const satisfies NoteFields
 
 const HEARD_STATE: Record<Transcript, VoiceState> = { wait: 'transcribing', fast: 'fastWords', done: 'words', none: 'noWords', failed: 'wordsFailed' }
 
@@ -230,7 +241,7 @@ export function noteState(f: NoteFields): VoiceState {
   // going up or refused, as any file (model/fileStates); up, where its words are
   const up = fileState(f)
   if (up === 'failed') return 'uploadFailed'
-  if (up === 'uploading') return 'uploading'
+  if (up === 'uploading') return f.transcript === 'fast' ? 'fastWords' : 'uploading' // its words came as it was spoken (T938)
   return HEARD_STATE[f.transcript ?? 'wait']
 }
 
@@ -294,8 +305,10 @@ export function heardEvent(a: Pick<WordsAnswer, 'state' | 'more' | 'tr'>): Voice
 export const keptTranscript = (f: NoteFields & { tr?: string }): { tr: string | null; tr_error: string } =>
   f.transcript === 'wait' || f.transcript === undefined ? { tr: null, tr_error: '' } : { tr: f.tr || '', tr_error: f.transcript === 'failed' ? 'failed' : '' }
 
-/** A kept note's words as they were kept, read back. */
-export const fromKept = (r: { tr: string | null; tr_error: string }): Transcript => (r.tr == null && !r.tr_error ? 'wait' : r.tr_error ? 'failed' : r.tr ? 'done' : 'none')
+/** A kept note's words as they were kept, read back (one with words that is not up yet: those that came as it was
+ * spoken). */
+export const fromKept = (r: { tr: string | null; tr_error: string; f?: string | null }): Transcript =>
+  r.tr == null && !r.tr_error ? 'wait' : r.tr_error ? 'failed' : r.tr ? (r.f === null ? 'fast' : 'done') : 'none'
 
 // ---------------------------------------------------------------- once Taska has it (its record is the truth)
 

@@ -258,6 +258,7 @@ def record(base: str) -> Dict[str, Any]:
     # its final words, so the answer's shape never depends on whether the first words came early (T735: `more` is
     # sent only while a note is worked out)
     out["words"] = c.json(p + f"words?f={voice['f']}&more=1", b"")
+    out["liveWords"] = c.json(p + "live-words?scope=B1", b"")  # T938: no key here, so no way in
     picture = c.json(p + "file?name=shot.png", PNG, "image/png")
     shot = c.json(p + "file?name=shot2.png", PNG, "image/png")
     logo = c.json(p + "file?name=logo.png", PNG, "image/png")

@@ -48,8 +48,13 @@ export const SAMPLES = {
    }
   ]
  },
+ "liveWords": {
+  "url": "",
+  "setup": {},
+  "fixes": []
+ },
  "view": {
-  "cursor": "1a1b1cd8bc1.41.57.2",
+  "cursor": "1a1b1cd8b0d.41.57.2.c12c5345",
   "full": true,
   "tasks": [
    {
@@ -202,7 +207,7 @@ export const SAMPLES = {
      "t": "2026-11-06T09:00:00-08:00"
     },
     "readBy": {
-     "claude-code": 1793984400396
+     "claude-code": 1793984400201
     }
    },
    {
@@ -1001,17 +1006,17 @@ export const SAMPLES = {
    "agents": [
     {
      "name": "claude-code",
-     "t": 1793984400430,
+     "t": 1793984400235,
      "waiting": false,
      "session": "sample",
      "sessions": [
       {
        "name": "sample",
-       "t": 1793984400430
+       "t": 1793984400235
       },
       {
        "name": "helper",
-       "t": 1793984400328,
+       "t": 1793984400148,
        "sid": "aaaaaaaa-1111-2222-3333-444444444444",
        "on": {
         "n": 3,
@@ -1097,24 +1102,24 @@ export const SAMPLES = {
    ],
    "phone": false,
    "base": "http://127.0.0.1:7340/p/shop",
-   "key": "peah-brgd",
+   "key": "32sa-7ygs",
    "remote": "",
    "lan": "",
-   "filesCap": "35e79f51eca463747c7c81fa"
+   "filesCap": "206dd9e3c8005848c6ef7021"
   },
   "server": {
-   "page": "da39a3ee5e",
+   "page": "index-C-BztySs.js",
    "update": false,
-   "dev": false
+   "dev": true
   }
  },
  "changes": {
-  "cursor": "1a1b1cd8bc1.41.57.2",
+  "cursor": "1a1b1cd8b0d.41.57.2.c12c5345",
   "same": true,
   "server": {
-   "page": "da39a3ee5e",
+   "page": "index-C-BztySs.js",
    "update": false,
-   "dev": false
+   "dev": true
   }
  },
  "commands": {
@@ -1123,7 +1128,7 @@ export const SAMPLES = {
    "ok T01 pri=P0"
   ],
   "changes": {
-   "cursor": "1a1b1cd8bc1.42.58.2",
+   "cursor": "1a1b1cd8b0d.42.58.2.c12c5345",
    "full": false,
    "tasks": [
     {
@@ -1276,7 +1281,7 @@ export const SAMPLES = {
       "t": "2026-11-06T09:00:00-08:00"
      },
      "readBy": {
-      "claude-code": 1793984400396
+      "claude-code": 1793984400201
      }
     }
    ],
@@ -1307,17 +1312,17 @@ export const SAMPLES = {
     "agents": [
      {
       "name": "claude-code",
-      "t": 1793984400430,
+      "t": 1793984400235,
       "waiting": false,
       "session": "sample",
       "sessions": [
        {
         "name": "sample",
-        "t": 1793984400430
+        "t": 1793984400235
        },
        {
         "name": "helper",
-        "t": 1793984400328,
+        "t": 1793984400148,
         "sid": "aaaaaaaa-1111-2222-3333-444444444444",
         "on": {
          "n": 3,
@@ -1414,15 +1419,15 @@ export const SAMPLES = {
     ],
     "phone": false,
     "base": "http://127.0.0.1:7340/p/shop",
-    "key": "peah-brgd",
+    "key": "32sa-7ygs",
     "remote": "",
     "lan": "",
-    "filesCap": "35e79f51eca463747c7c81fa"
+    "filesCap": "206dd9e3c8005848c6ef7021"
    },
    "server": {
-    "page": "da39a3ee5e",
+    "page": "index-C-BztySs.js",
     "update": false,
-    "dev": false
+    "dev": true
    }
   }
  },
@@ -2168,14 +2173,14 @@ export const SAMPLES = {
  },
  "newSharedRules": {
   "ok": true,
-  "slug": "~f4gba",
+  "slug": "~m9hg9",
   "name": "Coding"
  },
  "sharedRules": [
   {
-   "slug": "~wnncp",
+   "slug": "~hjhun",
    "name": "/bug",
-   "md": "\u67e5\u539f\u56e0\u3001\u4fee\u597d\uff0c\u5728\u771f\u5b9e\u9875\u9762\u4e0a\u9a8c\u8bc1\u540e\u518d\u62a5\u3002\n\n- \u7528\u6237\u7528 /bug \u65f6\u662f\u5728\u62a5\u4e00\u4e2a\u574f\u4e86\u7684\u5730\u65b9\uff1a\u627e\u5230\u539f\u56e0\u5e76\u4fee\u597d\uff0c\u4e0d\u7528\u5148\u95ee\u3002\n- \u5148\u590d\u73b0\uff0c\u627e\u5230\u6839\u672c\u539f\u56e0\uff1b\u540c\u6837\u505a\u6cd5\u7684\u5730\u65b9\u4e00\u8d77\u67e5\u3001\u4e00\u8d77\u6539\uff0c\u5b8c\u6210\u65f6\u8bf4\u67e5\u4e86\u54ea\u4e9b\u3002\n- \u52a0\u80fd\u9501\u4f4f\u8fd9\u4e2a\u95ee\u9898\u7684\u6d4b\u8bd5\uff0c\u8dd1\u68c0\u67e5\u540e\u4e0a\u7ebf\u3002\n- \u5728\u7ebf\u4e0a\u670d\u52a1\u548c\u73b0\u6709\u6570\u636e\u4e0a\u786e\u8ba4\u786e\u5b9e\u597d\u4e86\u624d\u62a5\u5b8c\u6210\uff1b\u6d4f\u89c8\u5668\u6d4b\u8bd5\u6309\u9879\u76ee\u89c4\u5219\u4ea4\u7ed9\u6d4b\u8bd5\u5b50\u4f1a\u8bdd\u3002\n- \u62a5\u544a\u5199\uff1a\u539f\u56e0\u3001\u6539\u4e86\u4ec0\u4e48\u3001\u600e\u4e48\u9a8c\u8bc1\u7684\u3001\u8fd8\u6709\u54ea\u4e9b\u6ca1\u9a8c\u8bc1\u3002\n- \u4fee\u6cd5\u9700\u8981\u771f\u7684\u8bbe\u8ba1\u9009\u62e9\u65f6\uff0c\u624d\u505c\u4e0b\u6765\u95ee\u3002\n- \u6574\u7406\u5668\uff1a/bug \u7684\u8f93\u5165\u5efa\u6210\u5e26 #bug \u6807\u7b7e\u7684\u4efb\u52a1\uff0c\u6216\u5f52\u5230\u5df2\u6709\u7684\u540c\u4e00\u4e2a\u95ee\u9898\u4e0a\u3002",
+   "md": "Find the cause, fix it, and verify it on the real page before reporting.\n\n- When the user uses /bug, they are reporting something broken: find the cause and fix it without asking first.\n- Reproduce it first and find the root cause; check and fix the other places built the same way, and say which ones you checked when done.\n- Add a test that locks the problem in, run the checks, then ship.\n- Report done only after confirming the fix on the live service with the existing data; hand browser testing to a test sub-session as the project rules say.\n- Report: the cause, what changed, how it was verified, and what is not verified yet.\n- Stop and ask only when the fix needs a real design choice.\n- Organizer: turn a /bug input into a task tagged #bug, or file it under an existing task for the same problem.",
    "parts": [],
    "v": 1,
    "by": "taska",
@@ -2183,9 +2188,9 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~qry86",
+   "slug": "~6b584",
    "name": "/doc",
-   "md": "\u7ed3\u679c\u5199\u6210\u6587\u6863\uff0c\u6d88\u606f\u91cc\u53ea\u653e\u94fe\u63a5\u3002\n\n- \u7528\u6237\u7528 /doc \u65f6\uff0c\u628a\u56de\u7b54\u6216\u6210\u679c\u5199\u8fdb Taska \u6587\u6863\uff1a\u6709\u76f8\u5173\u7684\u90a3\u4efd\u5c31\u66f4\u65b0\uff0c\u6ca1\u6709\u5c31\u65b0\u5efa\u3002\n- \u4efb\u52a1\u7684\u6d88\u606f\u91cc\u53ea\u653e\u4e00\u4e24\u53e5\u7ed3\u8bba\u548c\u6587\u6863\u94fe\u63a5\uff0c\u4e0d\u628a\u5168\u6587\u8d34\u8fdb\u6d88\u606f\u3002\n- \u6587\u6863\u6709\u6807\u9898\u548c\u5c0f\u8282\uff0c\u76f4\u63a5\u5199\u7ed3\u8bba\u548c\u5185\u5bb9\uff0c\u4e0d\u5199\u8fc7\u7a0b\u3002\n- \u548c\u522b\u7684\u8bf4\u6cd5\u4e00\u8d77\u7528\u65f6\uff08\u6bd4\u5982\u201c/doc \u7814\u7a76\u4e00\u4e0b\u2026\u2026\u201d\uff09\uff0c\u7167\u90a3\u4e2a\u8981\u6c42\u505a\uff0c\u7ed3\u679c\u653e\u8fdb\u6587\u6863\u3002\n- \u6574\u7406\u5668\uff1a/doc \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4ea4\u7ed9 agent \u65f6\u5199\u660e\u7ed3\u679c\u8981\u653e\u8fdb\u6587\u6863\u3002",
+   "md": "Write the result as a document; the message only links to it.\n\n- When the user uses /doc, put the answer or result in a Taska document: update the related one if there is one, otherwise create one.\n- The task's message holds only a sentence or two of conclusion and the document link, never the full text.\n- The document has a title and sections and states the conclusions and content directly, not the process.\n- Used together with another request (for example \"/doc look into ...\"), do what that asks and put the result in the document.\n- Organizer: file a /doc input under the related task (create one if there is none) and tell the agent the result goes in a document.",
    "parts": [],
    "v": 1,
    "by": "taska",
@@ -2193,9 +2198,9 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~wpsru",
+   "slug": "~p4vxd",
    "name": "/plan",
-   "md": "\u5148\u51fa\u65b9\u6848\uff0c\u4f60\u5b9a\u4e86\u518d\u52a8\u624b\u3002\n\n- \u7528\u6237\u7528 /plan \u65f6\uff0c\u5148\u53ea\u5199\u65b9\u6848\uff1a\u4e0d\u6539\u4ee3\u7801\u3001\u4e0d\u6539\u6570\u636e\u3001\u4e0d\u4e0a\u7ebf\u3002\n- \u65b9\u6848\u7528\u4e2d\u6587\u3001\u8bb2\u9ad8\u5c42\uff1a\u76ee\u6807\u3001\u505a\u6cd5\uff08\u4ea7\u54c1\u8bbe\u8ba1\u3001\u67b6\u6784\u3001\u5173\u952e\u9009\u62e9\u548c\u7406\u7531\uff09\u3001\u600e\u6837\u7b97\u505a\u5b8c\u3002\u7ec6\u8282\u7559\u5230\u5b9e\u73b0\u65f6\u81ea\u5df1\u5b9a\u3002\n- \u8981\u7528\u6237\u5b9a\u7684\u53ea\u5217\u771f\u6b63\u7684\u9009\u62e9\uff0c\u7528 ask\uff0c\u6bcf\u4e2a\u9009\u9879\u5199\u6e05\u695a\u8c01\u505a\u3001\u505a\u4ec0\u4e48\uff1b\u80fd\u81ea\u5df1\u5b9a\u7684\u76f4\u63a5\u5b9a\uff0c\u5728\u65b9\u6848\u91cc\u5199\u660e\u3002\n- \u65b9\u6848\u5341\u884c\u5199\u4e0d\u5b8c\u5c31\u5199\u6210\u6587\u6863\uff0c\u4efb\u52a1\u91cc\u653e\u7ed3\u8bba\u548c\u94fe\u63a5\u3002\n- \u7528\u6237\u5b9a\u4e86\u4e4b\u540e\u7167\u5b9a\u7684\u505a\uff0c\u4e0d\u518d\u53e6\u95ee\u7ec6\u8282\u3002\n- \u6574\u7406\u5668\uff1a/plan \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4f5c\u4e3a\u201c\u5148\u51fa\u65b9\u6848\u201d\u7684\u8bf7\u6c42\u4ea4\u7ed9 agent\u3002",
+   "md": "Plan first; build once the user decides.\n\n- When the user uses /plan, write only the plan first: no code changes, no data changes, no shipping.\n- Keep the plan high level, in the user's language: the goal, the approach (product design, architecture, key choices and why) and what counts as done. Leave details to decide during implementation.\n- List only the real choices for the user, as an ask, with each option saying who does what; decide what you can yourself and say so in the plan.\n- If the plan does not fit in ten lines, write it as a document and put the conclusion and link in the task.\n- Once the user decides, build what was decided without asking about details again.\n- Organizer: file a /plan input under the related task (create one if there is none) and hand it to the agent as a \"plan first\" request.",
    "parts": [],
    "v": 1,
    "by": "taska",
@@ -2203,9 +2208,9 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~cpq3r",
+   "slug": "~q8r25",
    "name": "/proto",
-   "md": "\u5148\u5728 Storybook \u505a\u4e2a\u80fd\u70b9\u7684\u539f\u578b\u7ed9\u4f60\u770b\uff0c\u4f60\u9009\u597d\u518d\u505a\u3002\n\n- \u7528\u6237\u7528 /proto \u65f6\uff0c\u5148\u5728 Storybook \u91cc\u505a\u539f\u578b\uff1a\u7528\u4ea7\u54c1\u5df2\u6709\u7684\u7ec4\u4ef6\u548c\u9875\u9762\u62fc\uff0c\u6570\u636e\u548c\u771f\u5b9e\u7684\u4e00\u6837\uff1b\u4e0d\u6539\u4ea7\u54c1\u884c\u4e3a\u3001\u4e0d\u4e0a\u7ebf\u3002\n- \u53ea\u6539\u88ab\u8981\u6c42\u7684\u90a3\u4e00\u5757\uff0c\u5176\u4f59\u548c\u73b0\u5728\u4e00\u6a21\u4e00\u6837\u3002\u5148\u653e\u6b63\u5e38\u6d41\u7a0b\uff0c\u518d\u653e\u5176\u4ed6\u5173\u952e\u72b6\u6001\uff1b\u7535\u8111\u548c\u624b\u673a\u90fd\u8981\u80fd\u770b\u3002\n- \u6709\u51e0\u79cd\u505a\u6cd5\u65f6\u6bcf\u79cd\u4e00\u4e2a\u6545\u4e8b\uff0c\u53ea\u5728\u771f\u6b63\u7684\u53d6\u820d\u4e0a\u4e0d\u540c\uff0c\u6bcf\u79cd\u90fd\u662f\u80fd\u60f3\u5230\u7684\u6700\u597d\u505a\u6cd5\u3002\n- \u5728\u4efb\u52a1\u91cc\u653e Storybook \u94fe\u63a5\u548c\u622a\u56fe\uff0c\u7528 ask \u95ee\u80fd\u4e0d\u80fd\u8fd9\u6837\u505a\uff1b\u7528\u6237\u9009\u597d\u540e\u518d\u6539\u6210\u771f\u7684\u5b9e\u73b0\u5e76\u4e0a\u7ebf\u3002\n- \u6574\u7406\u5668\uff1a/proto \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4f5c\u4e3a\u201c\u5148\u505a\u539f\u578b\u201d\u7684\u8bf7\u6c42\u4ea4\u7ed9 agent\u3002",
+   "md": "Build a clickable prototype to show first; build it for real once the user picks.\n\n- When the user uses /proto, build a prototype first (in Storybook, if the project has one): compose it from the product's existing components and pages, with data like the real data; do not change product behavior and do not ship.\n- Change only the part asked for and keep everything else exactly as it is now. Show the normal flow first, then the other key states; it must work on both desktop and phone.\n- When there are several ways to do it, make one story each, differing only in the real trade-offs, each the best version of that way you can think of.\n- Put the prototype link and screenshots in the task and ask whether to go ahead; once the user picks, turn it into the real implementation and ship it.\n- Organizer: file a /proto input under the related task (create one if there is none) and hand it to the agent as a \"prototype first\" request.",
    "parts": [],
    "v": 1,
    "by": "taska",
@@ -2213,9 +2218,9 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~pbtpp",
+   "slug": "~ymrvy",
    "name": "/qa",
-   "md": "\u56de\u7b54\u95ee\u9898\uff0c\u53ea\u7b54\u4e0d\u505a\u3002\n\n- \u7528\u6237\u7528 /qa \u65f6\u662f\u5728\u95ee\u95ee\u9898\uff0c\u4e0d\u662f\u5728\u4e0b\u6307\u4ee4\uff1a\u53ea\u56de\u7b54\u3002\u4e0d\u6539\u4ee3\u7801\u3001\u4e0d\u6539\u6587\u6863\u3001\u4e0d\u6539\u52a8\u4efb\u52a1\uff08\u95ee\u7684\u4e0d\u662f\u54ea\u4e2a\u5177\u4f53\u4efb\u52a1\u65f6\uff0c\u53ea\u5efa\u4e00\u4e2a\u653e\u56de\u7b54\u7684 task\uff09\uff0c\u4e5f\u4e0d\u628a\u95ee\u9898\u5f53\u6210\u8981\u505a\u7684\u4e8b\u3002\n- \u95ee\u7684\u662f\u67d0\u4e2a\u6587\u6863\u6216\u4efb\u52a1\u65f6\uff0c\u5148\u8bfb\u5b83\uff08\u6587\u6863\u5168\u6587\u3001\u4efb\u52a1\u7684\u8ba8\u8bba\u3001\u76f8\u5173\u4ee3\u7801\uff09\uff0c\u518d\u56de\u7b54\u3002\u7b54\u6848\u5199\u5728\u95ee\u7684\u5730\u65b9\uff1a\u5728\u4efb\u52a1\u4e0a\u7528 say\uff0c\u5728\u6587\u6863\u4e0a\u7528 reply\u3002\n- \u5148\u7ed9\u76f4\u63a5\u7684\u7ed3\u8bba\uff0c\u518d\u7ed9\u4f9d\u636e\uff1a\u5f15\u7528\u6587\u6863\u6bb5\u843d\u3001\u4ee3\u7801\u4f4d\u7f6e\u6216\u6570\u636e\u3002\u4e0d\u786e\u5b9a\u7684\u5c31\u8bf4\u4e0d\u786e\u5b9a\uff0c\u4e0d\u8981\u731c\u3002\n- \u4e00\u6b21\u95ee\u4e86\u51e0\u4e2a\u95ee\u9898\uff0c\u9010\u6761\u56de\u7b54\u3002\n- \u56de\u7b54\u65f6\u53d1\u73b0\u503c\u5f97\u505a\u7684\u4e8b\uff0c\u53ea\u5728\u6700\u540e\u63d0\u4e00\u53e5\uff0c\u4e0d\u81ea\u5df1\u53bb\u505a\uff0c\u7531\u7528\u6237\u51b3\u5b9a\u3002\n- \u6574\u7406\u5668\uff1a/qa \u95ee\u7684\u662f\u67d0\u4e2a\u4efb\u52a1\u6216\u6587\u6863\u65f6\uff0c\u5f52\u5230\u90a3\u91cc\u4f5c\u4e3a\u95ee\u9898\u4ea4\u7ed9 agent\uff1b\u95ee\u7684\u4e0d\u662f\u54ea\u4e2a\u5177\u4f53\u4efb\u52a1\u65f6\uff0c\u65b0\u5efa\u4e00\u4e2a task\uff08\u6807\u9898\u5c31\u662f\u95ee\u9898\uff09\uff0c\u5728\u90a3\u91cc\u56de\u7b54\u3002",
+   "md": "Answer the question; only answer, do nothing else.\n\n- When the user uses /qa, they are asking a question, not giving an instruction: only answer. Do not change code, documents or tasks (when the question is not about a specific task, only create a task to hold the answer), and do not treat the question as work to do.\n- When the question is about a document or task, read it first (the whole document, the task's discussion, the related code), then answer. Answer where it was asked: with say on a task, with reply on a document.\n- Give the direct conclusion first, then the evidence: quote the document passage, code location or data. Say so when you are not sure; do not guess.\n- When several questions are asked at once, answer each in turn.\n- If you notice something worth doing while answering, mention it briefly at the end and do not do it yourself; the user decides.\n- Organizer: when a /qa question is about a task or document, file it there as a question for the agent; when it is not about a specific task, create a task (its title is the question) and answer there.",
    "parts": [],
    "v": 1,
    "by": "taska",
@@ -2223,9 +2228,9 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~ew9cm",
+   "slug": "~bvh2q",
    "name": "/quick",
-   "md": "\u5c0f\u6539\u52a8\u76f4\u63a5\u6539\u5b8c\u4e0a\u7ebf\uff0c\u4e0d\u51fa\u65b9\u6848\u3001\u4e0d\u95ee\u3002\n\n- \u7528\u6237\u7528 /quick \u65f6\uff0c\u7167\u5b57\u9762\u610f\u601d\u76f4\u63a5\u505a\uff1a\u6539\u3001\u8dd1\u7c7b\u578b\u68c0\u67e5\u3001lint \u548c\u5355\u5143\u6d4b\u8bd5\u3001\u4e0a\u7ebf\uff0c\u7136\u540e\u62a5\u544a\u3002\n- \u4e0d\u51fa\u65b9\u6848\u3001\u4e0d\u53d1 ask\u3001\u4e0d\u8dd1\u91cd\u6d4b\u8bd5\u3002\n- \u53ea\u6539\u8bf4\u5230\u7684\u90a3\u4e00\u5904\uff0c\u522b\u5904\u4fdd\u6301\u4e0d\u53d8\u3002\n- \u505a\u7740\u53d1\u73b0\u5176\u5b9e\u4e0d\u5c0f\uff08\u8981\u771f\u7684\u8bbe\u8ba1\u9009\u62e9\u3001\u53ef\u80fd\u4e22\u6570\u636e\u3001\u52a8\u5230\u6838\u5fc3\u6d41\u7a0b\uff09\uff0c\u505c\u4e0b\u6765\u8bf4\u660e\u539f\u56e0\uff0c\u5f53\u666e\u901a\u4efb\u52a1\u5904\u7406\u3002\n- \u6574\u7406\u5668\uff1a/quick \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4ea4\u7ed9 agent \u76f4\u63a5\u505a\u3002",
+   "md": "Small change: make it and ship it, with no plan and no questions.\n\n- When the user uses /quick, do exactly what it says: make the change, run type checks, lint and unit tests, ship, then report.\n- No plan, no ask, no heavy tests.\n- Change only the place mentioned and keep everything else as it is.\n- If it turns out not to be small (it needs a real design choice, could lose data, or touches a core flow), stop, say why, and handle it as a normal task.\n- Organizer: file a /quick input under the related task (create one if there is none) and hand it to the agent to do directly.",
    "parts": [],
    "v": 1,
    "by": "taska",
@@ -2233,9 +2238,9 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~n2fjz",
+   "slug": "~rb829",
    "name": "/research",
-   "md": "\u591a\u4e2a\u6765\u6e90\u6df1\u5165\u7814\u7a76\uff0c\u5e26\u51fa\u5904\u3002\n\n- \u7528\u6237\u7528 /research \u65f6\u662f\u8981\u4e00\u4efd\u7814\u7a76\u7ed3\u8bba\uff1a\u4ece\u591a\u4e2a\u6765\u6e90\u67e5\uff0c\u4e0d\u6539\u4ee3\u7801\u3001\u4e0d\u6539\u6570\u636e\u3002\n- \u6765\u6e90\u591a\u3001\u8981\u6bd4\u8f83\u7684\uff08\u4ea7\u54c1\u5bf9\u6bd4\u3001\u4e00\u4e2a\u9886\u57df\u7684\u73b0\u72b6\u3001\u6587\u732e\uff09\u7528 ChatGPT \u6216 Gemini \u7684\u6df1\u5ea6\u7814\u7a76\uff1b\u4e5f\u81ea\u5df1\u67e5\u7f51\u9875\u548c\u672c\u5730\u8d44\u6599\u3002\n- \u6bcf\u4e2a\u7ed3\u8bba\u5e26\u51fa\u5904\u94fe\u63a5\uff1b\u5206\u6e05\u81ea\u5df1\u6838\u5b9e\u7684\u3001\u6765\u6e90\u8bf4\u7684\u548c\u63a8\u6d4b\u7684\u3002\n- \u7ed3\u679c\u5199\u6210\u6587\u6863\uff0c\u4efb\u52a1\u91cc\u653e\u7ed3\u8bba\u6458\u8981\u548c\u6587\u6863\u94fe\u63a5\u3002\n- \u4e0d\u82b1\u989d\u5916\u7684\u94b1\uff08credits\u3001\u4ed8\u8d39\u989d\u5ea6\uff09\u3002\n- \u6574\u7406\u5668\uff1a/research \u7684\u8f93\u5165\u5f52\u5230\u76f8\u5173\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4f5c\u4e3a\u7814\u7a76\u8bf7\u6c42\u4ea4\u7ed9 agent\u3002",
+   "md": "Research in depth across many sources, with citations.\n\n- When the user uses /research, they want a research conclusion: look across many sources, and do not change code or data.\n- For topics with many sources to compare (product comparisons, the state of a field, literature), use a deep research tool such as ChatGPT's or Gemini's; also search the web and local material yourself.\n- Give every conclusion a source link; keep apart what you verified yourself, what a source says, and what is inference.\n- Write the result as a document; put a summary of the conclusions and the document link in the task.\n- Do not spend extra money (credits, paid quota).\n- Organizer: file a /research input under the related task (create one if there is none) and hand it to the agent as a research request.",
    "parts": [],
    "v": 1,
    "by": "taska",
@@ -2243,9 +2248,9 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~aq2sm",
+   "slug": "~2567m",
    "name": "/why",
-   "md": "\u67e5\u6e05\u695a\u600e\u4e48\u56de\u4e8b\uff0c\u8bb2\u539f\u56e0\u3001\u63d0\u529e\u6cd5\uff0c\u4e0d\u6539\u4ee3\u7801\u3002\n\n- \u7528\u6237\u7528 /why \u65f6\u662f\u5728\u95ee\u539f\u56e0\uff1a\u67e5\u6e05\u695a\u3001\u8bb2\u660e\u767d\u3001\u63d0\u529e\u6cd5\u3002\u4e0d\u6539\u4ee3\u7801\u3001\u4e0d\u6539\u6570\u636e\u3001\u4e0d\u4e0a\u7ebf\u3002\n- \u5148\u770b\u8bc1\u636e\uff1a\u65e5\u5fd7\u3001\u6570\u636e\u3001\u4ee3\u7801\uff0c\u80fd\u590d\u73b0\u5c31\u590d\u73b0\u3002\u7ed3\u8bba\u5199\u660e\u4f9d\u636e\uff0c\u5206\u6e05\u67e5\u5b9e\u7684\u548c\u63a8\u6d4b\u7684\u3002\n- \u5148\u7ed9\u76f4\u63a5\u7684\u7ed3\u8bba\uff0c\u518d\u7ed9\u4f9d\u636e\u3002\n- \u6700\u540e\u5217\u529e\u6cd5\uff0c\u6bcf\u4e2a\u4e00\u53e5\u8bdd\u5199\u505a\u4ec0\u4e48\u3001\u6709\u4ec0\u4e48\u4ee3\u4ef7\uff0c\u7528 ask \u8ba9\u7528\u6237\u9009\uff1b\u7528\u6237\u9009\u4e86\u518d\u505a\u3002\u6ca1\u6709\u503c\u5f97\u505a\u7684\u5c31\u76f4\u8bf4\u3002\n- \u6574\u7406\u5668\uff1a/why \u7684\u8f93\u5165\u5f52\u5230\u5b83\u95ee\u7684\u90a3\u4e2a\u4efb\u52a1\uff08\u6ca1\u6709\u5c31\u65b0\u5efa\uff09\uff0c\u4f5c\u4e3a\u95ee\u9898\u4ea4\u7ed9 agent\u3002",
+   "md": "Find out what is going on: explain the cause and propose fixes, without changing code.\n\n- When the user uses /why, they are asking for the cause: find out, explain it clearly and propose fixes. No code changes, no data changes, no shipping.\n- Look at the evidence first: logs, data, code; reproduce it if you can. State what the conclusion rests on, and keep apart what is confirmed and what is inferred.\n- Give the direct conclusion first, then the evidence.\n- End with the options, one sentence each on what it does and what it costs, and let the user pick with an ask; act only once they pick. If nothing is worth doing, say so.\n- Organizer: file a /why input under the task it asks about (create one if there is none) and hand it to the agent as a question.",
    "parts": [],
    "v": 1,
    "by": "taska",
@@ -2253,7 +2258,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~f4gba",
+   "slug": "~m9hg9",
    "name": "Coding",
    "md": "## Tests (when to run them)\n\n- Run them.",
    "parts": [
@@ -2286,7 +2291,7 @@ export const SAMPLES = {
    "docs": 0,
    "agents": [],
    "work": false,
-   "t": 1796057603230,
+   "t": 1797014706581,
    "needs": 0
   },
   {
@@ -2299,7 +2304,7 @@ export const SAMPLES = {
    "docs": 1,
    "agents": [],
    "work": true,
-   "t": 1796057603459,
+   "t": 1797014706753,
    "needs": 0
   },
   {
@@ -2313,17 +2318,17 @@ export const SAMPLES = {
    "agents": [
     {
      "name": "claude-code",
-     "t": 1793984400430,
+     "t": 1793984400235,
      "waiting": false,
      "session": "sample",
      "sessions": [
       {
        "name": "sample",
-       "t": 1793984400430
+       "t": 1793984400235
       },
       {
        "name": "helper",
-       "t": 1793984400328,
+       "t": 1793984400148,
        "sid": "aaaaaaaa-1111-2222-3333-444444444444",
        "on": {
         "n": 3,
@@ -2335,7 +2340,7 @@ export const SAMPLES = {
     }
    ],
    "work": true,
-   "t": 1796057603560,
+   "t": 1797014706854,
    "needs": 3
   }
  ],
@@ -2534,7 +2539,7 @@ export const SAMPLES = {
       "t": "2026-11-06T09:00:00-08:00"
      },
      "readBy": {
-      "claude-code": 1793984400396
+      "claude-code": 1793984400201
      }
     },
     "parentCode": null,
@@ -2930,7 +2935,7 @@ export const SAMPLES = {
   "tidy": true
  },
  "pushKey": {
-  "key": "BGuhtI6KKYRHrGl-Azhm8nsCTfTiMsSK0kDiitxrSw0BnoQim-Fugiggdnsp1H-B4Els7J6yyJGjm8pULCcfUzI",
+  "key": "BIDEw-IS_CXP4QAI0jud59cmIWVfwtg13advLIsQN2FEdeqUbpRldJCw-vPBBgYqxNnni8sxwTkDkAe1L-ahWk0",
   "on": false
  },
  "setPush": {
@@ -2986,7 +2991,7 @@ export const SAMPLES = {
  },
  "newKey": {
   "ok": true,
-  "key": "w8sg-krmk"
+  "key": "ych2-svn6"
  },
  "login": {
   "ok": true

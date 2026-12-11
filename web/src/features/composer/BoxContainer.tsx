@@ -8,6 +8,7 @@ import type { ProjectRoute } from '../../app/hooks'
 import { boxShowsRecording, shownBox } from '../../model/boxFoot'
 import { skillsOf } from '../../model/skills'
 import { fileUrl } from '../../model/filesPass'
+import { saidAfter } from '../../model/liveWords'
 import { clock } from '../../model/time'
 import { Composer } from './Composer'
 import { BOX_WORDS_LOOK, Doubts, DraftWords, doubtsViewOf } from './Doubts'
@@ -35,6 +36,8 @@ export function BoxContainer({ route, composePage, boxRef, bare = false }: { rou
   const drafts = useStoreValue(stores.drafts, (s) => s.bySlug[route.slug]) || EMPTY
   const text = drafts[key] ?? ''
   const shown = shownBox(role, { mode, text, key, recordingFor: recording && rec ? recording.key : null })
+  // its words as you speak, after the words already there (T938); a voice comment's come after Stop
+  const said = recording && rec && !recording.about ? saidAfter(recording.key === key ? text : '', recording.words) : ''
   const draftFiles = useStoreValue(stores.box, (s) => s.files[key])
   const showWords = useStoreValue(stores.box, (s) => s.showWords)
   const heard = useHeard(text, draftFiles)
@@ -100,6 +103,7 @@ export function BoxContainer({ route, composePage, boxRef, bare = false }: { rou
       doubts={doubts}
       words={phoneWords}
       rec={rec}
+      said={said}
       skills={mode ? [] : skills}
       on={{
         skillsWanted: () => void app.sharedRules.load(),

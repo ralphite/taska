@@ -167,15 +167,16 @@ export const ROWS: Record<VoiceState, Row[]> = {
     {
       section: 'normal',
       cells: [
-        { where: 'the box', node: boxAt({ rec: true }, true) },
-        { where: 'the box', node: boxAt({ rec: true }, false) },
-        ...taskBox({ rec: true }),
+        { where: 'the box', node: boxAt({ rec: true, said: N1_FAST }, true) },
+        { where: 'the box', node: boxAt({ rec: true, said: N1_FAST }, false) },
+        ...taskBox({ rec: true, said: I1_FAST }),
       ],
+      note: 'its words as you speak',
     },
   ],
-  uploading: [{ section: 'normal', note: 'shows as transcribing', cells: [...inBox('', { f: '', uploading: true, transcript: 'wait' }), ...inBox('T012', { f: '', uploading: true, transcript: 'wait' })] }],
-  transcribing: [{ section: 'normal', note: 'both models start', cells: [...inBox('', { transcript: 'wait' }), ...inBox('T012', { transcript: 'wait' })] }],
-  fastWords: [{ section: 'normal', note: 'about 2 s', cells: [...inBox('', { transcript: 'fast' }, N1_FAST), ...inBox('T012', { transcript: 'fast' }, I1_FAST)] }],
+  uploading: [{ section: 'words', note: 'no words as you spoke (bad network): shows as transcribing', cells: [...inBox('', { f: '', uploading: true, transcript: 'wait' }), ...inBox('T012', { f: '', uploading: true, transcript: 'wait' })] }],
+  transcribing: [{ section: 'words', note: 'no words as you spoke: both models start', cells: [...inBox('', { transcript: 'wait' }), ...inBox('T012', { transcript: 'wait' })] }],
+  fastWords: [{ section: 'normal', note: 'the moment you stop (no words as you spoke: about 2 s)', cells: [...inBox('', { transcript: 'fast' }, N1_FAST), ...inBox('T012', { transcript: 'fast' }, I1_FAST)] }],
   words: [
     {
       section: 'normal',

@@ -1,4 +1,5 @@
-"""Talking to Gemini (the organizer, voice notes into words, and search by meaning). A question (Question) becomes one
+"""Talking to Gemini (the organizer, voice notes into words, and search by meaning). A page that hears a voice note as
+it is spoken (T938) talks to Gemini itself, with a one-time token made here (`live_token`), never with the key. A question (Question) becomes one
 generateContent request; texts to find by meaning become embeddings (`embed`, batchEmbedContents, at most EMBED_BATCH
 texts a request). The client (Gemini) sends over HTTPS with the standard library and decides, attempt by attempt,
 whether to try again (busy, cut off) or to ask without the thinking switch a model does not have. Only what is sent
@@ -30,6 +31,7 @@ ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:gene
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:batchEmbedContents"
 INTERACT_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"  # T871: computer use, turn by turn
+TOKEN_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/auth_tokens"  # T938: one-time tokens for a page
 EMBED_DIMS = 768
 EMBED_BATCH = 100  # texts in one request
 DOCUMENT, QUERY = "RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY"  # what is searched, what searches it
@@ -174,6 +176,13 @@ def _sizes_only(x: Any) -> Any:
     return {k: _sizes_only(v) for k, v in x.items()}
 
 
+def _reply_seen(reply: Json) -> Json:
+    """A reply as the log keeps it: embeddings by their count, a page's one-time token never."""
+    if "embeddings" in reply:
+        return {"embeddings": len(reply.get("embeddings") or [])}
+    return {"token": True} if str(reply.get("name", "")).startswith("auth_tokens/") else reply
+
+
 def _logged(who: str, model: str, body: Json, ms: int, reply: Optional[Json] = None, status: Optional[int] = None,
             error: str = "") -> None:
     usage = (reply or {}).get("usageMetadata") or {}
@@ -233,6 +242,18 @@ class Gemini:
             out += got
         return out
 
+    def live_token(self, who: str, setup: Json, secs: int = 600, timeout: float = 10) -> str:
+        """A token for one live session with exactly this setup, good for `secs` (T938): what a page is given instead
+        of the key."""
+        until = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + secs))
+        body = {"uses": 1, "expireTime": until, "bidiGenerateContentSetup": setup}
+        model = str(setup.get("model") or "")
+        reply = self._send(who, model, TOKEN_ENDPOINT, body, timeout, {"live": model, "secs": secs}, attempts=1)
+        name = str(reply.get("name") or "")
+        if not name:
+            raise Refused("Gemini gave no token")
+        return name
+
     def _send(self, who: str, model: str, url: str, body: Json, timeout: float, seen: Optional[Json] = None,
               attempts: int = ATTEMPTS) -> Json:
         """One request -> its reply, after as many attempts as it takes (at most `attempts`); `seen`: what the log
@@ -257,7 +278,7 @@ class Gemini:
                     self.pause(wait)
                 continue
             _logged(who, model, seen or body, int((self.clock() - t0) * 1000),
-                    reply={"embeddings": len(reply.get("embeddings") or [])} if "embeddings" in reply else reply)
+                    reply=_reply_seen(reply))
             return reply
         raise Refused("Gemini failed")
 

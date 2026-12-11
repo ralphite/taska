@@ -18,7 +18,8 @@ describe('the voice states tree (T731)', () => {
   it('walks the normal path on Next, from Recording to Created a task', () => {
     const path = [t.root.state]
     for (let n = nextOf(t, t.root, new Set(path)); n && path.length < 8; n = nextOf(t, n, new Set(path))) path.push(n.state)
-    expect(path).toEqual(['recording', 'uploading', 'transcribing', 'fastWords', 'words', 'sending', 'organizing', 'created'])
+    // T938: its words come as it is spoken, so it has its first words the moment it stops
+    expect(path.slice(0, 6)).toEqual(['recording', 'fastWords', 'words', 'sending', 'organizing', 'created'])
   })
 
   it('goes on past a link, into what it names', () => {

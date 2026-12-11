@@ -14,7 +14,9 @@ failed, with the steps between them), and what the input became is the input's o
 names it (`web/src/model/outgoingStates.ts`). What happens to an input after that: [inputs.md](inputs.md). The Storybook page UI/Input box/Voice/Whole workflow
 draws one row for each state, in each place.
 
-Two models work out the words at once (T687): the fast words come in about 2 s, the strong model's replace them.
+While you record, the words show in the box as you speak (T938: Gemini's live model hears the recording as it
+is sent to it; at Stop they are the note's fast words at once). Then two models work out the words at once (T687): the
+fast words come in about 2 s when none came as you spoke, and the strong model's replace them.
 A message can be sent at any time, also before its words are final: it is then "Sent, words to come" or "Sent with
 the fast words", and its final words come into it after (silently); the organizer waits for them.
 
@@ -53,6 +55,7 @@ flowchart TD
     adding["More voice added"]
     start -->|"Record"| recording
     recording -->|"Stop"| uploading
+    recording -->|"Stop"| fastWords
     recording -->|"Esc (New input: kept)"| cancelled
     uploading -->|"Upload ok"| transcribing
     uploading -->|"Taska out of reach: tried again"| uploading
@@ -62,6 +65,9 @@ flowchart TD
     transcribing -->|"Nothing heard"| noWords
     transcribing -->|"Transcription failed"| wordsFailed
     fastWords -->|"Strong words in · Strong model failed or said the same"| words
+    fastWords -->|"Nothing heard"| noWords
+    fastWords -->|"Upload ok · Taska out of reach: tried again · Fast words in"| fastWords
+    fastWords -->|"Upload refused"| uploadFailed
     recording -->|"Send"| sending
     uploading -->|"Send"| sending
     transcribing -->|"Send"| sending
@@ -82,8 +88,8 @@ flowchart TD
     sentTranscribing -->|"Fast words in"| sentFastWords
     sentTranscribing -->|"Strong words in · Nothing heard · Transcription failed"| organizing
     sentTranscribing -->|"Strong words in · Nothing heard · Transcription failed"| forAgent
-    sentFastWords -->|"Strong words in · Strong model failed or said the same"| organizing
-    sentFastWords -->|"Strong words in · Strong model failed or said the same"| forAgent
+    sentFastWords -->|"Strong words in · Strong model failed or said the same · Nothing heard"| organizing
+    sentFastWords -->|"Strong words in · Strong model failed or said the same · Nothing heard"| forAgent
     organizing -->|"Made a task"| created
     organizing -->|"Added to a task"| added
     organizing -->|"Left for an agent"| forAgent

@@ -154,12 +154,18 @@ export const draftNotes = (files: readonly { key?: string; f: string; mime?: str
 export const shownNotes = (files: readonly FileRef[] | undefined): VoiceInText[] =>
   (files || []).filter((f) => isVoice(f) && voiceWords(f.voice)).map((f) => ({ f: f.f, words: voiceWords(f.voice) }))
 
-/** The words by each note's file (`words` by the page's key for a note, or its file), for Taska. */
-export function wordsByFile(words: Readonly<Record<string, string>> | undefined, files: readonly { key?: string; f: string }[]): Record<string, string> {
+/** The words of `words` you left otherwise than they were heard (`tr`), by the page's key for a note: yours from now
+ * on. Those as they were heard are Taska's to better (T938: sent before Taska had the words the page heard itself, they
+ * would have counted as yours, and the strong model's would never have replaced them). */
+export const ownWords = (words: Readonly<Record<string, string>>, files: readonly { key?: string; f: string; tr?: string }[]): Record<string, string> =>
+  Object.fromEntries(Object.entries(words).filter(([k, w]) => files.find((f) => (f.key || f.f) === k)?.tr !== w))
+
+/** The words of yours by each note's file (`words` by the page's key for a note, or its file), for Taska. */
+export function wordsByFile(words: Readonly<Record<string, string>> | undefined, files: readonly { key?: string; f: string; tr?: string }[]): Record<string, string> {
   const out: Record<string, string> = {}
   for (const f of files) {
     const w = words?.[f.key || ''] ?? words?.[f.f]
-    if (f.f && w) out[f.f] = w
+    if (f.f && w && w !== f.tr) out[f.f] = w
   }
   return out
 }

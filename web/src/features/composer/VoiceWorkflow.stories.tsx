@@ -29,11 +29,11 @@ const Arrow = () => <span className="shrink-0 font-sans text-lg text-zinc-400">�
 function Flow() {
   return (
     <section aria-label="How it works" className="flex items-center gap-3 rounded-xl bg-zinc-100 p-4 dark:bg-zinc-900">
-      <Step head="Record">Stop, or send while recording</Step>
+      <Step head="Record">The words show as you speak. Stop, or send while recording</Step>
       <Arrow />
       <div className="flex flex-col gap-2">
         <Step head="Fast model" tone="amber">
-          First words in about 2 s: “{sayIn('fastWords', 'chip')?.say}”
+          The words as you spoke, or first words in about 2 s: “{sayIn('fastWords', 'chip')?.say}”
         </Step>
         <Step head="Strong model" tone="emerald">
           At the same time; up to 3 tries × 30 s

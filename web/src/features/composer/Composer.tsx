@@ -106,6 +106,8 @@ export interface ComposerProps {
   fieldRef?: (el: HTMLTextAreaElement | null) => void
   /** recording a voice note here: its time, its loudness lately (0 to 1), and which mic started it */
   rec?: { time: string; levels: readonly number[]; from: 'main' | 'aux' } | null
+  /** while recording: the words so far (those there already, then what you say, as it comes), over its bar (T938) */
+  said?: string
   /** the skills (T821): "/" at the start of the words lists them, to pick one */
   skills?: readonly Skill[]
   on: {
@@ -143,7 +145,23 @@ function insertedAt(was: string, now: string): number | null {
   return now.endsWith(was.slice(a)) ? a : null
 }
 
-export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, text, desk, composePage, micTip, files, doubts, words, hasFiles = false, attach = true, addOpen = false, boxRef, fieldRef, rec = null, skills = [], on }: ComposerProps) {
+/** The words while they are said: where the box's own words are, the last of them in sight. */
+function SaidSoFar({ text }: { text: string }) {
+  const el = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    const p = el.current
+    if (!p) return
+    p.scrollTop = p.scrollHeight
+    p.toggleAttribute('data-more', p.scrollTop > 2)
+  }, [text])
+  return (
+    <p ref={el} className="m-0 mt-3 max-h-48 overflow-y-auto px-4 text-[16px] leading-6 break-words whitespace-pre-wrap roomy:text-[15px] data-more:mask-t-from-[calc(100%-1.5rem)] lg:scrollbar-thin lg:group-data-[compose]/app:order-first">
+      {text}
+    </p>
+  )
+}
+
+export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, text, desk, composePage, micTip, files, doubts, words, hasFiles = false, attach = true, addOpen = false, boxRef, fieldRef, rec = null, said = '', skills = [], on }: ComposerProps) {
   const area = useRef<HTMLTextAreaElement | null>(null)
   // T821: the skills that fit the "/" being typed, the one chosen, and the words Esc closed the list for
   const [skillSel, setSkillSel] = useState(addOpen ? NONE : 0)
@@ -250,6 +268,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
     // buttons go to a row under them, on the phone as on the desktop
     b.removeAttribute('data-multi')
     t.style.height = ''
+    if (rec && said) return // the words show over the recording's bar, not in here
     if (t.value) {
       t.style.height = 'auto'
       t.style.height = Math.min(t.scrollHeight, desk && composePage ? 320 : 192) + 'px'
@@ -280,6 +299,7 @@ export function Composer({ line, waiting = null, lineOn, placeholder, sendWord, 
       </div>
       {files}
       {doubts}
+      {rec && said ? <SaidSoFar text={said} /> : null}
       {menu ? (
         <SkillMenu
           menu={menu}

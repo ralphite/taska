@@ -35,6 +35,8 @@ export interface Answers {
   moveInput: Ok & { to: string; as: string }
   moveTask: Ok & { as: string; with?: number; docs?: number }
   words: WordsAnswer
+  /** T938: where a recording is heard as it is spoken, and the session's setup; an empty url: not now */
+  liveWords: { url: string; setup: Record<string, unknown>; fixes: [string, string][] }
   projects: ProjectRow[]
   createProject: ProjectAnswer
   renameProject: ProjectAnswer & { was: string }
@@ -121,12 +123,18 @@ export class TaskaApi {
   }
 
   /** A voice note's words: at once when they are kept (GET), or waiting for them (POST; more: the final words after
-   * its first words came early). Taska tries a failed one again itself (T806). */
-  words(slug: string, f: string, wait = false, o: { scope?: string | null; more?: boolean } = {}): Promise<Answers['words']> {
+   * its first words came early; live: the words the page heard as they were spoken, T938). Taska tries a failed one
+   * again itself (T806). */
+  words(slug: string, f: string, wait = false, o: { scope?: string | null; more?: boolean; live?: string } = {}): Promise<Answers['words']> {
     const q = new URLSearchParams({ f })
     if (o.scope) q.set('scope', o.scope)
     if (o.more) q.set('more', '1')
-    return this.http.json(P(slug) + 'words?' + q.toString(), wait ? { method: 'POST', timeout: 60000 } : {})
+    return this.http.json(P(slug) + 'words?' + q.toString(), wait ? { method: 'POST', timeout: 60000, ...(o.live ? { body: { live: o.live } } : {}) } : {})
+  }
+
+  /** What the page needs to hear a recording as it is spoken (T938). */
+  liveWords(slug: string, scope: string | null): Promise<Answers['liveWords']> {
+    return this.http.json(P(slug) + 'live-words' + (scope ? '?scope=' + encodeURIComponent(scope) : ''), { method: 'POST' })
   }
 
   /** A task's card, word for word what an agent reading it gets (T568); read with ui=1, so it is no agent's visit. */

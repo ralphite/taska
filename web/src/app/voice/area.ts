@@ -6,6 +6,7 @@ import type { DocsArea } from '../docs/area'
 import type { InputsArea } from '../inputs/area'
 import { Dictation } from './dictation'
 import { DocVoice } from './docVoice'
+import { LiveWords } from './liveWords'
 import { homeScreenApp } from './mic'
 import { Voice } from './voice'
 
@@ -14,6 +15,7 @@ export function makeVoice(c: Core, i: InputsArea, d: DocsArea) {
   const voice = new Voice({
     api: c.api,
     mic: c.mic,
+    live: new LiveWords({ api: c.api }),
     store: s.recording,
     box: i.box,
     boxStore: s.box,

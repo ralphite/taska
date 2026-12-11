@@ -23,6 +23,7 @@ from ..domain.input_states import reached
 from ..domain.model import FileRef, Input, Voice
 from ..domain.vocab import VOICE_HOLD
 from ..domain.voice_states import DONE, FAILED, NONE, STATES, WAIT, answer_state
+from .live_words import LIVE_MODEL
 from .news import News
 
 Transcript = Dict[str, Any]
@@ -49,6 +50,7 @@ class Job:
     err: str = ""
     res: Transcript = field(default_factory=dict)
     early: str = ""  # the speech model's words, shown while the main model still works (T687)
+    live: str = ""  # the words the page heard as they were spoken (T938): its first words then
 
 
 class VoiceProject(Protocol):
@@ -159,7 +161,6 @@ class VoiceJobs:
                 if self._transcriber is None:
                     raise RuntimeError(NO_TRANSCRIBER)
                 res = self._transcriber(data, mime, scope, self._p.file_path(fid), lambda words: self._first(fid, job, words)) or {}
-                self.keep(fid, res)
                 err = ""
                 break
             except Exception as ex:  # tried again after a pause; the last failure is said on the page; Taska goes on
@@ -167,6 +168,12 @@ class VoiceJobs:
                 if not for_a_while(err):
                     break
         hold.cancel()
+        if job.live:  # T938: every model that heard it is kept; no other could be asked, they are the note's words
+            if err:
+                res, err = {"tr": job.live, "heard": job.live, "tr_by": "live", "main_error": err}, ""
+            res = dict(res, steps=[{"step": "live", "model": LIVE_MODEL, "text": job.live}, *(res.get("steps") or [])])
+        if not err:
+            self.keep(fid, res)
         with self._p.lock:
             job.done, job.tr, job.err, job.res = True, str(res.get("tr", "")), err, res
             self.record_job(fid, job, late=self._late(fid))
@@ -181,9 +188,19 @@ class VoiceJobs:
         """The speech model's words, while the main model still works (T687): the page and the input show them at
         once; the input still waits for the final words (held), so nobody organizes or reads it twice."""
         with self._p.lock:
-            if job.done:
+            if job.done or job.live:
                 return
             job.early = words
+            self.record(fid, WAIT, early=words)
+
+    def said_live(self, fid: str, words: str) -> None:
+        """The words the page heard as the note was spoken (T938): its first words from now on (the speech model's,
+        which may have come first, are no better)."""
+        with self._p.lock:
+            job = self.jobs.get(fid)
+            if not job or job.done or job.live or not words:
+                return
+            job.live = job.early = words
             self.record(fid, WAIT, early=words)
 
     # -- the note's one record (T682) ---------------------------------------------------

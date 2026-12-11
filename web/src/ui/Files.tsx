@@ -20,6 +20,7 @@ export const voiceLength = (f: FileRef) => {
 
 
 const STEP_NAME: Record<string, string> = {
+  live: 'As you spoke',
   pro: 'Strong model',
   asr: 'Speech model',
   pro_loud: 'Strong model, louder',

@@ -86,7 +86,7 @@ describe('the states', () => {
     expect(noteStep(words, 'draft', 'uploaded')).toBeNull()
     expect(noteStep(words, 'draft', 'fast')).toBeNull() // final words never go back to fast ones
     expect(noteStep({ ...NOTE, transcript: 'none' }, 'draft', 'strong')).toBeNull()
-    expect(noteStep({ ...NOTE, transcript: 'fast' }, 'draft', 'nothing')).toBeNull()
+    expect(noteStep({ ...NOTE, transcript: 'fast' }, 'draft', 'failed')).toBeNull() // the fast words stay
     expect(() => walk(['uploaded', 'strong', 'fast'])).toThrow('words cannot go on fast')
     expect(canGo('words', 'uploadFailed')).toBe(false)
     expect(canGo('created', 'sentFastWords')).toBe(false)
@@ -101,6 +101,24 @@ describe('the states', () => {
     expect(sayIn('words', 'chip')).toEqual({ say: 'Transcribed', tone: 'done' })
     // the strong model failed or said the same: the fast words stay, nothing said
     expect(walk(['uploaded', 'fast', 'fastKept']).toasts).toEqual([])
+  })
+})
+
+describe('T938: its words as it was spoken', () => {
+  test('in the box the moment it stops, confirming while it goes up; better words take their place', () => {
+    const f = { ...NOTE, uploading: true, transcript: 'fast' } as const
+    expect(noteState(f)).toBe('fastWords')
+    expect(sayIn(noteState(f), 'chip')).toEqual({ say: 'Confirming…', tone: 'partial' })
+    expect(canGo('recording', 'fastWords')).toBe(true)
+    const { f: up, toasts } = walk(['uploadOffline', 'uploaded', 'fast', 'strong'], f)
+    expect(noteState(up)).toBe('words')
+    expect(toasts).toEqual(['More complete transcription added'])
+    expect(walk(['uploadRefused'], f).toasts).toEqual(['Recording upload failed'])
+  })
+
+  test('nobody spoke: the words were made up, and go', () => {
+    expect(walk(['uploaded', 'nothing'], { ...NOTE, uploading: true, transcript: 'fast' }).toasts).toEqual(['No words heard. Audio is ready to send'])
+    expect(noteStep({ ...NOTE, transcript: 'fast' }, 'sent', 'nothing')?.toast).toBe('No words heard. Audio sent as is')
   })
 })
 

@@ -4,7 +4,9 @@
     GET  changes?cursor=&wait=  the same, as soon as something changed (or after `wait` seconds: {"same": true})
     POST commands?cursor=       {id, commands: [...]}: changes, run once per id; the answer brings what changed
     (a file is sent as an agent sends one: POST /api/file, in agent_routes)
-    GET  words?f=   POST words?f=&more=1             a voice note's words (POST waits for them)
+    GET  words?f=   POST words?f=&more=1             a voice note's words (POST waits for them; {live}: the words the
+                                                     page heard as they were spoken)
+    POST live-words             what a page needs to hear a recording as it is spoken (T938)
     GET  activity?n=&before=    the change log, newest first
     GET  doc?d=&t=              a big web page document's text (T756: not in the view)
     GET  picture-sizes          each picture's width and height
@@ -24,12 +26,12 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 from ..agent_text import log as change_log
 from ..agent_text.work import next_task
 from ..domain.includes import SharedNow
-from ..domain.vocab import MAX_FILE, TASKA
+from ..domain.vocab import MAX_FILE, MAX_TEXT, TASKA
 from ..infra import gemini
 from ..infra.audio import audio_type
 from ..page_api import views
 from ..page_api.sync import Cursor
-from ..services import organizer
+from ..services import live_words, organizer
 from ..services.project import Project
 from ..services.voice_jobs import answer as voice_answer
 from .agent_routes import local_root, presence, scope_of, see_sessions
@@ -144,6 +146,8 @@ def post(ctx: "AppContext", req: Request, p: Project, sub: str) -> Response:
         return _commands(ctx, req, p)
     if sub == "/api/words":
         return _words(req, p)
+    if sub == "/api/live-words":
+        return as_json(live_words.session(p, ctx.workspace.spellings.all(), scope_of(p, req)))
     if sub == "/api/page-log":
         _page_log(ctx, req, p)
         return as_json({"ok": True})
@@ -227,6 +231,8 @@ def _words(req: Request, p: Project) -> Response:
     if fid and mime and os.path.isfile(path) and not job:
         with open(path, "rb") as fh:
             p.voice.start(fid, fh.read(), mime, scope_of(p, req))
+    d = req.json_body(MAX_TEXT * 4 + 1000)
+    p.voice.said_live(fid, str(d.get("live") or "").strip()[:MAX_TEXT] if isinstance(d, dict) else "")
     more = bool(req.query.get("more"))
     with p.lock:
         job = p.voice.jobs.get(fid)

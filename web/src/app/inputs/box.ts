@@ -11,7 +11,7 @@ import type { ProjectModel } from '../../model/project'
 import type { Answered } from '../../model/types'
 import { askTarget, docTarget, fillingOf, formSig, questionsOf } from '../../model/forms'
 import { inputCode } from '../../model/words'
-import { draftNotes, shownNotes, splitVoices, wordsByFile } from '../../model/voices'
+import { draftNotes, ownWords, shownNotes, splitVoices, wordsByFile } from '../../model/voices'
 import { outgoingText } from '../../model/outgoing'
 import { goingUp, isUp } from '../../model/fileStates'
 import { docDraft, draftKey, keyOf, NEW_DRAFT, PREFS_DRAFT, replyDraft, scopeDraft, type DraftKey } from '../../model/draftTarget'
@@ -194,7 +194,7 @@ export class Box {
       st.takeFiles(key)
       const said = splitVoices(text, draftNotes(files))
       // Taska says what it answers before your words, and moves the notes' places after it (T910)
-      this.d.inputs.push({ slug, text: said.text, words: said.words, scope, files: placedFiles(files, said.at, 0), quiet: true, kind: 'answer', answers: answer.answers, ...(answer.partial ? { partial: true } : {}) })
+      this.d.inputs.push({ slug, text: said.text, words: ownWords(said.words, files), scope, files: placedFiles(files, said.at, 0), quiet: true, kind: 'answer', answers: answer.answers, ...(answer.partial ? { partial: true } : {}) })
       answer.done()
       if (text || files.length) this.markSent(slug, key)
       return true
@@ -210,7 +210,7 @@ export class Box {
     st.takeFiles(key)
     // what was typed goes as the input's words; each voice note's words, as you left them, go to the note (T682)
     const said = splitVoices(text, draftNotes(files))
-    this.d.inputs.push({ slug, text: said.text, words: said.words, scope, files: placedFiles(files, said.at) })
+    this.d.inputs.push({ slug, text: said.text, words: ownWords(said.words, files), scope, files: placedFiles(files, said.at) })
     this.markSent(slug, key)
     if (scope) this.d.replied?.(slug, scope)
     return true

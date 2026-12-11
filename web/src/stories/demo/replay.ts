@@ -9,8 +9,9 @@
 //   "nothing new" after the wait. A page that waits is never answered "away", so it never thinks it is offline.
 // - A read asked again after its recorded answers ran out gets the last of them. Off the route (a change, or a read
 //   never recorded) nothing answers, as a server that stopped at this step (Start again begins it anew).
-// - The page's own log (page-log, sent on a timer, so more or fewer times than while recording) is not a change: it
-//   is always answered "ok" and moves nothing on.
+// - The page's own log (page-log, sent on a timer, so more or fewer times than while recording) and its asking for a
+//   way to hear a recording as it is spoken (live-words, T938) are no changes: they are always answered "ok" and move
+//   nothing on.
 
 import type { Transport } from '../../api/http'
 
@@ -43,9 +44,10 @@ export const pollWait = (url: string) => {
   return m ? Number(m[1]) : null
 }
 const pathOf = (url: string) => url.split('?')[0]
-/** The page's own log of what happened on it: sent on a timer, never a change to what the server has. */
-const ownLog = (url: string) => /\/api\/page-log\b/.test(url)
-const isChange = (method: string, url: string) => method !== 'GET' && !ownLog(url)
+/** What the page sends that never changes what the server has: its own log of what happened on it (sent on a timer),
+ * its asking for a way to hear a recording as it is spoken. */
+const noChange = (url: string) => /\/api\/(page-log|live-words)\b/.test(url)
+const isChange = (method: string, url: string) => method !== 'GET' && !noChange(url)
 const same = (x: Exchange) => !!(x.json && typeof x.json === 'object' && (x.json as { same?: boolean }).same)
 
 /** When an answer may go: once the page has sent `after` changes (the ones the server had when it answered), `delay`
@@ -156,7 +158,7 @@ export function replay(rec: Recording, Res: typeof Response = Response, clock: (
         if (last) {
           log.again += 1
           ok(answer(last))
-        } else if (ownLog(url)) {
+        } else if (noChange(url)) {
           log.answered += 1
           ok(new Res(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
         } else log.unmatched.push(`${method} ${url}`)

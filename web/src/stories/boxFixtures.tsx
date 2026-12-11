@@ -16,6 +16,7 @@ import { input, task, modelOf, record, shown } from './fixtures'
 import { comment, doc } from './taskFixtures'
 import { acts } from './acts'
 import { useMedia } from './liveParts'
+import { saidAfter } from '../model/liveWords'
 import { clock } from '../model/time'
 
 export const PLAN = doc({
@@ -46,6 +47,8 @@ export interface Here {
   mode?: BoxMode
   text?: string
   rec?: boolean
+  /** the recording's words so far (T938) */
+  said?: string
   /** a recording made for another draft (its key); one whose own strip is in sight (an input's row in the New input
    * page's list) adds nothing to the box */
   recordingFor?: string
@@ -159,6 +162,7 @@ function LiveBox({ h, desk, extra }: { h: Here; desk: boolean; extra: Partial<Co
         doubts={doubts}
         words={words}
         rec={recShown}
+        said={rec ? saidAfter(text, h.said ?? '') : ''}
         on={{
           text: setText,
           send: () => {
