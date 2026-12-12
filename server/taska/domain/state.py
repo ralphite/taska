@@ -6,7 +6,7 @@ Only the projector writes it (applying events); everything else reads it.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, NamedTuple, Optional, Set, Union
+from typing import Any, Dict, List, NamedTuple, Optional, Set, Union
 
 from .events import Event
 from .model import Doc, Input, Task, Message, Voice
@@ -69,6 +69,7 @@ class ProjectState:
     claims: Dict[int, Claim] = field(default_factory=dict)
     left: Dict[int, Claim] = field(default_factory=dict)  # T919: the session that last let go of each task, and when
     first_acts: Dict[str, Dict[int, int]] = field(default_factory=dict)  # agent session -> task -> its first change
+    held: Dict[int, Any] = field(default_factory=dict)  # T939: proposed task -> the agent's changeset it asks to approve
 
     def code(self, n: Optional[int]) -> str:
         """A task's code: T and its number, padded to the width of the largest number."""

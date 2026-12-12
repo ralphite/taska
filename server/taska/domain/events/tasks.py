@@ -270,6 +270,23 @@ def _fields(d: Any) -> Dict[str, Any]:
     return out
 
 
+@dataclass
+class ChangesHeld(Event):
+    """An agent's changeset that waits for the user (T939): the commands of its call, kept on the proposed task `n`
+    that asks for the approval, and applied as that agent's when the user approves it."""
+
+    KIND: ClassVar[str] = "held"
+    n: int = 0
+    commands: List[Dict[str, Any]] = field(default_factory=list)
+    why: str = ""
+
+    def body(self) -> Row:
+        return {"n": self.n, "commands": [dict(c) for c in self.commands], "why": self.why, "by": self.by}
+
+    def tasks_touched(self) -> List[int]:
+        return [self.n] if self.n else []
+
+
 READERS: Dict[str, Reader] = {
     "add": lambda r: TaskAdded(n=need(r, "n"), title=need(r, "title"), src=r.get("src"), tags=_tags_of(r),
                                pri=need(r, "pri"), when=need(r, "when"), status=need(r, "status"),
@@ -294,4 +311,6 @@ READERS: Dict[str, Reader] = {
     "leave": lambda r: TaskLeft(n=need(r, "n"), **common(r)),
     "cfg": lambda r: ProjectRenamed(name=(need(r, "f") or {}).get("name"), **common(r)),
     "icon": lambda r: ProjectIconSet(f=str(need(r, "f") or ""), **common(r)),
+    "held": lambda r: ChangesHeld(n=need(r, "n"), commands=[dict(c) for c in need(r, "commands")], why=r.get("why") or "",
+                                  **common(r)),
 }

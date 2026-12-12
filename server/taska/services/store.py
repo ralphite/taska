@@ -88,6 +88,11 @@ class ProjectStore:
         self._held.append(event)
 
     @property
+    def pending(self) -> List[ev.Event]:
+        """The changes of the changeset begun, not yet in the log."""
+        return list(self._held or [])
+
+    @property
     def holding(self) -> bool:
         """A changeset is open: its changes are not in the log yet."""
         return self._held is not None

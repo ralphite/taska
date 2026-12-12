@@ -16,9 +16,10 @@ from datetime import datetime
 from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence, Set, Tuple
 
 from ..agent_text.render import Reading
-from ..commands.base import Taken
+from ..commands.base import Run, Taken
+from ..commands.history import hold
 from ..commands.run import Command, run_all
-from ..domain import events as ev, holds
+from ..domain import events as ev, guard, holds
 from ..domain import includes
 from ..domain.includes import SharedNow
 from ..domain.model import Input, SectionEdit
@@ -173,13 +174,27 @@ class Project:
             session: str = "") -> Tuple[List[str], List[str]]:
         """One call's commands, one changeset (T939): all of them written, or none when one is refused."""
         with self.lock:
+            session = " ".join(session.split())[:60]
             self.store.begin()
             try:
-                lines, labels = run_all(self, commands, by, src=src, keep=keep, session=" ".join(session.split())[:60])
+                lines, labels = run_all(self, commands, by, src=src, keep=keep, session=session)
+                ok = not any(x.startswith("err") for x in lines)
+                why = None
+                if ok and by != "you":  # T939: what an agent's changeset would leave is checked before it is written
+                    wrong = guard.problems(self.state, self.store.pending)
+                    if wrong:
+                        lines, labels, ok = [f"err: none of this call was written: {w}" for w in wrong], [], False
+                    else:
+                        why = guard.big(self.state, self.store.pending, by)
+                if why:
+                    self.store.end(False)
+                    self.store.begin()
+                    lines, labels = hold(Run(project=self, by=by, session=session),
+                                         [dict(c) for _, c in commands if not isinstance(c, Refused)], lines, why), []
             except BaseException:
                 self.store.end(False)
                 raise
-            written = self.store.end(not any(x.startswith("err") for x in lines))
+            written = self.store.end(ok)
             if written:
                 self._tell(written)
             return lines, labels

@@ -60,7 +60,10 @@ Rules, checked by `tests/test_architecture.py`:
    back (the state rebuilt from the log) when a line is refused. Each event after the first carries `cs`, the place
    in the log of the changeset's first event. Every revert is `domain.revert`: the state at a point is the log replayed
    up to it, and a revert compares it with now over a scope (a changeset, a task with its subtasks, a document) and
-   emits the changes that bring it back, as a changeset of its own.
+   emits the changes that bring it back, as a changeset of its own. Before an agent's changeset is written,
+   `domain.guard` checks the state it would leave (merges end in a task that is there, no task under one that is gone,
+   the user's inputs keep a task): one that breaks this is refused; a big one (10 or more existing tasks, or a merge or
+   delete of the user's task) is held on a proposed task (`ChangesHeld`) and applied as the agent's when approved.
 4. The projection (`domain.projection`) is one small reducer per event kind, registered in a table (a module per
    area); replaying the log is `for event in log: apply(state, event)`.
 5. Reads are pure functions of the state (`domain.rules`, `domain.history`, `agent_text.render`, `page_api.views`).

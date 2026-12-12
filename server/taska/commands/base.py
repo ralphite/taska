@@ -117,6 +117,7 @@ class Run:
     by: str
     ctx: RefContext = field(default_factory=RefContext)
     session: str = ""
+    made: List[Event] = field(default_factory=list)  # the changes this run made
 
     @property
     def state(self) -> ProjectState:
@@ -134,6 +135,7 @@ class Run:
         if self.session and not event.ses:
             event.ses = self.session
         self.project.emit(event)
+        self.made.append(event)
 
     def gone_note(self, it: Optional[Task]) -> str:
         """What an agent hears when it writes to a task the user deleted."""

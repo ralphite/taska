@@ -16,7 +16,7 @@ from .docs import DOC_EVENTS, CommentAdded, CommentDeleted, CommentEdited, Comme
     DocDeleted, DocMoved, DocProposed, DocWritten, RulesMoved, ThreadResolved
 from .inputs import FilingRedone, FilingUndone, InputAdded, InputAmended, InputDeleted, InputMoved, InputRescoped, \
     InputRestored, InputSent, InputsAcked, Organized
-from .tasks import FieldsSet, FileTakenOff, TaskAdded, TaskMerged, TaskUnmerged, TasksArchived, TasksDeleted, TasksRestored, LaterEnded, \
+from .tasks import ChangesHeld, FieldsSet, FileTakenOff, TaskAdded, TaskMerged, TaskUnmerged, TasksArchived, TasksDeleted, TasksRestored, LaterEnded, \
     TaskLeft, MessageHidden, MessagePosted, ProjectIconSet, ProjectRenamed
 from .voices import VoiceFixed, VoiceHeard, VoicesSplit
 
@@ -37,7 +37,7 @@ def decode(row: Row) -> Event:
 
 __all__ = [
     "Event", "Folded", "Unknown", "Unreadable", "Row", "READERS", "DOC_EVENTS", "decode",
-    "TaskAdded", "FieldsSet", "MessagePosted", "TaskMerged", "TaskUnmerged", "TasksArchived", "TasksDeleted", "TasksRestored", "LaterEnded", "TaskLeft",
+    "ChangesHeld", "TaskAdded", "FieldsSet", "MessagePosted", "TaskMerged", "TaskUnmerged", "TasksArchived", "TasksDeleted", "TasksRestored", "LaterEnded", "TaskLeft",
     "MessageHidden", "FileTakenOff", "ProjectRenamed", "ProjectIconSet",
     "InputAdded", "InputsAcked", "InputAmended", "FilingUndone", "FilingRedone", "InputDeleted",
     "InputRestored", "InputMoved", "Organized", "InputRescoped", "InputSent",

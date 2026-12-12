@@ -18,6 +18,7 @@ from ..domain.rules import RefContext, descendants, task_at, open_kids, replied,
 from ..domain.state import ProjectState
 from ..domain.vocab import CLOSED, DEFAULT_PRI, MAX_TEXT, MESSAGE_KINDS, PEOPLE, PRIORITIES, STATUSES, TAG, WHENS, Refused
 from .base import Args, Outcome, Run, handles
+from .history import apply_held
 
 _NONE_WORDS = ("", "-", "none", "null")
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -272,6 +273,8 @@ def set_fields(r: Run, a: Args) -> Outcome:
             note += f" (it is in group {s.code(par.n)}: if where that stands changed, say it in one line: `{s.code(par.n)} update ...`)"
     mine = own_asks(r, it) if not r.person and f.get("status") == task_states.REVIEW else []
     r.emit(ev.FieldsSet(n=it.n, by=r.by, f=f, was=was, src=src, keep=r.keep(), undo_of=a.get("undo_of") or None))
+    if r.by == "you" and was.get("status") == "proposed" and f.get("status") in ("open", "doing") and it.n in s.held:
+        return Outcome(f"ok {code} approved{apply_held(r, it.n)}", "Updated " + code)  # T939: an agent's held change
     if mine:  # its result answers its own questions
         r.emit(ev.MessagePosted(n=it.n, by=r.by, kind="withdraw", text="Result handed in: the open question is taken back.",
                                 src=src, keep=r.keep(), of=mine))

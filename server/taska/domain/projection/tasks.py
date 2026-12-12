@@ -54,6 +54,13 @@ def _due(state: ProjectState, e: ev.Event) -> None:
     it.when, it.later_until, it.t1 = "now", None, e.t
 
 
+@reduces(ev.ChangesHeld)
+def _held(state: ProjectState, e: ev.Event) -> None:
+    """T939: the proposed task holds the agent's changeset it asks the user to approve."""
+    assert isinstance(e, ev.ChangesHeld)
+    state.held[e.n] = e
+
+
 @reduces(ev.TaskLeft)
 def _leave(state: ProjectState, e: ev.Event) -> None:
     """T919: the session lets go of the task: its hold and its mark as the one on it go; the task is as it was."""

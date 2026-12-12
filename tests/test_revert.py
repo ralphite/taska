@@ -73,7 +73,7 @@ class Revert(ProjectCase):
         self.assertEqual((self.t(2).parent, self.t(3).parent), (1, 1))
 
     def test_a_merge_reverted(self) -> None:
-        self.you("new Fix the gate\nnew Oil the hinge parent=T2\n")
+        self.agent("new Fix the gate\nnew Oil the hinge parent=T2\n")  # the agent's own: merged without asking
         self.agent("T2 merge T1\n")
         cs = self.last_cs()
         self.assertEqual(self.t(2).merged_into, 1)
