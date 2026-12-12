@@ -212,3 +212,29 @@ def made_by_organizer(state: ProjectState, rid: str) -> bool:
 
 def is_person(by: str) -> bool:
     return by in PEOPLE
+
+
+
+@dataclass
+class Changeset:
+    """One call's changes (T939), as they are in the log."""
+
+    cs: int  # the place in the log of its first change: its name, C and the number
+    events: List[ev.Event]
+
+
+def changesets(state: ProjectState, task: Optional[int] = None, doc: Optional[int] = None,
+               limit: int = 30) -> List[Changeset]:
+    """The latest changesets, newest first: all, or those that touched a task or a document."""
+    out: List[Changeset] = []
+    i = len(state.events)
+    while i > 0 and len(out) < limit:
+        first = state.event(i).changeset
+        group = state.events[first - 1:i]
+        i = first - 1
+        if task is not None and not any(task in (*x.tasks_touched(), *(getattr(x, "ns", None) or [])) for x in group):
+            continue
+        if doc is not None and not any(getattr(x, "d", None) == doc for x in group):
+            continue
+        out.append(Changeset(cs=first, events=group))
+    return out

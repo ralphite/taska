@@ -58,7 +58,9 @@ Rules, checked by `tests/test_architecture.py`:
    One call (`Project.run`: an agent's request, the page's commands, the organizer's plan for an input) is one
    changeset (T939, D169): its events are applied as they come, held, and written to the log together, or all taken
    back (the state rebuilt from the log) when a line is refused. Each event after the first carries `cs`, the place
-   in the log of the changeset's first event.
+   in the log of the changeset's first event. Every revert is `domain.revert`: the state at a point is the log replayed
+   up to it, and a revert compares it with now over a scope (a changeset, a task with its subtasks, a document) and
+   emits the changes that bring it back, as a changeset of its own.
 4. The projection (`domain.projection`) is one small reducer per event kind, registered in a table (a module per
    area); replaying the log is `for event in log: apply(state, event)`.
 5. Reads are pure functions of the state (`domain.rules`, `domain.history`, `agent_text.render`, `page_api.views`).

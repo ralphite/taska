@@ -30,6 +30,10 @@ GRAMMAR = (
     '  T03 say @worker <text>    to another agent session (its session= name): it gets T03 on its next /next or /do reply\n'
     '  T03 merge T01             merge T03 into T01 (use only for clear duplicates)\n'
     '  T03 delete                delete a task you proposed that the user has not answered (an alarm that went away)\n'
+    '  revert C14842             put back what that changeset changed, where nobody changed it since (T939)\n'
+    '  T03 revert C14842         T03 and its subtasks as they were before C14842: fields, words, tree, merges,\n'
+    '                            deletions (talk stays); D2 revert C14842 the same for a document. Your revert\n'
+    '                            keeps what the user changed since, and says what it left\n'
     '  T03 leave                 let go of a task you hold and do not work on (/next gave it to you by mistake, or it\n'
     "                            is another session's): its status stays, and /next gives it to another session\n"
     '  T03 take                  work on a task another session holds, only when the user asked you to (`T03 doing`\n'
@@ -92,6 +96,7 @@ AGENT = (
     '                            what changed: follow it from then on; the same when this guide changes)\n'
     "  curl -s BASE/D1           a document: numbered paragraphs (¶) with the user's comments under each\n"
     '  curl -s BASE/log?n=30     recent changes\n'
+    '  curl -s BASE/changes?ref=T03   the changesets (one call\'s changes each, C14842) of T03, D2, or all without ref\n'
     '  curl -s "BASE/open-session?task=T03"   Taska opens a new Claude Code session in the Claude app for T03 (the\n'
     '                            user sees it in the sidebar; only while they leave the Mac alone): for work that needs\n'
     '                            a session of its own when you may not start one yourself (&say=<more for it>)\n'

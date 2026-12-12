@@ -100,6 +100,9 @@ export type Command = From &
     // what the organizer did, and your earlier changes (commands/filings.py)
     | { op: 'filing-undo' | 'filing-redo' | 'organize-again'; id: string }
     | { op: 'revert'; seq: number }
+    // putting things back (commands/history.py, T939): a changeset, or a task with its subtasks or a document as before one
+    | { op: 'cs-revert'; cs: number }
+    | { op: 'back-to'; cs: number; ref?: string; d?: number }
     // the project (commands/project.py)
     | { op: 'cfg'; name: string }
     | { op: 'icon'; f: string }
@@ -153,6 +156,8 @@ export const OPS = {
   'filing-redo': true,
   'organize-again': true,
   revert: true,
+  'cs-revert': true,
+  'back-to': true,
   cfg: true,
   icon: true,
   move: true,

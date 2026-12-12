@@ -31,7 +31,7 @@ from .messages import NOT_FOUND, Request, Response, as_json, text
 
 TASK_PATH = re.compile(r"/([A-Za-z]?\d+)")
 BYTE_RANGE = re.compile(r"bytes=(\d*)-(\d*)$")
-AGENT_READS = ("/agent", "/next", "/rules", "/inbox", "/tasks", "/log")
+AGENT_READS = ("/agent", "/next", "/rules", "/inbox", "/tasks", "/log", "/changes")
 # T924: addresses agents kept guessing, answered as the ones Taska has: the guide, and a task, input or document
 GUESSED = {"/guide": "/agent", "/help": "/agent"}
 NESTED = re.compile(r"/(?:tasks?|items?|inputs?|docs?)/([A-Za-z]?\d+)(?:/[\w-]*)?")
@@ -196,6 +196,12 @@ def get(req: Request, p: Project, sub: str, base: str) -> Optional[Response]:
     if sub == "/log":
         with p.lock:
             return text(200, change_log.text(p.state, int(req.arg("n", "30"))))
+    if sub == "/changes":  # T939: the changesets, all or of a task (with its subtasks' own) or a document
+        with p.lock:
+            ref = req.arg("ref", "").strip()
+            doc = int(ref[1:]) if re.fullmatch(r"[Dd]\d+", ref) else None
+            task = rules.task_at(p.state, ref).n if ref and doc is None else None
+            return text(200, change_log.changes(p.state, task, doc, int(req.arg("n", "20"))))
     if TASK_PATH.fullmatch(sub):
         return _card(req, p, sub[1:], by)
     return None

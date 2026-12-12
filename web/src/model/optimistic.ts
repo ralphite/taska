@@ -495,6 +495,8 @@ const PREVIEW: { [K in Op]: (w: Work, c: CommandOf<K>) => void } = {
   'filing-redo': later,
   'organize-again': later,
   revert,
+  'cs-revert': later, // what it puts back comes with the server's answer (T939)
+  'back-to': later,
   cfg: later,
   icon: later,
 }

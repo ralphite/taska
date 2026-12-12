@@ -7,9 +7,10 @@ what agents read (those words stay exactly as they are; agents parse them).
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Optional, Sequence
 
 from ..domain import events as ev
+from ..domain.history import changesets
 from ..domain.state import ProjectState
 from ..domain.text import first_line, hm
 from ..domain.voices import one_line
@@ -23,6 +24,17 @@ def text(st: ProjectState, n: int) -> str:
     """The last n changes in the log's words, one a line."""
     return "".join(f"#{x['seq']} {hm(x['t'])} {x['who']}{' · ' + x['ses'] if x.get('ses') else ''} {said(x)}\n"
                    for x in entries(st, n)) or "\n"
+
+
+def changes(st: ProjectState, task: Optional[int] = None, doc: Optional[int] = None, n: int = 20) -> str:
+    """The latest changesets (T939), newest first, each with its changes in the log's words: what `revert C<n>`,
+    `T03 revert C<n>` and `D2 revert C<n>` name."""
+    out: List[str] = []
+    for c in changesets(st, task, doc, n):
+        e = c.events[0]
+        out.append(f"C{c.cs} {hm(e.t)} {e.by}{' · ' + e.ses if e.ses else ''}\n")
+        out += [f"  {said(entry(st, x))}\n" for x in c.events]
+    return "".join(out) or "no changes yet\n"
 
 
 def entries(st: ProjectState, n: int, before: int = 0) -> List[Entry]:

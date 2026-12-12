@@ -104,7 +104,7 @@ def _no_type(head: str, words: str, opts: Dict[str, Any]) -> None:
 def _starts_command(line: str) -> bool:
     """Whether a line begins a command: ack, new, rules, project, a task's code or a document's."""
     word = line.strip().split(" ", 1)[0]
-    return word.lower() in ("ack", "new", "rules", "project") or bool(_TASK_WORD.fullmatch(word) or _DOC_WORD.fullmatch(word))
+    return word.lower() in ("ack", "new", "rules", "project", "revert") or bool(_TASK_WORD.fullmatch(word) or _DOC_WORD.fullmatch(word))
 
 
 def _fence_open(lines: List[str]) -> bool:
@@ -180,6 +180,8 @@ def command(head: str, cont: str) -> Union[Command, List[Command]]:
         return _rules(rest, cont)
     if low == "project":
         return _project(rest)
+    if low == "revert":  # revert C14842: what that changeset changed goes back (T939)
+        return {"op": "cs-revert", "cs": _changeset_word(rest, "revert C14842")}
     if _DOC_WORD.fullmatch(word):
         return _doc_command(word, rest, cont)
     if not _TASK_WORD.fullmatch(word):
@@ -211,6 +213,8 @@ def command(head: str, cont: str) -> Union[Command, List[Command]]:
         return {"op": "set", "ref": word, "f": {"group": verb_l == "group"}, "src": None}
     if verb_l == "take" and not rest2.strip():  # doing, taken from the session that holds it, as the user asked (T772)
         return {"op": "set", "ref": word, "f": {"status": "doing"}, "src": None, "take": True}
+    if verb_l == "revert":  # T12 revert C14842: T12 and its subtasks as they were before it (T939)
+        return {"op": "back-to", "ref": word, "cs": _changeset_word(rest2, f"{word} revert C14842")}
     if verb_l == "leave" and not rest2.strip():  # T919: let go of a task it holds, its status as it is
         return {"op": "leave", "ref": word}
     until = re.fullmatch(r"(?i)later\s+until\s+(\S+)(?:\s+(.*))?", rest, re.S)
@@ -322,4 +326,14 @@ def _doc_command(word: str, rest: str, cont: str) -> Command:
         if m.group(2):  # ¶3.2: the second thread on paragraph 3
             out["pick"] = m.group(2)
         return out
-    raise Refused(f"{word}: use doc or reply")
+    if v == "revert":  # D5 revert C14842: the document as it was before it (T939)
+        return {"op": "back-to", "d": word[1:], "cs": _changeset_word(rest2, f"{word} revert C14842")}
+    raise Refused(f"{word}: use doc, reply or revert")
+
+
+def _changeset_word(rest: str, use: str) -> str:
+    """A changeset named after revert: C and its number, as `curl -s BASE/changes` lists them."""
+    words = rest.split()
+    if len(words) != 1 or not re.fullmatch(r"[Cc]\d+", words[0]):
+        raise Refused(f"use: {use} (`curl -s BASE/changes` lists the changesets)")
+    return words[0][1:]

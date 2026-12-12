@@ -54,7 +54,7 @@ export const SAMPLES = {
   "fixes": []
  },
  "view": {
-  "cursor": "1a1b1cd8b0d.41.57.2.c12c5345",
+  "cursor": "1a1b1cd8b0f.41.32.2.d66b4391",
   "full": true,
   "tasks": [
    {
@@ -207,7 +207,7 @@ export const SAMPLES = {
      "t": "2026-11-06T09:00:00-08:00"
     },
     "readBy": {
-     "claude-code": 1793984400201
+     "claude-code": 1793984400198
     }
    },
    {
@@ -790,7 +790,7 @@ export const SAMPLES = {
         "ses": "sample"
        },
        {
-        "id": 30,
+        "id": 32,
         "key": "4be021e4c5",
         "th": 8,
         "quote": "# Plan",
@@ -830,9 +830,9 @@ export const SAMPLES = {
     "detached": [],
     "whole": [
      {
-      "id": 31,
+      "id": 33,
       "key": "doc",
-      "th": 31,
+      "th": 33,
       "quote": "",
       "text": "Looks right.",
       "by": "you",
@@ -1006,17 +1006,17 @@ export const SAMPLES = {
    "agents": [
     {
      "name": "claude-code",
-     "t": 1793984400235,
+     "t": 1793984400230,
      "waiting": false,
      "session": "sample",
      "sessions": [
       {
        "name": "sample",
-       "t": 1793984400235
+       "t": 1793984400230
       },
       {
        "name": "helper",
-       "t": 1793984400148,
+       "t": 1793984400150,
        "sid": "aaaaaaaa-1111-2222-3333-444444444444",
        "on": {
         "n": 3,
@@ -1043,7 +1043,7 @@ export const SAMPLES = {
      "t": "2026-11-06T09:00:00-08:00"
     },
     {
-     "seq": 29,
+     "seq": 31,
      "n": 3,
      "f": {
       "status": "open",
@@ -1102,22 +1102,22 @@ export const SAMPLES = {
    ],
    "phone": false,
    "base": "http://127.0.0.1:7340/p/shop",
-   "key": "32sa-7ygs",
+   "key": "y8uj-7dey",
    "remote": "",
    "lan": "",
-   "filesCap": "206dd9e3c8005848c6ef7021"
+   "filesCap": "efea8ec73d27cb9ae8559c4e"
   },
   "server": {
-   "page": "index-C-BztySs.js",
+   "page": "index-L1G8nKHJ.js",
    "update": false,
    "dev": true
   }
  },
  "changes": {
-  "cursor": "1a1b1cd8b0d.41.57.2.c12c5345",
+  "cursor": "1a1b1cd8b0f.41.32.2.d66b4391",
   "same": true,
   "server": {
-   "page": "index-C-BztySs.js",
+   "page": "index-L1G8nKHJ.js",
    "update": false,
    "dev": true
   }
@@ -1128,7 +1128,7 @@ export const SAMPLES = {
    "ok T01 pri=P0"
   ],
   "changes": {
-   "cursor": "1a1b1cd8b0d.42.58.2.c12c5345",
+   "cursor": "1a1b1cd8b0f.42.33.2.d66b4391",
    "full": false,
    "tasks": [
     {
@@ -1281,7 +1281,7 @@ export const SAMPLES = {
       "t": "2026-11-06T09:00:00-08:00"
      },
      "readBy": {
-      "claude-code": 1793984400201
+      "claude-code": 1793984400198
      }
     }
    ],
@@ -1312,17 +1312,17 @@ export const SAMPLES = {
     "agents": [
      {
       "name": "claude-code",
-      "t": 1793984400235,
+      "t": 1793984400230,
       "waiting": false,
       "session": "sample",
       "sessions": [
        {
         "name": "sample",
-        "t": 1793984400235
+        "t": 1793984400230
        },
        {
         "name": "helper",
-        "t": 1793984400148,
+        "t": 1793984400150,
         "sid": "aaaaaaaa-1111-2222-3333-444444444444",
         "on": {
          "n": 3,
@@ -1360,7 +1360,7 @@ export const SAMPLES = {
       "t": "2026-11-06T09:00:00-08:00"
      },
      {
-      "seq": 29,
+      "seq": 31,
       "n": 3,
       "f": {
        "status": "open",
@@ -1419,13 +1419,13 @@ export const SAMPLES = {
     ],
     "phone": false,
     "base": "http://127.0.0.1:7340/p/shop",
-    "key": "32sa-7ygs",
+    "key": "y8uj-7dey",
     "remote": "",
     "lan": "",
-    "filesCap": "206dd9e3c8005848c6ef7021"
+    "filesCap": "efea8ec73d27cb9ae8559c4e"
    },
    "server": {
-    "page": "index-C-BztySs.js",
+    "page": "index-L1G8nKHJ.js",
     "update": false,
     "dev": true
    }
@@ -1742,37 +1742,13 @@ export const SAMPLES = {
   {
    "seq": 34,
    "t": "2026-11-06T09:00:00-08:00",
-   "who": "org",
-   "kind": "org",
-   "src": "r3",
-   "ok": true,
-   "msg": "Created T6"
-  },
-  {
-   "seq": 33,
-   "t": "2026-11-06T09:00:00-08:00",
-   "who": "org",
-   "kind": "add",
-   "n": 6,
-   "tags": [],
-   "pri": "P2",
-   "when": "now",
-   "title": "Sort the export by date",
-   "src": "r3",
-   "codes": {
-    "6": "T06"
-   }
-  },
-  {
-   "seq": 32,
-   "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "in",
    "id": "r5",
    "text": "One more thing"
   },
   {
-   "seq": 31,
+   "seq": 33,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "dc",
@@ -1780,7 +1756,7 @@ export const SAMPLES = {
    "text": "Looks right."
   },
   {
-   "seq": 30,
+   "seq": 32,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "dc",
@@ -1788,7 +1764,7 @@ export const SAMPLES = {
    "text": "Read it from the address."
   },
   {
-   "seq": 29,
+   "seq": 31,
    "t": "2026-11-06T09:00:00-08:00",
    "who": "you",
    "kind": "set",
@@ -1817,6 +1793,30 @@ export const SAMPLES = {
    ],
    "codes": {
     "3": "T03"
+   }
+  },
+  {
+   "seq": 30,
+   "t": "2026-11-06T09:00:00-08:00",
+   "who": "org",
+   "kind": "org",
+   "src": "r3",
+   "ok": true,
+   "msg": "Created T6"
+  },
+  {
+   "seq": 29,
+   "t": "2026-11-06T09:00:00-08:00",
+   "who": "org",
+   "kind": "add",
+   "n": 6,
+   "tags": [],
+   "pri": "P2",
+   "when": "now",
+   "title": "Sort the export by date",
+   "src": "r3",
+   "codes": {
+    "6": "T06"
    }
   },
   {
@@ -2173,12 +2173,12 @@ export const SAMPLES = {
  },
  "newSharedRules": {
   "ok": true,
-  "slug": "~m9hg9",
+  "slug": "~hge5t",
   "name": "Coding"
  },
  "sharedRules": [
   {
-   "slug": "~hjhun",
+   "slug": "~7c49b",
    "name": "/bug",
    "md": "Find the cause, fix it, and verify it on the real page before reporting.\n\n- When the user uses /bug, they are reporting something broken: find the cause and fix it without asking first.\n- Reproduce it first and find the root cause; check and fix the other places built the same way, and say which ones you checked when done.\n- Add a test that locks the problem in, run the checks, then ship.\n- Report done only after confirming the fix on the live service with the existing data; hand browser testing to a test sub-session as the project rules say.\n- Report: the cause, what changed, how it was verified, and what is not verified yet.\n- Stop and ask only when the fix needs a real design choice.\n- Organizer: turn a /bug input into a task tagged #bug, or file it under an existing task for the same problem.",
    "parts": [],
@@ -2188,7 +2188,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~6b584",
+   "slug": "~gck4k",
    "name": "/doc",
    "md": "Write the result as a document; the message only links to it.\n\n- When the user uses /doc, put the answer or result in a Taska document: update the related one if there is one, otherwise create one.\n- The task's message holds only a sentence or two of conclusion and the document link, never the full text.\n- The document has a title and sections and states the conclusions and content directly, not the process.\n- Used together with another request (for example \"/doc look into ...\"), do what that asks and put the result in the document.\n- Organizer: file a /doc input under the related task (create one if there is none) and tell the agent the result goes in a document.",
    "parts": [],
@@ -2198,7 +2198,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~p4vxd",
+   "slug": "~pjvjz",
    "name": "/plan",
    "md": "Plan first; build once the user decides.\n\n- When the user uses /plan, write only the plan first: no code changes, no data changes, no shipping.\n- Keep the plan high level, in the user's language: the goal, the approach (product design, architecture, key choices and why) and what counts as done. Leave details to decide during implementation.\n- List only the real choices for the user, as an ask, with each option saying who does what; decide what you can yourself and say so in the plan.\n- If the plan does not fit in ten lines, write it as a document and put the conclusion and link in the task.\n- Once the user decides, build what was decided without asking about details again.\n- Organizer: file a /plan input under the related task (create one if there is none) and hand it to the agent as a \"plan first\" request.",
    "parts": [],
@@ -2208,7 +2208,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~q8r25",
+   "slug": "~gjbdj",
    "name": "/proto",
    "md": "Build a clickable prototype to show first; build it for real once the user picks.\n\n- When the user uses /proto, build a prototype first (in Storybook, if the project has one): compose it from the product's existing components and pages, with data like the real data; do not change product behavior and do not ship.\n- Change only the part asked for and keep everything else exactly as it is now. Show the normal flow first, then the other key states; it must work on both desktop and phone.\n- When there are several ways to do it, make one story each, differing only in the real trade-offs, each the best version of that way you can think of.\n- Put the prototype link and screenshots in the task and ask whether to go ahead; once the user picks, turn it into the real implementation and ship it.\n- Organizer: file a /proto input under the related task (create one if there is none) and hand it to the agent as a \"prototype first\" request.",
    "parts": [],
@@ -2218,7 +2218,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~ymrvy",
+   "slug": "~ffcd5",
    "name": "/qa",
    "md": "Answer the question; only answer, do nothing else.\n\n- When the user uses /qa, they are asking a question, not giving an instruction: only answer. Do not change code, documents or tasks (when the question is not about a specific task, only create a task to hold the answer), and do not treat the question as work to do.\n- When the question is about a document or task, read it first (the whole document, the task's discussion, the related code), then answer. Answer where it was asked: with say on a task, with reply on a document.\n- Give the direct conclusion first, then the evidence: quote the document passage, code location or data. Say so when you are not sure; do not guess.\n- When several questions are asked at once, answer each in turn.\n- If you notice something worth doing while answering, mention it briefly at the end and do not do it yourself; the user decides.\n- Organizer: when a /qa question is about a task or document, file it there as a question for the agent; when it is not about a specific task, create a task (its title is the question) and answer there.",
    "parts": [],
@@ -2228,7 +2228,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~bvh2q",
+   "slug": "~92q4k",
    "name": "/quick",
    "md": "Small change: make it and ship it, with no plan and no questions.\n\n- When the user uses /quick, do exactly what it says: make the change, run type checks, lint and unit tests, ship, then report.\n- No plan, no ask, no heavy tests.\n- Change only the place mentioned and keep everything else as it is.\n- If it turns out not to be small (it needs a real design choice, could lose data, or touches a core flow), stop, say why, and handle it as a normal task.\n- Organizer: file a /quick input under the related task (create one if there is none) and hand it to the agent to do directly.",
    "parts": [],
@@ -2238,7 +2238,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~rb829",
+   "slug": "~96d58",
    "name": "/research",
    "md": "Research in depth across many sources, with citations.\n\n- When the user uses /research, they want a research conclusion: look across many sources, and do not change code or data.\n- For topics with many sources to compare (product comparisons, the state of a field, literature), use a deep research tool such as ChatGPT's or Gemini's; also search the web and local material yourself.\n- Give every conclusion a source link; keep apart what you verified yourself, what a source says, and what is inference.\n- Write the result as a document; put a summary of the conclusions and the document link in the task.\n- Do not spend extra money (credits, paid quota).\n- Organizer: file a /research input under the related task (create one if there is none) and hand it to the agent as a research request.",
    "parts": [],
@@ -2248,7 +2248,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~2567m",
+   "slug": "~cbdwd",
    "name": "/why",
    "md": "Find out what is going on: explain the cause and propose fixes, without changing code.\n\n- When the user uses /why, they are asking for the cause: find out, explain it clearly and propose fixes. No code changes, no data changes, no shipping.\n- Look at the evidence first: logs, data, code; reproduce it if you can. State what the conclusion rests on, and keep apart what is confirmed and what is inferred.\n- Give the direct conclusion first, then the evidence.\n- End with the options, one sentence each on what it does and what it costs, and let the user pick with an ask; act only once they pick. If nothing is worth doing, say so.\n- Organizer: file a /why input under the task it asks about (create one if there is none) and hand it to the agent as a question.",
    "parts": [],
@@ -2258,7 +2258,7 @@ export const SAMPLES = {
    "used": []
   },
   {
-   "slug": "~m9hg9",
+   "slug": "~hge5t",
    "name": "Coding",
    "md": "## Tests (when to run them)\n\n- Run them.",
    "parts": [
@@ -2291,7 +2291,7 @@ export const SAMPLES = {
    "docs": 0,
    "agents": [],
    "work": false,
-   "t": 1797014706581,
+   "t": 1797052412713,
    "needs": 0
   },
   {
@@ -2304,7 +2304,7 @@ export const SAMPLES = {
    "docs": 1,
    "agents": [],
    "work": true,
-   "t": 1797014706753,
+   "t": 1797052412880,
    "needs": 0
   },
   {
@@ -2318,17 +2318,17 @@ export const SAMPLES = {
    "agents": [
     {
      "name": "claude-code",
-     "t": 1793984400235,
+     "t": 1793984400230,
      "waiting": false,
      "session": "sample",
      "sessions": [
       {
        "name": "sample",
-       "t": 1793984400235
+       "t": 1793984400230
       },
       {
        "name": "helper",
-       "t": 1793984400148,
+       "t": 1793984400150,
        "sid": "aaaaaaaa-1111-2222-3333-444444444444",
        "on": {
         "n": 3,
@@ -2340,7 +2340,7 @@ export const SAMPLES = {
     }
    ],
    "work": true,
-   "t": 1797014706854,
+   "t": 1797052412911,
    "needs": 3
   }
  ],
@@ -2539,7 +2539,7 @@ export const SAMPLES = {
       "t": "2026-11-06T09:00:00-08:00"
      },
      "readBy": {
-      "claude-code": 1793984400201
+      "claude-code": 1793984400198
      }
     },
     "parentCode": null,
@@ -2935,7 +2935,7 @@ export const SAMPLES = {
   "tidy": true
  },
  "pushKey": {
-  "key": "BIDEw-IS_CXP4QAI0jud59cmIWVfwtg13advLIsQN2FEdeqUbpRldJCw-vPBBgYqxNnni8sxwTkDkAe1L-ahWk0",
+  "key": "BF3nKkFih4jekEQYmmdsM4Q4shHHGjjQUgIYQ5EVCiMxRlq035ba589BmBjH6fAJ1-AM2HxakPtILO5JXfeDZ8k",
   "on": false
  },
  "setPush": {
@@ -2991,7 +2991,7 @@ export const SAMPLES = {
  },
  "newKey": {
   "ok": true,
-  "key": "ych2-svn6"
+  "key": "g3ur-6guk"
  },
  "login": {
   "ok": true
@@ -3027,6 +3027,12 @@ export const SERVER_READS = {
   "refs",
   "src"
  ],
+ "back-to": [
+  "cs",
+  "d",
+  "ref",
+  "src"
+ ],
  "cfg": [
   "name",
   "src"
@@ -3037,6 +3043,10 @@ export const SERVER_READS = {
   "src",
   "v",
   "wrong"
+ ],
+ "cs-revert": [
+  "cs",
+  "src"
  ],
  "dc": [
   "d",
