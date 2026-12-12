@@ -132,9 +132,10 @@ def subtree(state: ProjectState, n: int, since: int) -> Set[int]:
     return out
 
 
-def plan(state: ProjectState, wanted: Dict[Key, Any], kept: List[str], by: str, ses: Optional[str]) -> Plan:
+def plan(state: ProjectState, wanted: Dict[Key, Any], kept: List[str], by: str, ses: Optional[str],
+         undo_of: Optional[int] = None) -> Plan:
     """The changes that give each key its wanted value, in an order that works: brought back, taken out of merges,
-    fields, merged, removed; then documents."""
+    fields, merged, removed; then documents. `undo_of`: the page's Undo of your change (its field changes say so)."""
     p = Plan(kept=list(kept))
     restore: List[int] = []
     remove: List[int] = []
@@ -167,7 +168,7 @@ def plan(state: ProjectState, wanted: Dict[Key, Any], kept: List[str], by: str, 
     if restore:
         p.events.append(ev.TasksRestored(ns=sorted(restore), by=by, ses=ses))
     p.events += [ev.TaskUnmerged(n=n, into=into, by=by, ses=ses) for n, into in unmerge]
-    p.events += [ev.FieldsSet(n=n, f=f, was={k: state.tasks[n].get(k) for k in f}, by=by, ses=ses)
+    p.events += [ev.FieldsSet(n=n, f=f, was={k: state.tasks[n].get(k) for k in f}, by=by, ses=ses, undo_of=undo_of)
                  for n, f in sorted(fields.items())]
     p.events += [ev.TaskMerged(n=n, into=into, by=by, ses=ses) for n, into in merge]
     if remove:

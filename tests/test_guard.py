@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from support import ProjectCase  # noqa: E402
 from taska.agent_text.language import parse  # noqa: E402
-from taska.domain import events as ev, guard  # noqa: E402
+from taska.domain import events as ev, guard, history  # noqa: E402
 
 
 class Guard(ProjectCase):
@@ -49,6 +49,17 @@ class Guard(ProjectCase):
         applied = [e for e in self.p.state.events if isinstance(e, ev.FieldsSet) and e.n == 1 and e.f.get("pri") == "P3"]
         self.assertEqual(applied[0].by, "claude-code")  # as the agent's
         self.assertEqual(applied[0].ses, "worker")
+
+    def test_the_pages_undo_of_an_approval_takes_the_applied_change_back(self) -> None:
+        self.you("new Paint the fence\nnew Fix the gate\n")
+        self.agent("T2 merge T1\n")
+        self.you("T3 open\n")
+        self.assertEqual(self.p.state.tasks[2].merged_into, 1)
+        undo = [u for u in history.undoable(self.p.state) if u.n == 3]
+        out = self.p.run([(1, {"op": "revert", "seq": undo[0].seq})], "you")[0]
+        self.assertTrue(out[0].startswith("ok T3 undone"), out)
+        self.assertIsNone(self.p.state.tasks[2].merged_into)
+        self.assertEqual(self.p.state.tasks[3].status, "proposed")  # to approve again, or drop
 
     def test_merging_a_users_task_waits_for_them(self) -> None:
         self.you("new Paint the fence\nnew Fix the gate\n")

@@ -3,12 +3,11 @@ filing back, put it back, ask the organizer again, put back one change of yours.
 
 from __future__ import annotations
 
-from ..domain import events as ev
+from ..domain import events as ev, revert as rv
 from ..domain.history import filings, redo_blocked, undoable as changes_undoable
 from ..domain.input_states import undoable
 from ..domain.vocab import Refused
 from .base import Args, Outcome, Run, handles
-from .tasks import set_fields
 from .rules import undo_filing as undo_rules
 
 
@@ -53,9 +52,16 @@ def organize_again(r: Run, a: Args) -> Outcome:
 
 @handles("revert")
 def revert(r: Run, a: Args) -> Outcome:
-    """Put back one of your changes (the page's Undo of something done earlier)."""
+    """Put back one of your changes (the page's Undo of something done earlier): its whole changeset (T939), so an
+    approval that applied an agent's held change takes that back too."""
     seq = a.number("seq")
     u = next((u for u in changes_undoable(r.state, 50) if u.seq == seq), None)
     if not u:
         raise Refused("that change can't be undone any more: it was undone already, or changed again since")
-    return set_fields(r, Args({"op": "set", "ref": r.state.code(u.n), "f": u.was, "undo_of": seq}))
+    cs = r.state.event(seq).changeset
+    wanted, kept = rv.changeset(r.state, cs)
+    p = rv.plan(r.state, wanted, kept, r.by, r.session or None, undo_of=seq)
+    for e in p.events:
+        r.emit(e)
+    code = r.state.code(u.n)
+    return Outcome(f"ok {code} undone: {', '.join(p.back) or 'nothing left to put back'}", "Updated " + code)
