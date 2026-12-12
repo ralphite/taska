@@ -149,11 +149,17 @@ class Project:
                 raise Refused(f"project {self.slug} was deleted")
             event.t = now_iso()
             self.store.commit(event)
-            self.news.bump()
+            if not self.store.holding:  # a changeset's changes are told when it is written
+                self._tell([event])
+
+    def _tell(self, events: Sequence[ev.Event]) -> None:
+        """Changes written: whoever waits for news hears them."""
+        self.news.bump()
+        for event in events:
             self.codex_notifications.on_event(event)
             self.waker.on_event(event)
-            if self.shared:
-                self.shared.changed(self.slug)  # what is found by meaning catches up soon
+        if self.shared:
+            self.shared.changed(self.slug)  # what is found by meaning catches up soon
 
     def bring_back_laters(self, today: str) -> int:
         """Tasks Later until `today` (YYYY-MM-DD, local) or before go back to Now by themselves (D115 #21). -> how many."""
@@ -165,8 +171,18 @@ class Project:
 
     def run(self, commands: Sequence[Tuple[int, Command]], by: str, src: Optional[str] = None, keep: bool = False,
             session: str = "") -> Tuple[List[str], List[str]]:
+        """One call's commands, one changeset (T939): all of them written, or none when one is refused."""
         with self.lock:
-            return run_all(self, commands, by, src=src, keep=keep, session=" ".join(session.split())[:60])
+            self.store.begin()
+            try:
+                lines, labels = run_all(self, commands, by, src=src, keep=keep, session=" ".join(session.split())[:60])
+            except BaseException:
+                self.store.end(False)
+                raise
+            written = self.store.end(not any(x.startswith("err") for x in lines))
+            if written:
+                self._tell(written)
+            return lines, labels
 
     # -- what command handlers ask (commands.base.Changes) ------------------------------
 

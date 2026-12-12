@@ -30,20 +30,28 @@ def run_one(r: Run, raw: Mapping[str, Any]) -> Outcome:
 def run_all(project_: Changes, commands: Sequence[Tuple[int, Command]], by: str, src: Optional[str] = None,
             keep: bool = False, session: str = "") -> Tuple[List[str], List[str]]:
     """Run commands in order -> (one answer line each, the organizer's labels). `keep`: link the changes to `src`
-    without marking it handled. The caller holds the project lock."""
+    without marking it handled. The caller holds the project lock. A call is all or nothing (T939): when a line is
+    refused, every line says so and the caller writes none of its changes."""
     r = Run(project=project_, by=by, ctx=RefContext(src=src, keep=keep), session=session)
     lines: List[str] = []
     labels: List[str] = []
+    done: List[Tuple[int, int]] = []  # (line number, its answer's place) of the lines that went through
     for no, command in commands[:MAX_OPS]:
         try:
             if isinstance(command, Refused):
                 raise command
             out = run_one(r, command)
+            done.append((no, len(lines)))
             lines.append(out.line)
             if out.label:
                 labels.append(out.label)
         except Refused as ex:
             lines.append(f"err{f' L{no}' if no else ''}: {ex}")
     if len(commands) > MAX_OPS:
-        lines.append(f"err: only the first {MAX_OPS} commands were run")
+        lines.append(f"err: a call takes at most {MAX_OPS} commands: none was written")
+    if len(done) < len(lines):
+        for no, i in done:
+            lines[i] = f"err{f' L{no}' if no else ''}: not written, as another line of this call was refused " \
+                       f"(a call is all or nothing): {lines[i]}"
+        labels = []
     return lines, labels

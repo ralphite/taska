@@ -32,6 +32,17 @@ def apply(state: ProjectState, event: ev.Event) -> None:
     note_agent(state, event)
 
 
+def rebuild(events: List[ev.Event]) -> ProjectState:
+    """A state from changes already read (a changeset taken back before it was written, T939)."""
+    state = ProjectState()
+    for event in events:
+        try:
+            apply(state, event)
+        except Exception:  # skipped as when the log was first read
+            pass
+    return state
+
+
 def replay(rows: List[ev.Row], warn: Callable[[int, str], None]) -> ProjectState:
     """A state from a stored log; a change that cannot be read or applied is told to `warn` and skipped."""
     state = ProjectState()
@@ -40,7 +51,8 @@ def replay(rows: List[ev.Row], warn: Callable[[int, str], None]) -> ProjectState
             event = ev.decode(row)
         except ev.Unreadable as ex:
             event = ev.Unknown(kind=str(row.get("k", "")), raw=dict(row), by=str(row.get("by") or ""),
-                               t=str(row.get("t") or ""), ses=row.get("ses") or None, src=row.get("src"))
+                               t=str(row.get("t") or ""), ses=row.get("ses") or None, src=row.get("src"),
+                               cs=row.get("cs") or None)
             warn(i, f"could not read: {ex}")
         try:
             apply(state, event)

@@ -90,11 +90,14 @@ class ProjectDb:
                 row = None
             yield int(seq), row if isinstance(row, dict) else None, str(data)
 
-    def append(self, seq: int, row: Dict[str, Any]) -> None:
-        """One change, at the end of the log."""
+    def append(self, seq: int, rows: List[Dict[str, Any]]) -> None:
+        """Changes at the end of the log, the first numbered `seq`: all of them or none (one changeset, T939)."""
         with self._lock:
-            self._con.execute("INSERT INTO events (seq, k, t, by, data) VALUES (?, ?, ?, ?, ?)",
-                              (seq, str(row.get("k", "")), row.get("t"), row.get("by"), dumps(row)))
+            with self._con:
+                self._con.execute("BEGIN")
+                self._con.executemany("INSERT INTO events (seq, k, t, by, data) VALUES (?, ?, ?, ?, ?)",
+                                      [(seq + i, str(r.get("k", "")), r.get("t"), r.get("by"), dumps(r))
+                                       for i, r in enumerate(rows)])
 
     @property
     def version(self) -> str:

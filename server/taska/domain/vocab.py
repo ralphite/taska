@@ -37,7 +37,7 @@ VOICE_HOLD = 150  # seconds an input waits for its voice note's words, at most
 
 MAX_TEXT = 200_000
 MAX_FILE = 25 * 1024 * 1024
-MAX_OPS = 50
+MAX_OPS = 200
 TITLE_MAX = 60
 
 SLUG_CHARS = "abcdefghjkmnpqrstuvwxyz23456789"

@@ -3,15 +3,19 @@ step with the state.
 
 `commit` is the one way a change gets in: the log first (a change in the log is never lost), then the state. The
 state rows follow within a second; only the rows that changed are written.
+
+A changeset (T939) is the changes of one call, all of them or none: between `begin` and `end` a change is applied to
+the state at once (the commands after it read it) and held; `end` writes them to the log in one go, or takes them all
+back (the state rebuilt from the log as it was).
 """
 
 from __future__ import annotations
 
 import threading
-from typing import Any, Callable, Dict, Mapping, Optional, Set
+from typing import Any, Callable, Dict, List, Mapping, Optional, Set
 
 from ..domain import events as ev
-from ..domain.projection import apply, replay
+from ..domain.projection import apply, rebuild, replay
 from ..domain.state import ProjectState
 from ..infra.project_db import FORMAT_VERSION, ProjectDb, StateRows, dumps
 
@@ -57,6 +61,8 @@ class ProjectStore:
         self.state = replay(rows, warn)
         self._written = WrittenRows()
         self._flusher: Optional[threading.Timer] = None
+        self._held: Optional[List[ev.Event]] = None  # the changes of the changeset begun, not yet in the log
+        self._claims_then: Dict[int, Any] = {}  # who held which task when it began (not changes: kept as they were)
         self.write_state(full=True)
 
     @property
@@ -69,10 +75,49 @@ class ProjectStore:
         return len(self.state.events)
 
     def commit(self, event: ev.Event) -> None:
-        """Into the log, then the state. The caller holds the project's lock."""
-        self.db.append(self.count + 1, event.to_row())
+        """Into the log, then the state; within a changeset, into the state and held. The caller holds the project's
+        lock."""
+        if self._held is None:
+            self.db.append(self.count + 1, [event.to_row()])
+            apply(self.state, event)
+            self._soon_write()
+            return
+        if self._held:
+            event.cs = self._held[0].seq
         apply(self.state, event)
-        self._soon_write()
+        self._held.append(event)
+
+    @property
+    def holding(self) -> bool:
+        """A changeset is open: its changes are not in the log yet."""
+        return self._held is not None
+
+    def begin(self) -> None:
+        """A changeset starts: the changes until `end` are written together or not at all."""
+        assert self._held is None, "a changeset is open already"
+        self._held = []
+        self._claims_then = dict(self.state.claims)
+
+    def end(self, keep: bool) -> List[ev.Event]:
+        """The changeset ends: its changes written to the log (keep), or all taken back. -> the changes written."""
+        held, self._held = self._held or [], None
+        if not held:
+            return []
+        if keep:
+            try:
+                self.db.append(held[0].seq, [e.to_row() for e in held])
+            except BaseException:
+                self._take_back(held)
+                raise
+            self._soon_write()
+            return held
+        self._take_back(held)
+        return []
+
+    def _take_back(self, held: List[ev.Event]) -> None:
+        was = rebuild(self.state.events[:held[0].seq - 1])
+        was.claims = self._claims_then
+        vars(self.state).update(vars(was))  # the same state object: whoever holds it sees it as it was
 
     def write_state(self, full: bool = False) -> None:
         """Write the rows of the current state that changed since the last write (all of them with full)."""

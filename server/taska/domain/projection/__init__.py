@@ -6,7 +6,7 @@ the behaviour of the stored format, kept exactly.
 """
 
 from . import docs, filing, inputs, tasks, voices  # noqa: F401  (each registers its reducers)
-from .core import apply, replay
+from .core import apply, rebuild, replay
 from .docs import thread_of
 
-__all__ = ["apply", "replay", "thread_of"]
+__all__ = ["apply", "rebuild", "replay", "thread_of"]

@@ -17,6 +17,12 @@ class Event:
     ses: Optional[str] = None
     seq: int = 0  # its place in the log, from 1; set when it is applied
     src: Optional[str] = None  # the input it came from, for the kinds that keep one
+    cs: Optional[int] = None  # its changeset (T939): the first change of the call that made it, kept when not itself
+
+    @property
+    def changeset(self) -> int:
+        """The changeset it belongs to: the place in the log of the first change of the same call (T939)."""
+        return self.cs or self.seq
 
     KIND: ClassVar[str] = ""
 
@@ -28,6 +34,8 @@ class Event:
         row: Row = {"k": self.KIND, **self.body(), "t": self.t}
         if self.ses:
             row["ses"] = self.ses
+        if self.cs:
+            row["cs"] = self.cs
         return row
 
     def tasks_touched(self) -> List[int]:
@@ -48,7 +56,7 @@ class Unknown(Event):
     raw: Row = field(default_factory=dict)
 
     def body(self) -> Row:
-        return {k: v for k, v in self.raw.items() if k not in ("k", "t", "ses")}
+        return {k: v for k, v in self.raw.items() if k not in ("k", "t", "ses", "cs")}
 
     def to_row(self) -> Row:
         return dict(self.raw)
@@ -81,7 +89,7 @@ def need(row: Row, key: str) -> Any:
 
 
 def common(row: Row) -> Dict[str, Any]:
-    return {"by": row.get("by") or "", "t": row.get("t") or "", "ses": row.get("ses") or None}
+    return {"by": row.get("by") or "", "t": row.get("t") or "", "ses": row.get("ses") or None, "cs": row.get("cs") or None}
 
 
 Reader = Callable[[Row], Event]

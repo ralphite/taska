@@ -46,7 +46,6 @@ SEED = """new #bug P1 now Export ignores the active filter
   The export should keep the filter I set.
 new P2 later parent=$ Read the filter from the address
 new P2 now Export to Excel
-B1 doing
 B1 progress Reproduced it: the export reads the list before the filter
 B1 ask Which format should the export use?
   ```form
