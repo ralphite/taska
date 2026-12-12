@@ -86,6 +86,8 @@ export class TaskActions {
         can: (saved) => {
           const now = this.d.model()?.byN.get(n) as (Task & Record<string, unknown>) | undefined
           if (!saved || !now || same(now[f], v)) return true
+          // T939: approving an agent's held change applies it and makes the task done at once: Undo takes it all back
+          if (f === 'status' && v === 'open' && before === 'proposed' && now[f] === 'done' && this.d.undoSeq(n, f)) return true
           this.d.toasts.show(`${ref} changed since: nothing put back`)
           return false
         },

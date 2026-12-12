@@ -64,7 +64,7 @@ def hold(r: Run, commands: List[Dict[str, Any]], lines: List[str], why: str) -> 
     did = "\n".join(f"- {x[3:] if x.startswith('ok ') else x}" for x in lines)
     body = (f"An agent's change, held for your approval (T939): {why}. Approve it and all of it is applied at once; "
             f"drop it and nothing changes.\n\nWhat it does:\n{did}")
-    r.emit(ev.TaskAdded(n=n, by=r.by, title=f"Approve a change that {why.removeprefix('it ')}"[:TITLE_MAX],
+    r.emit(ev.TaskAdded(n=n, by=r.by, title=_short(f"Approve a change that {why.removeprefix('it ')}"),
                         status="proposed", body_text=body))
     r.emit(ev.ChangesHeld(n=n, commands=commands, why=why, by=r.by))
     code = s.code(n)
@@ -95,3 +95,10 @@ def apply_held(r: Run, n: int) -> str:
     r.emit(ev.MessagePosted(n=n, by=TASKA, kind="progress",
                             text="Applied:\n" + "\n".join(f"- {x[3:] if x.startswith('ok ') else x}" for x in done)))
     return f" (approved: its held change is applied: {len(done)} commands)"
+
+
+def _short(title: str) -> str:
+    """A title that fits, cut between words."""
+    if len(title) <= TITLE_MAX:
+        return title
+    return title[:TITLE_MAX - 1].rsplit(" ", 1)[0].rstrip(",") + "…"
