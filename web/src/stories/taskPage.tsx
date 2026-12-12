@@ -17,6 +17,7 @@ import { latestMessage } from '../model/talk'
 import { useLiveForms } from './formFixtures'
 import { askTarget, goingOf } from '../model/forms'
 import { PaneFrame } from '../ui/PaneFrame'
+import type { SheetParts } from '../ui/Sheet'
 import { task, message } from './fixtures'
 import { taskFacts, noTaskEvents, talkEnv, talkFacts } from './taskFixtures'
 import { modelOf } from './fixtures'
@@ -78,6 +79,8 @@ export interface PageOpts {
   waitFor?(n: number): void
   /** what Wait for… does not offer besides the task itself (a group: never done) */
   waitSkip?: number[]
+  /** a prototype's rows added to the task's menu (T941): the menu as drawn, and its close */
+  menuWrap?(parts: SheetParts, close: () => void): SheetParts
 }
 
 export const pageOf = (it: Task, desk: boolean, o: PageOpts = {}) => <LiveTask it={it} desk={desk} o={o} />
@@ -191,7 +194,8 @@ function LiveTask({ it, desk, o, talkOnly = false }: { it: Task; desk: boolean; 
       waitFor: () => menu.change({ wait: true }, { narrow: false }),
     }
     const mf = { ...taskMenuFacts(m, it, w.asking, w.arm), ...o.menu }
-    return desk ? taskMenuPop(mf, mOn) : taskMenuSheet(mf, mOn)
+    const parts = desk ? taskMenuPop(mf, mOn) : taskMenuSheet(mf, mOn)
+    return o.menuWrap ? o.menuWrap(parts, menu.close) : parts
   }
   const sized = { ...gripVars({ side: 0, list: 0, top: sizes.top, duo: sizes.duo }), ...(o.duoDragged ? { '--duo-w': o.duoDragged } : {}) } as CSSProperties
   if (talkOnly)
